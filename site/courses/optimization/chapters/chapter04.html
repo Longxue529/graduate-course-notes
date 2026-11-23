@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4章 · 无约束最优化：共轭梯度与拟牛顿 | 工程优化方法</title><link rel="stylesheet" href="../assets/vendor/katex.min.css"><link rel="stylesheet" href="../assets/css/textbook.css"><link rel="stylesheet" href="../assets/css/chapter-methods.css"><script defer src="../assets/vendor/katex.min.js"></script><script defer src="../assets/js/textbook.js"></script><script defer src="../assets/js/optimization-methods.js"></script><script defer src="../assets/js/chapter04.js"></script><link rel="stylesheet" href="../../../portal/reader.css"></head><body><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header><div><strong>工程优化方法</strong><span>交互式教材 / 第4章</span></div><button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button></header>
+<div class="layout"><aside><div class="label">Chapter 04</div><nav aria-label="章节目录"><a href="#start">导读与重点</a><a href="#notation">统一符号 H / B</a><a href="#steepest">4.1 最速下降</a><a href="#sd-example">原例与锯齿</a><a href="#newton">4.2 Newton 及修正</a><a href="#conjugate">4.3 什么是共轭</a><a href="#finite">共轭方向有限终止</a><a href="#cg">共轭梯度的构造</a><a href="#cg-proof">FR 推导 · 重点</a><a href="#cg-example">FR 原例手算 · 重点</a><a href="#nonlinear">非线性 CG 与重启</a><a href="#secant">4.4 拟牛顿与割线</a><a href="#dfp">DFP 构造 · 重点</a><a href="#dfp-spd">正定与下降证明 · 重点</a><a href="#dfp-example">DFP 原例手算 · 重点</a><a href="#bfgs">BFGS 两种形式 · 重点</a><a href="#qn-finite">拟牛顿有限终止</a><a href="#lab">算法路径交互</a><a href="#convergence">收敛定理条件核对</a><a href="#review">自测、作业与覆盖</a></nav><p>向量加粗；公式可复制。<br>证明与学习优先级分别标注。<br>2026-11-22 生成</p><a href="../index.html">← 课程目录</a><a href="chapter03.html">第三章 · 迭代与搜索</a><a href="chapter04.html">第四章 · 无约束算法</a></aside><main>
+<section id="start"><div class="eyebrow">Chapter 04 / 无约束最优化 / 共轭梯度与拟牛顿重点详讲</div><h1>从每步下山，走到学习曲率</h1><p class="lead">最速下降只看当前坡度；Newton 看完整曲率；共轭梯度保留一个旧方向；拟牛顿则把两次梯度的变化存进一个矩阵。</p>
+<p>本章依据第四章 PDF 的实际内容编写，跳过人物历史。先读最速下降和 Newton 作为比较基础，再重点学 FR 共轭梯度、DFP 和 BFGS。每个重要公式都解释对象、维数与推导，并保留课件全部编号定理、原计算例及第 122 页补充题的学习入口。</p>
+<div class="priority"><strong>重点掌握：</strong>FR 的 β 推导与手算，DFP 逆近似矩阵更新、割线条件验证、正定性和下降性；BFGS 的 H/B 两种形式与曲率条件。<br><strong>建议学会：</strong>共轭方向有限终止证明、DFP 的共轭与有限终止机制、非线性重启、Wolfe 的作用；最速下降与阻尼 Newton 手算也不能跳过。<br><strong>可暂缓：</strong>一般算法全局收敛的高阶技术证明、Sherman–Morrison 推 BFGS 逆式的全部代数、Broyden 族参数理论。</div>
+<p class="source">依据：老师复习单明确要求最速下降、Newton、FR、拟牛顿条件与方向；2022 上第四题直接推导 FR 系数，2022 下第二题与 2023 下第三题同题手算阻尼 Newton、FR、DFP；2022 下第四题验证拟牛顿方程，2023 上第四题证明 DFP 方向下降性。BFGS 在本课件第 111—114 页明确给出，保留完整讲解，现有四卷未单独点名 BFGS 手算。</p>
+<nav class="unit-nav"><a href="#notation">统一符号</a><a href="#steepest">最速下降</a><a href="#sd-example">原例与锯齿</a><a href="#newton">Newton 与修正</a><a href="#conjugate">什么是共轭</a><a href="#finite">有限终止</a><a href="#cg">共轭梯度构造</a><a href="#cg-proof">性质与 FR 推导</a><a href="#cg-example">FR 原例</a><a href="#nonlinear">非线性 CG</a><a href="#secant">拟牛顿与割线</a><a href="#dfp">DFP</a><a href="#dfp-spd">正定与下降证明</a><a href="#dfp-example">DFP 原例</a><a href="#bfgs">BFGS</a><a href="#qn-finite">拟牛顿性质</a><a href="#lab">路径演示</a><a href="#convergence">收敛条件核对</a><a href="#review">自测与覆盖</a></nav>
+<p>建议学习顺序：① 最速下降与 Newton；② 共轭 → FR 推导 → 原例手算；③ 割线 → DFP 更新 → 正定证明 → 原例 → BFGS。不要一口气背所有公式。</p></section>
+
+<section id="notation"><h2><small>先把符号分清，再看公式</small>一个向量、两种矩阵、三种“更新”</h2>
+<div class="table-wrap"><table class="symbol-table"><thead><tr><th>记号</th><th>是什么</th><th>维数 / 用途</th></tr></thead><tbody><tr><td><span class="math">\mathbf{x}_k</span></td><td>第 k 次的位置</td><td>n×1 列向量，下标不是乘方</td></tr><tr><td><span class="math">\mathbf{g}_k=\boldsymbol{\nabla}f(\mathbf{x}_k)</span></td><td>梯度</td><td>n×1；由各偏导排成列</td></tr><tr><td>Gₖ</td><td>真实 Hessian</td><td>n×n；各二阶偏导组成</td></tr><tr><td>Hₖ</td><td>Hessian 的逆近似</td><td>n×n；方向 𝐝ₖ=−Hₖ𝐠ₖ</td></tr><tr><td>Bₖ</td><td>Hessian 的直接近似</td><td>n×n；通过 Bₖ𝐝ₖ=−𝐠ₖ 求方向</td></tr><tr><td><span class="math">\mathbf{s}_k=\mathbf{x}_{k+1}-\mathbf{x}_k</span></td><td>实际位移</td><td>n×1；等于 αₖ𝐝ₖ</td></tr><tr><td><span class="math">\mathbf{y}_k=\mathbf{g}_{k+1}-\mathbf{g}_k</span></td><td>梯度变化</td><td>n×1；与课件 Δgₖ 对应</td></tr></tbody></table></div>
+<p>课件有时写 H 近似 Hessian，但随后方向用 −H𝐠、条件用 HΔg=Δx，说明实际需要的是<strong>逆近似</strong>。本页从始至终保持上表约定。单位矩阵写为 <span class="math">\mathrm{I}_n</span>，不是数字 1。</p>
+<p>共同练习模型是 <span class="math">f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>，A 为 n×n 对称正定矩阵，𝐛 为 n×1，c 为标量；梯度 A𝐱+𝐛、Hessian A，唯一最优点 −A⁻¹𝐛。课件共轭部分用 Q，本页统一为 A。</p></section>
+
+<section id="steepest"><h2><small>4.1 / 原课件第 9—11 页</small>最速下降：先选负梯度，再做一维搜索</h2>
+<p>先将方向长度固定为 1。Cauchy–Schwarz 给 𝐠ᵀ𝐝 ≥ −‖𝐠‖₂，最小值在 𝐝=−𝐠/‖𝐠‖₂ 处达到，所以欧氏尺子下负梯度是一阶下降最快的方向。实际算法不必归一化，缩放可以吸收到步长中：</p>
+<div class="formula">\mathbf{d}_k=-\mathbf{g}_k,\quad \alpha_k=\arg\min_{\alpha\ge0}f(\mathbf{x}_k+\alpha\mathbf{d}_k),\quad\mathbf{x}_{k+1}=\mathbf{x}_k+\alpha_k\mathbf{d}_k.</div>
+<p>“当前最快”只比较相同微小距离的一阶变化，不保证走完整个问题的总路径最短。若梯度为零，应先终止并检查驻点类型，不再算 α 的 0/0。</p>
+<h3>正定二次目标的步长：以后所有手算都能复用</h3>
+<p>先在二维展开方向二次型。若 A 的元素为 a₁₁、a₁₂、a₂₂：</p>
+<div class="formula">\mathbf{d}^{\mathsf T}A\mathbf{d}=a_{11}d_1^2+2a_{12}d_1d_2+a_{22}d_2^2.</div>
+<p>把 𝐱+α𝐝 代入二次函数，常数项是 f(𝐱)，一次项是 α𝐠ᵀ𝐝，二次项是 α²𝐝ᵀA𝐝/2：</p>
+<div class="formula">\varphi(\alpha)=f(\mathbf{x})+\alpha\mathbf{g}^{\mathsf T}\mathbf{d}+\frac12\alpha^2\mathbf{d}^{\mathsf T}A\mathbf{d},\qquad\varphi'(\alpha)=\mathbf{g}^{\mathsf T}\mathbf{d}+\alpha\mathbf{d}^{\mathsf T}A\mathbf{d}.</div>
+<p>非零方向的二次系数严格正，所以导数零点是唯一极小点。若方向下降，分子为负，得到的 α 为正：</p>
+<div class="formula">\alpha_k=-\frac{\mathbf{g}_k^{\mathsf T}\mathbf{d}_k}{\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k};\qquad\mathbf{d}_k=-\mathbf{g}_k\text{ 时，}\alpha_k=\frac{\mathbf{g}_k^{\mathsf T}\mathbf{g}_k}{\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k}.</div>
+<p>第一式用于任意非零下降方向，第二式才是最速下降特例；FR 与拟牛顿不能一律套第二式。</p>
+<p class="origin">证明来源：课件第 9—10 页算法解释；二次步长推导为补充，亦与第 63 页共轭方向公式对应。最速方向的论证调用第二章不等式。</p></section>
+
+<section id="sd-example"><h2><small>原例：第 12—16、24—26 页</small>完整做一遍，再看为什么会“之”字形</h2>
+<p>第 12 页原例：f=2x₁²+x₂²，初点 (1,1)ᵀ，停止精度 0.1。这里 A=diag(4,2)，梯度 (4x₁,2x₂)ᵀ。将课件从 1 开始的索引改为从 0 开始：</p>
+<div class="formula">\mathbf{g}_0=(4,2)^{\mathsf T},\quad\mathbf{d}_0=(-4,-2)^{\mathsf T},\quad\alpha_0=\frac{20}{72}=\frac5{18},\quad\mathbf{x}_1=(-1/9,4/9)^{\mathsf T}.</div>
+<p>第二步梯度是 (−4/9,8/9)ᵀ，方向是 (4/9,−8/9)ᵀ。先代入线搜索步长，再更新两个坐标：</p>
+<div class="formula">\alpha_1=\frac5{12},\quad\mathbf{x}_2=\begin{pmatrix}-1/9\\4/9\end{pmatrix}+\frac5{12}\begin{pmatrix}4/9\\-8/9\end{pmatrix}=\frac2{27}\begin{pmatrix}1\\1\end{pmatrix}.</div>
+<div class="table-wrap"><table><thead><tr><th>点</th><th>梯度范数</th><th>下一步</th></tr></thead><tbody><tr><td>𝐱₀=(1,1)ᵀ</td><td>2√5</td><td>α₀=5/18，得到 𝐱₁</td></tr><tr><td>𝐱₁=(−1/9,4/9)ᵀ</td><td>4√5/9</td><td>α₁=5/12，得到 𝐱₂</td></tr><tr><td>𝐱₂=(2/27,2/27)ᵀ</td><td>4√5/27</td><td>α₂=5/18，得到 𝐱₃</td></tr><tr><td>𝐱₃=(−2/243,8/243)ᵀ</td><td>8√5/243≈0.0736&lt;0.1</td><td>停止，报告近似解</td></tr></tbody></table></div>
+<p>精确最优点是原点。原例只走到满足精度，不等于精确到达。第 14、16 页有重复的步长/方向下标，本页按实际迭代顺序统一。</p>
+<h3>相邻方向为什么垂直？（第 21—23 页）</h3>
+<p>第三章已证精确搜索给 𝐠ₖ₊₁ᵀ𝐝ₖ=0。代入 𝐝ₖ₊₁=−𝐠ₖ₊₁：</p>
+<div class="formula">\mathbf{d}_{k+1}^{\mathsf T}\mathbf{d}_k=-\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_k=0.</div>
+<p>因此相邻线段直角转弯。在狭长椭圆等值线里，梯度常指向陡壁，导致来回摆动；它在当前点的局部优势不等于整体效率。非精确搜索下不再精确垂直，但也不能仅凭“不垂直”保证更快。</p>
+<h3>第 24—26 页原例：初始方向会影响锯齿</h3>
+<p>f=x₁²+25x₂²。从 (2,2)ᵀ 出发，梯度 (4,100)ᵀ，函数值 104，精确步长：</p>
+<div class="formula">\alpha_0=\frac{4^2+100^2}{2\cdot4^2+50\cdot100^2}=\frac{313}{15626}\approx0.02003072.</div>
+<p>新点约 (1.919877,−0.003072)ᵀ，函数值约 3.686164，开始下降很快但未到原点。从 (100,0)ᵀ 出发却沿主轴一步到原点：梯度 (200,0)ᵀ，α=1/2。课件第 25 页“10次迭代得 (0,0)”应理解为数值精度下的近似，不是一般最速下降的有限终止保证。</p>
+<p>第 28 页提及 PARTAN（平行切线加速）：完成两个基本下降步后，利用前后两点的连线再搜索，减少往返；课件未给完整算法，本页保留思想与地位，不编造原例。固定步长与非精确搜索也是课件第 27 页列出的变体；正定二次目标固定步长需 0&lt;α&lt;2/λmax 才有统一稳定范围。</p>
+<p class="origin">原例解析：课件第 12—16、24—26 页计算的详细展开与算术核验；固定步长界为补充。</p></section>
+
+<section id="newton"><h2><small>4.2 / 原课件第 29—44 页</small>Newton：让当前位置的二次模型先到谷底</h2>
+<p>最速下降只用坡度，Newton 还问每个方向弯得有多快。把实际位移记为 𝐬，在当前点建立二次模型：</p>
+<div class="formula">m_k(\mathbf{s})=f(\mathbf{x}_k)+\mathbf{g}_k^{\mathsf T}\mathbf{s}+\frac12\mathbf{s}^{\mathsf T}G_k\mathbf{s}.</div>
+<p>二维时对 s₁、s₂ 求偏导，分别得到 gₖ,₁+G₁₁s₁+G₁₂s₂、gₖ,₂+G₂₁s₁+G₂₂s₂；合起来正是 𝐠ₖ+Gₖ𝐬。设它为零得到：</p>
+<div class="formula">G_k\mathbf{d}_k=-\mathbf{g}_k,\qquad\mathbf{x}_{k+1}=\mathbf{x}_k+\mathbf{d}_k\quad\text{（基本 Newton，步长为 1）}.</div>
+<p>若 Gₖ 正定，模型有唯一极小点。实际计算<strong>解线性方程组</strong>，无需先显式求逆；公式 −Gₖ⁻¹𝐠ₖ 用于理论表达。n×n 矩阵作用于 n×1 方向，与 n×1 负梯度匹配。</p>
+<details><summary>建议学会 · Newton 方向为什么下降？</summary><p>假设梯度非零、Gₖ 对称正定。它的逆也正定，所以：</p><div class="formula">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=-\mathbf{g}_k^{\mathsf T}G_k^{-1}\mathbf{g}_k&lt;0.</div><p>负号前的二次型严格正，因此方向下降。但方向下降只保证小步，基本 Newton 的整步 α=1 在远处仍可能使真实函数增加。</p><p class="origin">补充证明，对应第 40 页的讨论与第 122 页下降方向练习。</p></details>
+<h3>二次目标一步终止：不是所有函数都能一步解出</h3>
+<p>若 f=½𝐱ᵀA𝐱+𝐛ᵀ𝐱+c 且 A 正定，Hessian 永远等于 A，因此：</p><div class="formula">\mathbf{x}_{k+1}=\mathbf{x}_k-A^{-1}(A\mathbf{x}_k+\mathbf{b})=-A^{-1}\mathbf{b}=\mathbf{x}^*.</div>
+<p>这证明原课件第 37 页的二次终止性。第 39 页原例 f=x₁²+25x₂²，从 (2,2)ᵀ 出发，G=diag(2,50)、𝐠=(4,100)ᵀ，解得 𝐝=(−2,−2)ᵀ，整步到原点。</p>
+<p class="origin">第 31—32 页模型推导、第 37 页一步性质与第 39 页原例的详细展开；一般局部二阶收敛需初点够近、解处 Hessian 非奇异并有适当光滑性（例如 Hessian 局部 Lipschitz），不是仅凭“用了二阶导”就成立。</p>
+<h3>阻尼与非正定修正</h3>
+<div class="table-wrap"><table><thead><tr><th>课件方法</th><th>做什么</th><th>要分清的边界</th></tr></thead><tbody><tr><td>阻尼 Newton · 41 页</td><td>保留 Newton 方向，另做一维搜索选 α&gt;0</td><td>减小整步过远的风险；若方向本身不下降，单纯缩步长不能修复</td></tr><tr><td>Goldstein–Price · 43 页</td><td>G 正定时用 Newton 方向，否则换成负梯度；以 Goldstein 选步长</td><td>两条线搜索不等式见第三章；不能只检查 Armijo 就说满足 Goldstein</td></tr><tr><td>L–M 型修正 · 44 页</td><td>用 G+μ𝐈ₙ 解方向，选择 μ 使它正定</td><td>充分条件 μ&gt;−λmin(G)，还须 μ≥0；μ 很大时更像缩放的负梯度。收敛速度取决于 μ 如何消失，不能一概称二阶</td></tr></tbody></table></div>
+<p>第 33 页的几何图意是“二次模型的等值面围绕模型极小点”。若恰好取等值 f(𝐱ₖ)，该值可能等于模型最小值，退化为一点；并非每一条模型等值面都一定是非退化椭球。定理 4.3 的全局性需与<strong>阻尼/线搜索</strong>版本一起看，详见本章收敛核对。</p></section>
+
+<section id="conjugate"><h2><small>4.3 / 定义 4.1、4.2 · 原课件第 52 页</small>共轭不是普通垂直：它让两个方向不相互干扰</h2>
+<p>先看 f=½(x₁²+2x₂²)，A=diag(1,2)。取 𝐩=(1,1)ᵀ、𝐪=(2,−1)ᵀ，普通内积为 1，并不垂直；但：</p>
+<div class="formula">A\mathbf{q}=\begin{pmatrix}2\\-2\end{pmatrix},\qquad\mathbf{p}^{\mathsf T}A\mathbf{q}=1\cdot2+1\cdot(-2)=0.</div>
+<div class="callout"><b>定义 4.1 / 4.2 · 共轭方向</b>给定对称矩阵 A，若 𝐩ᵀA𝐪=0，称两向量关于 A 共轭（A 正交）。一组方向两两满足这个条件，叫 A 共轭方向组。本章用于优化时进一步要求 A 正定、各方向非零；A=𝐈ₙ 时退回普通正交。</div>
+<h3>为什么要在中间放 A？直接展开就能看到</h3>
+<p>从固定点 𝐱 出发，同时沿两个方向移动，令 𝐳=𝐱+u𝐩+v𝐪，u、v 是两个标量。二次项展开后，除了各自的 u²、v² 项，还出现：</p>
+<div class="formula">uv\,\mathbf{p}^{\mathsf T}A\mathbf{q}.</div>
+<p>它是两个方向相互耦合的交叉项。若共轭，交叉项为 0，沿第二方向继续优化，就不会改变第一方向上已经消除的一阶变化。这种“不破坏旧成果”才是共轭方向的核心价值，不是多背一个矩阵内积。</p>
+<div class="formula">f(\mathbf{x}+u\mathbf{p}+v\mathbf{q})=f(\mathbf{x})+u\mathbf{g}^{\mathsf T}\mathbf{p}+v\mathbf{g}^{\mathsf T}\mathbf{q}+\frac12u^2\mathbf{p}^{\mathsf T}A\mathbf{p}+\frac12v^2\mathbf{q}^{\mathsf T}A\mathbf{q}\quad\text{（共轭时）}.</div>
+<p class="origin">定义来源：第 52 页。二元展开是补充直观解释；原页向量组公式有 A/Q 混用，本页统一为 A。</p>
+<h3>定理 4.4：与一整组基都垂直，只能是零向量</h3>
+<p>在 ℝⁿ 中，n 个线性无关向量 𝐩₁,…,𝐩ₙ 构成一组基。若 𝐪 与每一个都正交，将 𝐪 写成 Σaᵢ𝐩ᵢ，再与自己做内积：</p><div class="formula">\mathbf{q}^{\mathsf T}\mathbf{q}=\sum_i a_i\mathbf{q}^{\mathsf T}\mathbf{p}_i=0\quad\Longrightarrow\quad\mathbf{q}=\mathbf{0}.</div>
+<p>这里用基表示 𝐪，是为了把“与所有基向量垂直”转成“自己的长度为零”。<span class="origin">证明来源：课件第 53—54 页原有证明的详细解释。</span></p>
+<h3>定理 4.5：非零共轭方向自动线性无关</h3>
+<p>A 正定，非零 𝐝₀,…,𝐝ₘ₋₁ 两两 A 共轭。假设 Σaᵢ𝐝ᵢ=𝟎，想证明每个系数都为 0。为挑出第 j 个系数，左乘 𝐝ⱼᵀA：</p><div class="formula">0=\sum_i a_i\mathbf{d}_j^{\mathsf T}A\mathbf{d}_i=a_j\mathbf{d}_j^{\mathsf T}A\mathbf{d}_j.</div>
+<p>非 j 项因共轭为零；最后的二次型因方向非零、A 正定而严格正，故 aⱼ=0。每个 j 都如此，线性无关，所以数量最多 n。课件第 55 页嵌图中省掉了这一行的系数，本页补全。</p>
+<p class="origin">证明来源：课件第 55 页原有证明的详细展开。两条结论建议理解，用于下一条有限终止证明。</p></section>
+
+<section id="finite"><h2><small>定理 4.6 · 原课件第 56—60 页</small>为什么 n 个共轭方向能在 n 步内完成？</h2>
+<div class="callout"><b>条件与结论</b>f 为 Hessian A 正定的二次函数，给定 n 个非零、两两 A 共轭方向。从任意初点依次沿这些<strong>直线</strong>精确最小化，在精确算术下至多 n 次搜索到唯一最优点。一般预先给定方向允许步长为负；若只搜正半轴，需先定向为下降方向，否则结论不应原样使用。</div>
+<p>课件证明里的 α≥0 若用于“任意给定方向”，需要上述定向补充。例如一元 f=x²，从 x=1 沿 d=1 只允许 α≥0，当然走不到 0。CG 自身产生下降方向，因此没有这个符号问题。</p>
+<details><summary>建议学会 · 逐步证明“走完之后，旧方向也保持最优”</summary>
+<div class="board-step"><strong>第一步：写梯度如何变化。</strong><p>二次函数梯度 𝐠=A𝐱+𝐛，所以一次位移使：</p><div class="formula">\mathbf{g}_{k+1}=\mathbf{g}_k+\alpha_kA\mathbf{d}_k.</div><p>精确线搜索给 𝐠ₖ₊₁ᵀ𝐝ₖ=0，表示刚走的方向已经没有一阶下降。</p></div>
+<div class="board-step"><strong>第二步：后续移动不会毁掉这一个零。</strong><p>若第 i 方向搜索后已有 𝐠ᵢ₊₁ᵀ𝐝ᵢ=0，之后再走 𝐝ⱼ（j&gt;i），新梯度内积变化为：</p><div class="formula">\alpha_j\mathbf{d}_i^{\mathsf T}A\mathbf{d}_j=0.</div><p>等于零的原因恰是共轭，而不是普通垂直。因此 𝐠ₙ 同时与全部 n 个方向普通正交。</p></div>
+<div class="board-step"><strong>第三步：把 n 个零拼起来。</strong><p>定理 4.5 保证方向构成基；定理 4.4 保证与整组基正交的 𝐠ₙ 只能是 𝟎。二次目标 A 正定，零梯度点就是唯一全局最优点。若更早梯度为零，就提前结束。</p></div>
+<p class="origin">证明来源：课件第 57—59 页原有证明的详细重组。正半轴搜索的定向边界为补充校核。第 60 页的几何图对应“在椭圆几何下完成互不干扰的方向校正”。</p></details>
+<p>若方向已是一组共轭基，还可以直接表示解的位移：<span class="math">\mathbf{x}^*-\mathbf{x}_0=\sum_i\gamma_i\mathbf{d}_i</span>，其中 <span class="math">\gamma_i=-\mathbf{g}_0^{\mathsf T}\mathbf{d}_i/(\mathbf{d}_i^{\mathsf T}A\mathbf{d}_i)</span>。这是用共轭性隔离每个系数的同一思路，与 2022 下第四题的表示主题相连。</p></section>
+
+<section id="cg"><h2><small>4.3.2 / 原课件第 61—65、70—71 页</small>共轭梯度：不用预先找齐方向，每步只保留一个旧方向</h2>
+<p>共轭方向法还欠一个办法：方向从哪来？CG 从负梯度开始，然后把“新负梯度”和“旧方向”组合。先明确它们都是 n 维列向量，组合系数 β 是标量：</p>
+<div class="formula">\mathbf{d}_0=-\mathbf{g}_0,\qquad\mathbf{d}_{k+1}=-\mathbf{g}_{k+1}+\beta_k\mathbf{d}_k.</div>
+<p>若每次把 β 取 0，就退回最速下降。保留旧方向，是为修正新负梯度，让它在 A 的几何里与已经搜索过的方向共轭。</p>
+<h3>先只要求与刚刚的方向共轭，推 β 的原始公式</h3>
+<div class="formula">0=\mathbf{d}_{k+1}^{\mathsf T}A\mathbf{d}_k=-\mathbf{g}_{k+1}^{\mathsf T}A\mathbf{d}_k+\beta_k\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k.</div>
+<p>将第一项移到右边，再除以正数 𝐝ₖᵀA𝐝ₖ：</p>
+<div class="formula">\beta_k=\frac{\mathbf{g}_{k+1}^{\mathsf T}A\mathbf{d}_k}{\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k}\quad\text{（课件 Daniel 形式）}.</div>
+<p>它还要用 A。接下来先证明这套构造的性质，再消去 A，才得到只需梯度的 FR 公式；避免先假定结论来推结论。</p>
+<p class="origin">推导来源：课件第 64—65 页原有推导的详细展开，步长使用本章前面的通用二次线搜索式。</p></section>
+
+<section id="cg-proof"><h2><small>定理 4.7 · 原课件第 66—70 页 / 核心证明</small>旧方向只保留一个，为什么能和所有旧方向共轭？</h2>
+<div class="callout"><b>准确条件与三条结论</b>A 对称正定，f 为对应二次函数，𝐝₀=−𝐠₀，每步精确搜索并用前面的 β 构造。在未终止前：① 方向两两 A 共轭，至多 n 步结束；② 非零梯度两两普通正交；③ <span class="math">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=-\|\mathbf{g}_k\|_2^2</span>。课件写“k&lt;&lt;n”，一般保证应为 k≤n；少于 n 步可能发生，但不总发生。</div>
+<details><summary>课件证明的详细展开 · 一次归纳同时维持三个性质</summary>
+<p>初始只有一个方向，谈不上与别的方向冲突，且 𝐠₀ᵀ𝐝₀=−‖𝐠₀‖₂²。假设到第 k 次前的方向已共轭，各次梯度是旧方向的线性组合。</p>
+<div class="board-step"><strong>① 新梯度与所有旧方向正交。</strong><p>精确搜索给 𝐠ₖ₊₁ᵀ𝐝ₖ=0。对 i&lt;k：</p><div class="formula">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_i=\mathbf{g}_k^{\mathsf T}\mathbf{d}_i+\alpha_k\mathbf{d}_k^{\mathsf T}A\mathbf{d}_i=0.</div><p>第一项由此前线搜索且后续共轭保持为零，第二项由共轭为零。又因 𝐠ᵢ=−𝐝ᵢ+βᵢ₋₁𝐝ᵢ₋₁（i=0 时只有 −𝐝₀），所以新梯度也与每个旧梯度正交。</p></div>
+<div class="board-step"><strong>② 新方向与所有旧方向 A 共轭。</strong><p>与 𝐝ₖ 的共轭已经由 β 公式强制满足。对于更早 i&lt;k，由梯度更新可写：</p><div class="formula">A\mathbf{d}_i=\frac{\mathbf{g}_{i+1}-\mathbf{g}_i}{\alpha_i}.</div><p>新梯度与右侧两个旧梯度均正交，因此 𝐠ₖ₊₁ᵀA𝐝ᵢ=0。再代入 𝐝ₖ₊₁=−𝐠ₖ₊₁+βₖ𝐝ₖ，第一项为零，第二项也是旧方向共轭的零，故新方向与 𝐝ᵢ 共轭。</p></div>
+<div class="board-step"><strong>③ 新方向保持下降。</strong><div class="formula">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_{k+1}=-\|\mathbf{g}_{k+1}\|_2^2+\beta_k\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_k=-\|\mathbf{g}_{k+1}\|_2^2.</div><p>最后一项由精确搜索为零。非零梯度时严格负，所以新方向非零，可以继续。三个性质维持下去，定理 4.6 给出至多 n 步终止。</p></div>
+<p class="origin">证明来源：课件第 67—69 页归纳证明的详细展开与重组。它依赖固定的二次 Hessian 和精确搜索；不能不加条件推广到一般函数。</p></details>
+<h3>重点：把原始 β 化成 FR 系数</h3>
+<p>由梯度更新 A𝐝ₖ=(𝐠ₖ₊₁−𝐠ₖ)/αₖ，代入 β 分子：</p>
+<div class="formula">\mathbf{g}_{k+1}^{\mathsf T}A\mathbf{d}_k=\frac{\|\mathbf{g}_{k+1}\|_2^2-\mathbf{g}_{k+1}^{\mathsf T}\mathbf{g}_k}{\alpha_k}=\frac{\|\mathbf{g}_{k+1}\|_2^2}{\alpha_k}.</div>
+<p>最后一步用刚证出的梯度正交性。分母由线搜索步长以及下降恒等式得到：</p><div class="formula">\alpha_k\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k=-\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=\|\mathbf{g}_k\|_2^2.</div>
+<p>两式相除，αₖ 抵消：</p><div class="formula">\boxed{\beta_k^{\mathrm{FR}}=\frac{\mathbf{g}_{k+1}^{\mathsf T}\mathbf{g}_{k+1}}{\mathbf{g}_k^{\mathsf T}\mathbf{g}_k}}.</div>
+<p>这就是 FR。分子新梯度平方，分母旧梯度平方，不能写反。旧梯度为零时应已终止，不再计算比值。这条推导对应 2022 上第四题的题型，应练习独立写出。</p>
+<p class="origin">FR 公式来源：课件第 70 页；从 Daniel 形式消去 A 的逐步推导为<strong>补充证明</strong>，调用前面已展开的课件定理性质。</p>
+<ol class="algorithm"><li>计算 𝐠₀，非零时设 𝐝₀=−𝐠₀。</li><li>求精确步长 αₖ，更新 𝐱ₖ₊₁ 与 𝐠ₖ₊₁。</li><li>先检查新梯度是否已达到精度，若是就结束。</li><li>计算 βFR，令 𝐝ₖ₊₁=−𝐠ₖ₊₁+βₖ𝐝ₖ，继续。</li></ol></section>
+
+<section id="cg-example"><h2><small>FR 原例 · 课件第 72—74 页</small>两步走完一个二维正定二次问题</h2>
+<p>原题 f=x₁²+2x₂²，初点 (5,5)ᵀ。A=diag(2,4)，梯度 (2x₁,4x₂)ᵀ。原页梯度符号排版有误，本页按原函数求导并核验数值。</p>
+<div class="board-step"><strong>第一步：负梯度与线搜索。</strong><div class="formula">\mathbf{g}_0=\begin{pmatrix}10\\20\end{pmatrix},\quad\mathbf{d}_0=\begin{pmatrix}-10\\-20\end{pmatrix},\quad\alpha_0=\frac{500}{1800}=\frac5{18}.</div><div class="formula">\mathbf{x}_1=\begin{pmatrix}5\\5\end{pmatrix}+\frac5{18}\begin{pmatrix}-10\\-20\end{pmatrix}=\begin{pmatrix}20/9\\-5/9\end{pmatrix},\quad\mathbf{g}_1=\begin{pmatrix}40/9\\-20/9\end{pmatrix}.</div></div>
+<div class="board-step"><strong>第二步：先算 β，再更新方向。</strong><div class="formula">\beta_0=\frac{(40/9)^2+(-20/9)^2}{10^2+20^2}=\frac4{81}.</div><div class="formula">\mathbf{d}_1=-\begin{pmatrix}40/9\\-20/9\end{pmatrix}+\frac4{81}\begin{pmatrix}-10\\-20\end{pmatrix}=\frac{100}{81}\begin{pmatrix}-4\\1\end{pmatrix}.</div><p>两个坐标分别为 −40/9−40/81=−400/81、20/9−80/81=100/81。不要把旧方向误换成旧梯度，符号会相反。</p></div>
+<div class="board-step"><strong>第三步：沿新方向再搜索。</strong><div class="formula">\alpha_1=-\frac{\mathbf{g}_1^{\mathsf T}\mathbf{d}_1}{\mathbf{d}_1^{\mathsf T}A\mathbf{d}_1}=\frac9{20},\qquad\mathbf{x}_2=\begin{pmatrix}20/9\\-5/9\end{pmatrix}+\frac9{20}\frac{100}{81}\begin{pmatrix}-4\\1\end{pmatrix}=\mathbf{0}.</div><p>新梯度为零，终止，不再多算 β。答案 f*=0。</p></div>
+<p>检查共轭：A𝐝₁=(100/81)(−8,4)ᵀ，点乘 𝐝₀ 得 (100/81)(80−80)=0。但普通内积 𝐝₀ᵀ𝐝₁=(100/81)(40−20)≠0，再次说明共轭不等于普通垂直。</p>
+<p class="origin">原例题目与完整计算来自第 72—74 页，按板书顺序展开；梯度与下标按原函数校正。</p></section>
+
+<section id="nonlinear"><h2><small>一般函数与 β 的变体 · 原课件第 70、77—82 页</small>离开二次函数后，有限终止保证就不再跟着走</h2>
+<p>一般函数的 Hessian 随位置变化，无法再用固定 A 保住所有共轭性。仍可沿用 𝐝新=−𝐠新+β𝐝旧，但步长要通过第三章的一维搜索获得，而不是照搬固定二次矩阵的分式。</p>
+<p>为缩短表格，令 𝐲ₖ=𝐠ₖ₊₁−𝐠ₖ。课件第 70 页列出四种系数：</p>
+<div class="table-wrap"><table><thead><tr><th>形式</th><th>βₖ</th><th>使用提醒</th></tr></thead><tbody><tr><td>FR</td><td><span class="math">\|\mathbf{g}_{k+1}\|_2^2/\|\mathbf{g}_k\|_2^2</span></td><td>主要手算公式</td></tr><tr><td>PRP</td><td><span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{y}_k/\|\mathbf{g}_k\|_2^2</span></td><td>非线性时可能为负，常用 PRP+=max(0,β) 作为变体</td></tr><tr><td>共轭下降 CD</td><td><span class="math">-\|\mathbf{g}_{k+1}\|_2^2/(\mathbf{g}_k^{\mathsf T}\mathbf{d}_k)</span></td><td>需检查分母，下降时分母负</td></tr><tr><td>课件 SW 形式（同常见 HS 代数式）</td><td><span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{y}_k/(\mathbf{d}_k^{\mathsf T}\mathbf{y}_k)</span></td><td>分母接近零时需保护</td></tr></tbody></table></div>
+<p>在正定二次函数、精确搜索、正确初始化的理想情形，上述公式可借梯度正交性化成同一结果；一般函数上不等价。课件第 77 页“用当前 Hessian 替换 Q”针对仍用 Daniel 等含矩阵公式的构造，<strong>FR/PRP 的实际优势就是不必显式计算 Hessian</strong>。</p>
+<h3>重启为什么必要？</h3><p>浮点误差和非精确步长使正交、共轭逐渐损失，也可能让新方向不再下降。课件第 78—80 页给每 n 步重新取负梯度的周期重启。实用时还检查：</p><div class="formula">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_{k+1}\ge0\quad\Longrightarrow\quad\mathbf{d}_{k+1}\leftarrow-\mathbf{g}_{k+1}.</div>
+<p>这保证下一方向确实下降，但仅这一条并不能证明任意非线性问题都收敛。常配强 Wolfe 搜索；FR 的标准下降性分析常取 c₂&lt;1/2。重启阈值、线搜索条件和光滑性共同决定理论结论，不能只靠“共轭梯度”四个字。</p>
+<p class="origin">原内容：第 77—82 页一般函数、重启和特点；PRP+、强 Wolfe 提醒和 SW/HS 名称对照是补充。定理 4.8 的范围与条件见末尾收敛核对。</p></section>
+
+<section id="secant"><h2><small>4.4 / 原课件第 89—98 页</small>拟牛顿：不求二阶导，怎样学到曲率？</h2>
+<p>先用一元二次函数 f(u)=½au²+bu 看。两次位置相差 s，导数变化 y=f′(u+s)−f′(u)=as。因此 a=y/s，逆曲率 1/a=s/y。这正是“从一次位移和一次梯度变化，得到曲率”的最简单版本。</p>
+<p>多元正定二次函数的梯度 𝐠=A𝐱+𝐛，所以同样有：</p><div class="formula">\mathbf{y}_k=\mathbf{g}_{k+1}-\mathbf{g}_k=A(\mathbf{x}_{k+1}-\mathbf{x}_k)=A\mathbf{s}_k.</div>
+<p>一般函数只能近似成立，准确地说沿线积分的平均 Hessian 将 𝐬ₖ 映到 𝐲ₖ。我们不必算它，而是要求新近似矩阵至少在<strong>这次已测量的位移上</strong>符合观测：</p>
+<div class="formula">\boxed{B_{k+1}\mathbf{s}_k=\mathbf{y}_k},\qquad\boxed{H_{k+1}\mathbf{y}_k=\mathbf{s}_k}.</div>
+<p>两者是直接/逆形式的拟牛顿方程，也叫割线条件。它是 n 条标量限制，而对称 n×n 矩阵有 n(n+1)/2 个自由元素，通常不能唯一决定整矩阵，因此还需选择“怎么修正旧矩阵”。别把新信息错误地强加给 Hₖ；应由 Hₖ₊₁ 来满足它。</p>
+<p class="origin">推导来源：课件第 91—93 页 Taylor 提示的详细展开。一元例和精确二次梯度差式是补充解释。第 89、93、111 页 H 与 B 的“近似 Hessian / 逆”文字混用，本页已统一。</p>
+<h3>先看最短的 SR1 校正，理解为什么还要 DFP</h3>
+<p>令残差向量 <span class="math">\mathbf{r}_k=\mathbf{s}_k-H_k\mathbf{y}_k</span>。它量出当前矩阵还差多少才能满足割线条件。若希望加一个对称的至多秩一项，使更新矩阵作用在 𝐲 上正好补足 𝐫，可以取：</p>
+<div class="formula">H_{k+1}=H_k+\frac{\mathbf{r}_k\mathbf{r}_k^{\mathsf T}}{\mathbf{r}_k^{\mathsf T}\mathbf{y}_k}.</div>
+<p>右乘 𝐲ₖ，分母抵消，得到 Hₖ𝐲ₖ+𝐫ₖ=𝐬ₖ。分母必须非零，接近零时应跳过；残差已经为零时不需要更新。这就是课件第 94—97 页的对称秩一 SR1 公式。它能满足割线，却不保证正定；小分母还会放大误差（第 98 页）。</p>
+<p class="origin">SR1 证明为课件秩一构造的详细重写。这里“秩一/秩二”均指校正至多有该秩，退化时可以更低。</p></section>
+
+<section id="dfp"><h2><small>4.4.1 / 原课件第 99—101 页 / 重点</small>DFP：一项补足位移，一项消掉旧预测</h2>
+<p>希望 H 保持对称，最方便的构件是外积。二维列向量 𝐬=(s₁,s₂)ᵀ 的外积是：</p><div class="formula">\mathbf{s}\mathbf{s}^{\mathsf T}=\begin{pmatrix}s_1^2&amp;s_1s_2\\s_1s_2&amp;s_2^2\end{pmatrix},\quad\mathbf{s}^{\mathsf T}\mathbf{y}=s_1y_1+s_2y_2.</div>
+<p>前者是 2×2 矩阵，后者是标量；它们的先后次序不能互换。一般 n 维尺寸是 (n×1)(1×n)=n×n，以及 (1×n)(n×1)=1×1。</p>
+<p>设 𝐮=Hₖ𝐲ₖ，尝试 H新=H+a𝐬𝐬ᵀ+b𝐮𝐮ᵀ，a、b 是标量。为了让 H新𝐲=𝐬，展开：</p>
+<div class="formula">H_{k+1}\mathbf{y}_k=\mathbf{u}+a\mathbf{s}_k(\mathbf{s}_k^{\mathsf T}\mathbf{y}_k)+b\mathbf{u}(\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k).</div>
+<p>让 𝐬 的系数变 1、𝐮 的系数变 0，取 a=1/(𝐬ᵀ𝐲)、b=−1/(𝐲ᵀH𝐲)，便得到：</p>
+<div class="formula">\boxed{H_{k+1}^{\mathrm{DFP}}=H_k+\frac{\mathbf{s}_k\mathbf{s}_k^{\mathsf T}}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}-\frac{H_k\mathbf{y}_k\mathbf{y}_k^{\mathsf T}H_k}{\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k}}.</div>
+<p>第一项是旧矩阵；第二项沿实际位移添加曲率信息；第三项扣去与旧梯度变化预测相关的部分。它不是“第二项总变大、第三项总变小所以一定正定”的直觉结论，正定性需要下一段的证明。</p>
+<h3>考试常见验证：右乘 𝐲，逐项抵消</h3>
+<div class="formula">\begin{aligned}H_{k+1}\mathbf{y}_k&amp;=H_k\mathbf{y}_k+\mathbf{s}_k\frac{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}-H_k\mathbf{y}_k\frac{\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k}{\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k}\\&amp;=H_k\mathbf{y}_k+\mathbf{s}_k-H_k\mathbf{y}_k=\mathbf{s}_k.\end{aligned}</div>
+<p>分母须非零才能约分；不能一开始忽略这个条件。只验证割线成立，还没有证明对称、正定或整个算法收敛。</p>
+<ol class="algorithm"><li>选 H₀ 正定，常取 𝐈ₙ；算梯度并先检查终止。</li><li>算方向 𝐝ₖ=−Hₖ𝐠ₖ，检查下降，再线搜索求 αₖ。</li><li>更新点与梯度，构造 𝐬ₖ=αₖ𝐝ₖ、𝐲ₖ=𝐠ₖ₊₁−𝐠ₖ。</li><li>若已满足终止精度，报告结果；否则检查曲率 𝐬ₖᵀ𝐲ₖ&gt;0，再作 DFP 更新。</li><li>曲率太小或非正时，跳过/阻尼更新或重新初始化，并记录原因，不能硬除。课件流程图另有 n 步重启，可作为策略而非 DFP 定义的一部分。</li></ol>
+<p class="origin">公式构造与割线验证：课件第 99—100 页原推导的详细展开；检查曲率、跳过异常与明确算法状态是补充。第 101 页框图误写输出 x¹ 的地方按当前点理解。</p></section>
+
+<section id="dfp-spd"><h2><small>定理 4.9 · 原课件第 107 页 / 重点证明</small>为什么 DFP 可以一直给出下降方向？</h2>
+<p>逻辑必须按顺序：<strong>先保证新矩阵正定 → 再保证方向下降 → 再用线搜索实际降低函数值</strong>。不能把“方向下降”和“任何步长都下降”混为一谈。</p>
+<div class="callout"><b>定理 4.9 的完整使用条件</b>若 Hₖ 对称正定，且曲率条件 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k&gt;0</span>，DFP 产生的 Hₖ₊₁ 仍对称正定。由正定 H₀ 归纳，每次有效更新都保持正定。课件只简写“各次梯度非零”，实际还使用了正定初始化、下降方向与精确线搜索。</div>
+<h3>先解释曲率条件怎样获得</h3>
+<p>精确内部线搜索给 𝐠ₖ₊₁ᵀ𝐝ₖ=0，且 𝐬ₖ=αₖ𝐝ₖ。因此：</p><div class="formula">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k=\alpha_k\mathbf{d}_k^{\mathsf T}(\mathbf{g}_{k+1}-\mathbf{g}_k)=-\alpha_k\mathbf{g}_k^{\mathsf T}\mathbf{d}_k&gt;0.</div>
+<p>最后一步使用 α&gt;0 和方向下降。若改用 Wolfe 曲率条件，也有 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k\ge\alpha_k(c_2-1)\mathbf{g}_k^{\mathsf T}\mathbf{d}_k&gt;0</span>。只有 Armijo 则不自动保证这一点。</p>
+<details open><summary>建议独立写出 · DFP 正定性完整证明</summary>
+<div class="board-step"><strong>第一步：对称性。</strong><p>Hₖ 对称，𝐬𝐬ᵀ 对称，H𝐲𝐲ᵀH=(H𝐲)(H𝐲)ᵀ 也对称，分母为实标量，所以新矩阵对称。</p></div>
+<div class="board-step"><strong>第二步：用任意非零测试向量检验二次型。</strong><p>引入非零 𝐯，不是新的迭代方向，而是正定定义要求“对每个方向测一遍”的测试向量。为减轻下标，暂写 H、𝐬、𝐲：</p><div class="formula">\mathbf{v}^{\mathsf T}H_{k+1}\mathbf{v}=\underbrace{\mathbf{v}^{\mathsf T}H\mathbf{v}-\frac{(\mathbf{v}^{\mathsf T}H\mathbf{y})^2}{\mathbf{y}^{\mathsf T}H\mathbf{y}}}_{\text{第一组}}+\underbrace{\frac{(\mathbf{v}^{\mathsf T}\mathbf{s})^2}{\mathbf{s}^{\mathsf T}\mathbf{y}}}_{\text{第二组}}.</div></div>
+<div class="board-step"><strong>第三步：两组均非负，但还要证明不能同时为零。</strong><p>第一组非负来自第二章定理 2.18 的 H 内积 Cauchy–Schwarz；分母 𝐲ᵀH𝐲&gt;0，因为曲率条件排除了 𝐲=𝟎。第二组是平方除以正数，也非负。</p><p>若第一组严格正，总和已严格正。若第一组为零，Cauchy–Schwarz 的等号条件迫使 𝐯=t𝐲。𝐯 非零，所以 t≠0。此时 𝐯ᵀ𝐬=t𝐲ᵀ𝐬≠0，第二组就严格正。因此总和对任意非零 𝐯 都严格正，Hₖ₊₁ 正定。</p></div>
+<p class="origin">证明来源：<strong>课件证明提示的详细展开</strong>。第 107 页只列“归纳法、Schwarz、精确搜索”并引用教材，没有写中间步骤；本页补全二次型分组和等号边界。</p></details>
+<h3>方向下降性：把刚证的结论代回去</h3>
+<div class="formula">\mathbf{d}_k=-H_k\mathbf{g}_k\quad\Longrightarrow\quad\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=-\mathbf{g}_k^{\mathsf T}H_k\mathbf{g}_k&lt;0\quad(\mathbf{g}_k\ne\mathbf{0}).</div>
+<p>这条短证明直接对应 2023 上第四题的下降性主题。正定矩阵、非零梯度、负号各自发挥什么作用，都应能说明。</p></section>
+
+<section id="dfp-example"><h2><small>DFP 原例 · 课件第 102—106 页</small>第一次更新矩阵，逐个外积算出来</h2>
+<p>原题 f=2x₁²+x₂²−4x₁+2，初点 (2,1)ᵀ，H₀=𝐈₂。它也等于 2(x₁−1)²+x₂²，精确解是 (1,0)ᵀ，f*=0；这个配方只用来检查算法结果。</p>
+<div class="board-step"><strong>① 第一次方向与搜索。</strong><div class="formula">\mathbf{g}_0=\begin{pmatrix}4\\2\end{pmatrix},\quad\mathbf{d}_0=\begin{pmatrix}-4\\-2\end{pmatrix},\quad\alpha_0=\frac5{18},\quad\mathbf{x}_1=\begin{pmatrix}8/9\\4/9\end{pmatrix},\quad\mathbf{g}_1=\begin{pmatrix}-4/9\\8/9\end{pmatrix}.</div></div>
+<div class="board-step"><strong>② 从两次观测构造 𝐬、𝐲。</strong><div class="formula">\mathbf{s}_0=\mathbf{x}_1-\mathbf{x}_0=\begin{pmatrix}-10/9\\-5/9\end{pmatrix},\qquad\mathbf{y}_0=\mathbf{g}_1-\mathbf{g}_0=\begin{pmatrix}-40/9\\-10/9\end{pmatrix}.</div><p>点差与梯度差都按“新−旧”，不能一正一反。两个分母分别为：</p><div class="formula">\mathbf{s}_0^{\mathsf T}\mathbf{y}_0=\frac{400+50}{81}=\frac{50}{9},\qquad\mathbf{y}_0^{\mathsf T}H_0\mathbf{y}_0=\frac{1600+100}{81}=\frac{1700}{81}.</div></div>
+<div class="board-step"><strong>③ 逐个算两个校正矩阵。</strong><div class="formula">\frac{\mathbf{s}_0\mathbf{s}_0^{\mathsf T}}{\mathbf{s}_0^{\mathsf T}\mathbf{y}_0}=\frac1{18}\begin{pmatrix}4&amp;2\\2&amp;1\end{pmatrix},\quad\frac{H_0\mathbf{y}_0\mathbf{y}_0^{\mathsf T}H_0}{\mathbf{y}_0^{\mathsf T}H_0\mathbf{y}_0}=\frac1{17}\begin{pmatrix}16&amp;4\\4&amp;1\end{pmatrix}.</div><p>第一项例：s₁²/(50/9)=(100/81)(9/50)=2/9=4/18；其他元素逐项相同操作。于是：</p><div class="formula">H_1=\mathrm{I}_2+\frac1{18}\begin{pmatrix}4&amp;2\\2&amp;1\end{pmatrix}-\frac1{17}\begin{pmatrix}16&amp;4\\4&amp;1\end{pmatrix}=\frac1{306}\begin{pmatrix}86&amp;-38\\-38&amp;305\end{pmatrix}.</div></div>
+<div class="board-step"><strong>④ 新矩阵产生新方向。</strong><div class="formula">\mathbf{d}_1=-H_1\mathbf{g}_1=-\frac1{306}\begin{pmatrix}86&amp;-38\\-38&amp;305\end{pmatrix}\begin{pmatrix}-4/9\\8/9\end{pmatrix}=\frac4{17}\begin{pmatrix}1\\-4\end{pmatrix}.</div><p>第一行先算 86(−4/9)−38(8/9)=−72；第二行算 −38(−4/9)+305(8/9)=288；再乘 −1/306，得到 (4/17,−16/17)ᵀ。</p></div>
+<div class="board-step"><strong>⑤ 第二次搜索并检查答案。</strong><div class="formula">\alpha_1=\frac{17}{36},\qquad\mathbf{x}_2=\begin{pmatrix}8/9\\4/9\end{pmatrix}+\frac{17}{36}\frac4{17}\begin{pmatrix}1\\-4\end{pmatrix}=\begin{pmatrix}1\\0\end{pmatrix},\quad\mathbf{g}_2=\mathbf{0}.</div><p>两步到解。α 与方向的缩放相关：课件写 12/51(1,−4)ᵀ，与本页 4/17 完全相同。如果把方向另归一化，步长会变，但位移应不变。</p></div>
+<p class="origin">原例题目与计算：课件第 102—106 页原有解析的详细展开；分数由独立有理数计算核验。终止后不用为得到答案再更新 H；若继续作数学检查，第二次有效校正会恢复 A⁻¹=diag(1/4,1/2)。</p></section>
+
+<section id="bfgs"><h2><small>4.4.2 / 原课件第 111—114 页 / 重点</small>BFGS：同一个割线目标，另一种稳定的校正方式</h2>
+<h3>先写直接 Hessian 近似 B 的更新</h3>
+<p>B 近似 G，而不是 G⁻¹，满足 B新𝐬=𝐲。课件第 112 页给：</p>
+<div class="formula">\boxed{B_{k+1}=B_k-\frac{B_k\mathbf{s}_k\mathbf{s}_k^{\mathsf T}B_k}{\mathbf{s}_k^{\mathsf T}B_k\mathbf{s}_k}+\frac{\mathbf{y}_k\mathbf{y}_k^{\mathsf T}}{\mathbf{y}_k^{\mathsf T}\mathbf{s}_k}}.</div>
+<p>对照 DFP：互换 𝐬 与 𝐲，并从 H 改成 B，就得到此式。右乘 𝐬，第二项恰好扣掉 B𝐬，第三项变成 𝐲，所以割线成立。求方向要解 B𝐝=−𝐠，不能误写 𝐝=−B𝐠。</p>
+<h3>实际常存逆近似 H：BFGS 的乘积形式</h3>
+<p>令 ρ=1/(𝐲ᵀ𝐬)，它是标量。若当前 Hₖ=Bₖ⁻¹，则与上式对应的新逆矩阵更新为：</p>
+<div class="formula">\boxed{H_{k+1}=(\mathrm{I}_n-\rho\mathbf{s}_k\mathbf{y}_k^{\mathsf T})H_k(\mathrm{I}_n-\rho\mathbf{y}_k\mathbf{s}_k^{\mathsf T})+\rho\mathbf{s}_k\mathbf{s}_k^{\mathsf T}}.</div>
+<p>左、右两括号互为转置，各为 n×n，因此整体对称。展开时，先做普通分配律：</p>
+<div class="formula">\begin{aligned}H_{k+1}=&amp;H_k-\rho\mathbf{s}_k\mathbf{y}_k^{\mathsf T}H_k-\rho H_k\mathbf{y}_k\mathbf{s}_k^{\mathsf T}\\&amp;+\rho^2\mathbf{s}_k(\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k)\mathbf{s}_k^{\mathsf T}+\rho\mathbf{s}_k\mathbf{s}_k^{\mathsf T}.
+\end{aligned}</div>
+<p>中间括号 𝐲ᵀH𝐲 是标量，最后两项都沿 𝐬𝐬ᵀ，所以能合并：</p>
+<div class="formula">H_{k+1}=H_k+\left(1+\frac{\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}\right)\frac{\mathbf{s}_k\mathbf{s}_k^{\mathsf T}}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}-\frac{\mathbf{s}_k\mathbf{y}_k^{\mathsf T}H_k+H_k\mathbf{y}_k\mathbf{s}_k^{\mathsf T}}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}.</div>
+<p>这与课件第 114 页展开式相同。只要 H 存的是逆近似，方向仍为 −H𝐠，与 DFP 相同。区别在更新，不在方向外壳。</p>
+<details><summary>建议学会 · 割线、正定与下降性逐项检查</summary><p><strong>割线：</strong>右括号作用在 𝐲 上为 𝐲−ρ𝐲(𝐬ᵀ𝐲)=𝟎，乘积部分消失，余下 ρ𝐬(𝐬ᵀ𝐲)=𝐬。</p><p><strong>正定：</strong>假设 H 正定、ρ&gt;0。对非零测试向量 𝐯，记 𝐰=(𝐈ₙ−ρ𝐲𝐬ᵀ)𝐯。二次型为：</p><div class="formula">\mathbf{v}^{\mathsf T}H_{k+1}\mathbf{v}=\mathbf{w}^{\mathsf T}H_k\mathbf{w}+\rho(\mathbf{s}_k^{\mathsf T}\mathbf{v})^2.</div><p>若第二项非零，总和严格正；若第二项为零，则 𝐬ᵀ𝐯=0，于是 𝐰=𝐯≠𝟎，第一项严格正。因此新矩阵正定。方向下降的证明随后仍是 𝐠ᵀ(−H𝐠)&lt;0。</p><p class="origin">BFGS 割线和正定证明为<strong>补充证明</strong>；课件第 111—114 页给更新式但未写这两段检查。</p></details>
+<details><summary>可暂缓 · 原课件第 113 页的 Sherman–Morrison 公式</summary><p>可逆矩阵 C 加一个秩一项 𝐮𝐯ᵀ，且 1+𝐯ᵀC⁻¹𝐮≠0 时：</p><div class="formula">(C+\mathbf{u}\mathbf{v}^{\mathsf T})^{-1}=C^{-1}-\frac{C^{-1}\mathbf{u}\mathbf{v}^{\mathsf T}C^{-1}}{1+\mathbf{v}^{\mathsf T}C^{-1}\mathbf{u}}.</div><p>它用旧逆矩阵计算新逆。可直接把右侧左乘 C+𝐮𝐯ᵀ：除 C·C⁻¹ 得单位矩阵外，其余项合成 𝐮𝐯ᵀC⁻¹−𝐮[1+𝐯ᵀC⁻¹𝐮]𝐯ᵀC⁻¹/[1+𝐯ᵀC⁻¹𝐮]=𝟎。对 BFGS 的两个秩一修正作相应代数整理可得前面的 H 式。课件“对两边求导”在这里应理解为求逆，不是微分。</p><p class="origin">原公式见第 113 页；直接乘回的验证为补充，完整双次求逆代数可暂缓。</p></details>
+<h3>与 DFP 比较同一数据：矩阵不同，不能混背</h3>
+<p>沿用上一节原例的 H₀、𝐬₀、𝐲₀，BFGS 首次更新是：</p>
+<div class="formula">H_1^{\mathrm{BFGS}}=\frac1{162}\begin{pmatrix}46&amp;-22\\-22&amp;169\end{pmatrix},\quad\mathbf{d}_1^{\mathrm{BFGS}}=\frac{20}{81}\begin{pmatrix}1\\-4\end{pmatrix},\quad\alpha_1^{\mathrm{BFGS}}=\frac9{20}.</div>
+<p>DFP 的方向系数为 4/17，BFGS 为 20/81，但两方向平行、精确步长随之调整，实际第二次位移都为 (1/9,−4/9)ᵀ，最终同到 (1,0)ᵀ。这是同一原例的<strong>补充对比</strong>，不声称对一般非线性目标两方法轨迹也相同。</p></section>
+
+<section id="qn-finite"><h2><small>定理 4.10、Broyden 族与算法特点 · 原课件第 108—109、118—120 页</small>拟牛顿“记住曲率”的准确含义</h2>
+<div class="callout"><b>定理 4.10 · 二次目标的三条性质</b>A 对称正定，H₀ 正定、精确线搜索，DFP 在未终止前满足：① <span class="math">\mathbf{d}_i^{\mathsf T}\mathbf{g}_j=0</span>（i&lt;j）；② <span class="math">H_jA\mathbf{d}_i=\mathbf{d}_i</span>（i&lt;j）；③ <span class="math">\mathbf{d}_i^{\mathsf T}A\mathbf{d}_j=0</span>（i≠j）。所以至多 n 步终止。</div>
+<p>第二条是“已经学过的曲率关系被保留下来”：H 不是只满足最新一条割线，在此理想二次情形还记住此前方向。非线性情形的 Hessian 会变，不保证所有历史割线都永久满足。</p>
+<details><summary>建议了解 · 定理 4.10 的完整归纳思路</summary>
+<p>初步更新满足 H₁𝐲₀=𝐬₀；二次函数 𝐲₀=α₀A𝐝₀、𝐬₀=α₀𝐝₀，消掉正 α₀ 后，H₁A𝐝₀=𝐝₀。线搜索给 𝐠₁ᵀ𝐝₀=0，因此：</p><div class="formula">\mathbf{d}_0^{\mathsf T}A\mathbf{d}_1=-\mathbf{d}_0^{\mathsf T}AH_1\mathbf{g}_1=-(H_1A\mathbf{d}_0)^{\mathsf T}\mathbf{g}_1=-\mathbf{d}_0^{\mathsf T}\mathbf{g}_1=0.</div>
+<p>现在假设到第 k 次之前方向共轭，Hₖ 已记住所有旧方向 i&lt;k。精确搜索加上共轭性，按定理 4.6 证明中的梯度更新，保证新梯度与所有已搜索方向正交。</p>
+<p>看 DFP 更新是否会破坏旧关系。对 i&lt;k，补充项的第一个系数含 𝐬ₖᵀA𝐝ᵢ=αₖ𝐝ₖᵀA𝐝ᵢ=0；第二个系数含：</p><div class="formula">\mathbf{y}_k^{\mathsf T}H_kA\mathbf{d}_i=\mathbf{y}_k^{\mathsf T}\mathbf{d}_i=\alpha_k\mathbf{d}_k^{\mathsf T}A\mathbf{d}_i=0.</div>
+<p>因此两个补充项右乘 A𝐝ᵢ 都为零，旧关系不变。新关系 Hₖ₊₁A𝐝ₖ=𝐝ₖ 来自最新割线，故所有关系都保住。于是对任何 i≤k：</p><div class="formula">\mathbf{d}_i^{\mathsf T}A\mathbf{d}_{k+1}=-(H_{k+1}A\mathbf{d}_i)^{\mathsf T}\mathbf{g}_{k+1}=-\mathbf{d}_i^{\mathsf T}\mathbf{g}_{k+1}=0.</div>
+<p>归纳闭合，三个性质同时成立，有限终止再由 n 个共轭方向的基性质得到。课件第 108 页仅引用教材证明，这里不要求第一遍背完，但逻辑可逐项核对。</p>
+<p class="origin">证明来源：<strong>补充证明</strong>，按课件第 108—109 页三条性质组织。假设包含正定初始化、精确算术和精确搜索。</p></details>
+<p>第 109 页说 H₀ 为单位矩阵时，起始方向是负梯度；在正定二次、精确搜索情形，DFP 与相应 CG 有相同搜索射线（缩放可能不同）。不能只因第一方向相同，就把两种非线性算法认作完全相同。</p>
+<h3>Broyden 族：在 DFP 与 BFGS 之间组合</h3>
+<div class="formula">H_{k+1}^{(\theta)}=(1-\theta)H_{k+1}^{\mathrm{DFP}}+\theta H_{k+1}^{\mathrm{BFGS}}.</div>
+<p>θ=0 得 DFP，θ=1 得 BFGS。它们满足同一割线条件，线性组合后系数和为 1，仍满足割线。对称性也保留。</p>
+<details><summary>可暂缓 · 为什么课件说 θ≥0 也能保正定？</summary><p>仅靠凸组合只能保证 0≤θ≤1；θ&gt;1 需要更多理由。设 a=𝐲ᵀH𝐲&gt;0，并定义 <span class="math">\mathbf{v}=\mathbf{s}/(\mathbf{s}^{\mathsf T}\mathbf{y})-H\mathbf{y}/a</span>，直接展开两个更新式之差：</p><div class="formula">H_{k+1}^{\mathrm{BFGS}}-H_{k+1}^{\mathrm{DFP}}=a\mathbf{v}\mathbf{v}^{\mathsf T}\succeq0.</div><p>所以族矩阵等于正定 DFP 加上 θ 倍半正定矩阵，θ≥0 时仍正定。这里仍以 H 正定和 𝐬ᵀ𝐲&gt;0 为前提，不能脱离曲率条件。</p><p class="origin">族公式与 θ≥0 提示来自第 118 页；差矩阵及正定解释为补充证明。</p></details>
+<p>完整矩阵 DFP/BFGS 每步存储与校正约为 O(n²)，通常少于显式分解 Hessian 的 O(n³) 开销，但并非只用 O(n) 内存。CG 的优势是只需保存少量向量；大规模拟牛顿常用 L-BFGS，属于后续拓展。拟牛顿的超线性收敛是合适光滑性、局部性、曲率与步长条件下的性质，不是每次更新都自动保证。</p></section>
+
+<section id="lab"><h2><small>Interactive / 同一目标、同一初点，比较算法</small>逐步查看点、方向、步长和学习到的矩阵</h2>
+<div class="lab"><p>目标为 <span class="math">f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}A\mathbf{x}</span>，A 是将 diag(1,κ) 的主轴旋转 25° 后得到的正定矩阵。所有算法从 (3,2)ᵀ 出发，使用该二次函数的精确线搜索；最优点为原点。</p>
+<label for="method">选择算法</label><select id="method"><option value="cg">FR 共轭梯度</option><option value="dfp">DFP</option><option value="bfgs">BFGS</option><option value="sd">最速下降</option><option value="newton">Newton</option></select><label for="condition">条件数 κ</label><input id="condition" type="range" min="2" max="30" step="1" value="12"><label for="iteration">显示第几次更新后的点（k=0 为初点）</label><input id="iteration" type="range" min="0" max="2" step="1" value="0"><div class="metrics" aria-live="polite"><div>κ<strong id="condition-value"></strong></div><div>当前 k<strong id="iteration-value"></strong></div><div>当前 f<strong id="method-f"></strong></div><div>当前 ‖𝐠‖₂<strong id="method-gradient"></strong></div><div>本步 α<strong id="method-alpha"></strong></div><div>本步 𝐠ᵀ𝐝<strong id="method-descent"></strong></div></div><svg id="method-plot" viewBox="0 0 640 460" role="img" aria-label="正定二次函数等值线和所选算法的迭代路径"></svg><p id="method-status" role="status"></p><p>本步方向：<output id="method-direction"></output>；FR 本次搜索后构造下一方向的 β：<output id="method-beta"></output>。</p><p id="matrix-caption"></p><div id="method-matrix" class="dynamic-matrix" aria-live="polite"></div><p id="secant-status"></p><div class="table-wrap"><table class="iteration-table"><thead><tr><th>k</th><th>x₁</th><th>x₂</th><th>f</th><th>‖𝐠‖₂</th><th>下一步 α</th></tr></thead><tbody id="method-table"></tbody></table></div><p class="caption">几何坐标等比例，等值线由同一个 A 精确生成；移动滑块可逐段查看。SD 最多演示 40 步，达到上限会明确提示尚未满足精度。有限终止只适用于本演示的正定二次、精确搜索与理想运算结构；代码使用浮点容差判断，不声称一般非线性方法都两步终止。</p></div></section>
+
+<section id="convergence"><h2><small>收敛定理 4.1—4.3、4.8、4.11 的条件核对</small>下降、驻点、最优解与收敛速度是四件事</h2>
+<h3>定理 4.1 与推论 4.1（第 17—18 页）</h3>
+<p>f 连续可微，初始下水平集 L={𝐱:f(𝐱)≤f(𝐱₀)} 有界；精确搜索的最速下降法若不有限终止，则任意聚点都是驻点。若 f 凸，驻点就是全局最优点。这里聚点指某一部分迭代点逐渐靠近的点，不等于未经证明整个点列已收敛。</p>
+<details><summary>建议理解 · 原课件反证法的详细展开</summary><p>所有迭代点都在 L 内。L 由连续函数定义而闭，再加有界，在有限维空间里可用紧性保证子序列聚点和函数最小值；这里的用途只是让函数值下降有下界。设 fₖ 单调下降到 ℓ，某子列 𝐱ₖⱼ→𝐳。连续性给 f(𝐳)=ℓ。</p><p>假设 𝐠(𝐳)≠𝟎。负梯度确实下降，所以存在一个固定小步 t&gt;0，使 f(𝐳−t𝐠(𝐳))&lt;f(𝐳)。精确搜索选出的后继值不大于这个固定试探步：</p><div class="formula">f(\mathbf{x}_{k_j+1})\le f(\mathbf{x}_{k_j}-t\boldsymbol{\nabla}f(\mathbf{x}_{k_j})).</div><p>左侧随索引趋于无穷也趋 ℓ；右侧因 f 和梯度连续趋 f(𝐳−t𝐠(𝐳))。所以 ℓ≤f(𝐳−t𝐠(𝐳))&lt;f(𝐳)=ℓ，矛盾。故聚点只能驻留。凸情形再用第二章一阶托底得到全局最优。</p><p class="origin">证明来源：课件第 18 页原有证明的详细展开；用函数值极限避免引入不必要的第二个点列。</p></details>
+<h3>定理 4.2：最速下降与条件数（第 19—20 页）</h3>
+<p>课件给局部表述：f 有连续二阶偏导，点列已收敛到一个 Hessian 正定的局部极小点，其 Hessian 最小/最大特征值 m、M 决定函数值误差的渐近收缩界 <span class="math">\rho=((M-m)/(M+m))^2</span>。一般光滑函数应理解为局部渐近估计，不能直接当成任意初点每一步的全局界。</p>
+<details><summary>建议学会 · 对正定二次函数，把这个界完整推出来</summary><p>记误差能量 Eₖ=f(𝐱ₖ)−f*。二次函数 𝐠=A(𝐱−𝐱*)，所以 E=½𝐠ᵀA⁻¹𝐠。将最速下降的精确步长代入前面的 φ：</p><div class="formula">f(\mathbf{x}_k)-f(\mathbf{x}_{k+1})=\frac{(\mathbf{g}_k^{\mathsf T}\mathbf{g}_k)^2}{2\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k}.</div><p>这是 α‖𝐠‖²−α²𝐠ᵀA𝐠/2 在 α=‖𝐠‖²/(𝐠ᵀA𝐠) 处的值。除以 Eₖ，得到：</p><div class="formula">\frac{E_{k+1}}{E_k}=1-\frac{(\mathbf{g}_k^{\mathsf T}\mathbf{g}_k)^2}{(\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k)(\mathbf{g}_k^{\mathsf T}A^{-1}\mathbf{g}_k)}\le1-\frac{4mM}{(m+M)^2}=\left(\frac{M-m}{M+m}\right)^2.</div><p>不等号调用第二章定理 2.21 的上界，取正数倒数后反向。κ=M/m 大时界接近 1，保证很弱；κ=1 时二次目标一步完成。这里估计的是<strong>函数值误差</strong>，不是直接把点误差当同一个比例。</p><p class="origin">原课件第 19 页只有陈述；上述二次特例为补充证明。一般局部渐近版本的完整技术证明可暂缓，本页不冒充原课件已证明。</p></details>
+<h3>定理 4.3：需要和阻尼版本配套（第 42 页）</h3>
+<p>课件列：f∈C²，Hessian 处处正定，下水平集有界，则算法函数值严格下降、点列趋于唯一极小点。该页紧跟阻尼 Newton，安全的用法是配<strong>精确线搜索的 Newton 方向</strong>；它不能保证基本 Newton 的 α=1 版本从任意初点都下降。</p>
+<p>理由与定理 4.1 相同：方向 −G(𝐱)⁻¹𝐠(𝐱) 连续且在非驻点处下降，在任何假设的非驻聚点可选一个固定下降小步，精确搜索将产生矛盾。全空间 Hessian 正定使 f 严格凸，驻点唯一；有界点列的聚点若只能有这一个，整个点列便收敛到它。<span class="origin">课件第 42 页仅引用教材证明；本段为补充的条件澄清与证明说明。</span></p>
+<h3>定理 4.8、4.11：不要略掉算法与步长规则（第 81、110 页）</h3>
+<p>这两页给出的课件结论分别是：连续可微凸 f、初始下水平集有界时，相应 CG/DFP 序列函数值下降、有函数值极限，任意聚点为最优点；DFP 页还写函数值趋于最优值。这些结论需结合被引用教材的<strong>具体算法、精确搜索或适当线搜索及重启条件</strong>使用，课件短陈述不足以支持“任意 β、任意步长的 CG/DFP 都全局收敛”。本页保留其结论范围，不补造缺失的无条件证明。</p>
+<details><summary>可暂缓 · 一个条件明确、可用于检查实现的收敛版本</summary><p>若 f 有下界、梯度在所需区域 Lipschitz，方向满足两个统一界：</p><div class="formula">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k\le-c\|\mathbf{g}_k\|_2^2,\quad\|\mathbf{d}_k\|_2\le C\|\mathbf{g}_k\|_2\quad(c,C&gt;0\text{ 固定}),</div><p>则从固定初始试探步开始的 Armijo 回溯会给一个统一正的步长下界。理由是光滑估计 f(𝐱+α𝐝)≤f(𝐱)+α𝐠ᵀ𝐝+(L/2)α²‖𝐝‖²；只要 α≤2(1−c₁)c/(LC²)，就满足 Armijo。回溯每次乘固定 η∈(0,1)，接受步长至少为 min{α初,η·2(1−c₁)c/(LC²)}。</p><p>因此每次函数减少至少为固定正数乘 ‖𝐠ₖ‖²。若梯度平方和发散，会把有下界的 f 降到负无穷，故和有限，进而 ‖𝐠ₖ‖→0。对变量度量方向 −Hₖ𝐠ₖ，若额外保证所有 Hₖ 的特征值统一在 [c,C] 内，就满足上述方向界；仅“每个 Hₖ 都正定”不足以推出统一界。</p><p class="origin">补充的可核对收敛论证，不宣称上述统一界由任意 DFP/非线性 CG 自动满足，也不把它作为老师额外指定的证明题。</p></details></section>
+
+<section id="review"><h2><small>Review / 算法手算与课件覆盖</small>每一轮把这六列写清楚</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>方向</th><th>要保存什么</th><th>理想性质与适用边界</th></tr></thead><tbody><tr><td>最速下降</td><td>−𝐠</td><td>当前点、梯度</td><td>二次目标通常线性，精确搜索相邻方向正交</td></tr><tr><td>Newton</td><td>解 G𝐝=−𝐠</td><td>当前 Hessian</td><td>正定二次整步一步到解；一般问题局部二阶需额外光滑性</td></tr><tr><td>FR</td><td>−𝐠新+β𝐝旧</td><td>少量向量</td><td>正定二次精确搜索至多 n 步；一般函数需搜索、重启与下降检查</td></tr><tr><td>DFP / BFGS（H 形式）</td><td>−H𝐠</td><td>n×n 逆近似 H</td><td>曲率条件保证正定；二次有限终止与非线性局部超线性分开</td></tr></tbody></table></div>
+<p>手算建议固定写：<strong>当前点 → 梯度 → 方向 → 步长 → 新点/新梯度 → β 或 𝐬、𝐲、H</strong>。每轮检查梯度与方向内积、下降后的函数值；拟牛顿更新再检查对称和割线残差。停止判断放在计算下一个可能为 0/0 的系数之前。</p>
+<div class="quiz"><strong>1. 共轭梯度相邻方向必须普通垂直吗？</strong><div><button data-feedback="正确。要求的是 𝐝ᵢᵀA𝐝ⱼ=0，不是普通内积为零。FR 原例已给反例。">不必，要求 A 共轭</button><button data-feedback="把最速下降精确搜索的相邻普通正交，与 CG 的 A 共轭混淆了。">必须</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>2. H 存的是 Hessian 的逆近似，应满足哪条割线？</strong><div><button data-feedback="正确。H 把梯度变化映回位移；直接近似 B 才把位移映到梯度变化。">H新𝐲=𝐬</button><button data-feedback="这是直接 Hessian 近似 B 的条件，与 H 的用途相反。">H新𝐬=𝐲</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>3. DFP 保持正定还需要检查哪个标量？</strong><div><button data-feedback="正确。曲率正让位移校正项的分母为正；仅有非零梯度或足够下降不自动保证。">𝐬ᵀ𝐲&gt;0</button><button data-feedback="梯度非零不足以保证有效更新。还需 H 正定、曲率正及分母保护。">只检查梯度非零</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>4. 一般非线性函数上，FR 和 DFP 保证 n 步精确终止吗？</strong><div><button data-feedback="正确。n 步性质依赖固定正定二次 Hessian、精确搜索和理想计算。">不保证</button><button data-feedback="把二次终止性越界用到了普通非线性函数上。一般需要持续迭代与保护。">保证</button></div><p class="feedback" aria-live="polite"></p></div>
+<h3>原课件补充题（第 122 页）：现在怎么安排？</h3><ol><li>FR 求 f=x₁²+2x₂²−4x₁−2x₁x₂；再用 DFP 解同一题。读完两个原例后做，先自己选定并记录初点，题页没有指定初点。</li><li>FR 处理 f=x₁³+x₂³−3x₁x₂。这不是正定二次目标，且在整个 ℝ² 上无下界（沿 x₁=x₂=−t，值为 −2t³−3t²）。原题“最小值点”须结合局部解理解，不能编造全局最小值；先看驻点与初值，再运行非线性策略。</li><li>对正定二次目标证明 Newton、CG、DFP 的方向下降，使用本章已展开的梯度内积论证。只说“二次凸”而允许 Hessian 奇异时，Newton 逆可能不存在，需保留正定或对应可解条件。</li></ol>
+<p>课件第 45、121 页教材作业：4.2—4.5、4.8—4.11、4.13—4.15、4.17、4.23、4.24、4.26。需按教材原题确定内容，本页不凭题号虚构题面，也不自动给整套答案。</p>
+<details><summary>逐项覆盖与证明来源清单</summary><div class="table-wrap"><table><thead><tr><th>原 PDF 页</th><th>内容与本页处理</th></tr></thead><tbody><tr><td>2—5、9—11</td><td>问题分类、算法框架、最速下降思想与步骤；历史页跳过</td></tr><tr><td>12—16、24—26</td><td>最速下降两个原例完整题目与计算、精度、初值差异与原算术说明</td></tr><tr><td>17—23、27—28</td><td>定理 4.1/推论及原证明展开；4.2 完整陈述与二次特例补充证明；锯齿、变体和 PARTAN 原思想</td></tr><tr><td>29、31—44</td><td>Newton 模型与算法、原例一步解、阻尼、定理 4.3 条件澄清、G–P、L–M</td></tr><tr><td>47、51—60</td><td>定义 4.1/4.2、定理 4.4—4.6、三条原证明完整展开、共轭几何</td></tr><tr><td>61—71</td><td>CG 构造、Daniel 系数、定理 4.7 原归纳证明展开、FR 推导补充、四种 β 与流程</td></tr><tr><td>72—74</td><td>FR 原例完整计算与结果检查</td></tr><tr><td>77—82</td><td>一般函数、重启、非精确搜索风险、定理 4.8 原结论与算法条件边界</td></tr><tr><td>89—98</td><td>拟牛顿动机、H/B 纠正、割线、SR1 原构造与风险</td></tr><tr><td>99—107</td><td>DFP 构造与流程、完整原例；定理 4.9 根据课件提示补足严格正定证明</td></tr><tr><td>108—110</td><td>定理 4.10 三性质与有限终止的完整补充证明；定理 4.11 原结论与适用条件说明</td></tr><tr><td>111—114、118—120</td><td>BFGS 两形式及展开、Sherman–Morrison 原公式；补充割线/正定证明与对比；Broyden 族、特点与边界</td></tr><tr><td>45、121—122</td><td>教材作业号和全部补充练习保留；非凸三次题的无界性校核</td></tr></tbody></table></div><p>课件引用的“文中定理/引理”常与幻灯片编号不同，本页按幻灯片主编号对应。2.18 等第二章编号指本课程已生成内容。全局性、二次终止性、二阶误差收敛不混用。补充证明与补充实现保护均显式标明，不冒充老师额外指定内容。</p></details>
+<div class="bottom-nav"><a href="chapter03.html">← 第三章</a><a href="#cg">回到重点：共轭梯度 ↑</a></div></section>
+
+<footer>依据：<span class="source-local">第4章原课件<small>（本地参考资料）</small></span>。原 PDF 保持不变；教学补充和课件修正均在相应位置注明。公式使用本地 KaTeX 0.16.11，图形使用原生 SVG；无需联网资源。</footer>
+</main></div></body></html>

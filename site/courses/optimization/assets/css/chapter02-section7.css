@@ -1,0 +1,18 @@
+/* Scoped to the new unit: preserve the typography of earlier teaching units. */
+section[id^="s7-"]{font-family:Cambria,Georgia,"Microsoft YaHei","PingFang SC",serif}
+section[id^="s7-"] h2,section[id^="s7-"] h3{font-family:Cambria,Georgia,"Microsoft YaHei",serif}
+section[id^="s7-"] button,section[id^="s7-"] select{font-family:inherit}
+section[id^="s7-"] .katex{font-family:KaTeX_Main,"Times New Roman",serif}
+section[id^="s7-"] .lab svg text{font-family:Cambria,Georgia,"Microsoft YaHei",serif;font-size:15px}
+.s7-priority{padding:17px 21px;border-left:3px solid var(--warm);background:var(--soft);margin:20px 0}
+.s7-origin{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.s7-toc{display:flex;gap:9px 18px;flex-wrap:wrap;margin:23px 0;font-size:15px}
+.s7-step{border-left:2px solid var(--line);padding-left:20px;margin:23px 0}
+.s7-symbols{font-family:Cambria,Georgia,serif;font-size:24px;letter-spacing:.08em}
+.s7-legend{display:flex;flex-wrap:wrap;gap:10px 25px;font-size:14px}
+.s7-legend span::before{content:"";display:inline-block;width:22px;border-top:3px solid var(--accent);vertical-align:middle;margin-right:8px}
+.s7-legend .warm::before{border-color:var(--warm)}
+.s7-legend .tangent::before{border-top:2px dashed currentColor}
+section[id^="s7-"] .lab svg{min-width:0;overflow:visible}
+section[id^="s7-"] .metrics strong{font-family:Cambria,Georgia,"Microsoft YaHei",serif;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.s7-step{padding-left:12px}section[id^="s7-"] .lab{padding:15px}.s7-symbols{font-size:21px}}

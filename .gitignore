@@ -1,0 +1,5 @@
+/publish-manifest.json
+/validation-result.json
+__pycache__/
+*.log
+.DS_Store

@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第二章 · 基础知识：距离、收敛与等值线 | 工程优化方法</title><link rel="stylesheet" href="../assets/vendor/katex.min.css"><link rel="stylesheet" href="../assets/css/textbook.css"><script defer src="../assets/vendor/katex.min.js"></script><script defer src="../assets/js/textbook.js"></script><script defer src="../assets/js/chapter02-math.js"></script><script defer src="../assets/js/chapter02.js"></script><link rel="stylesheet" href="../assets/css/chapter02-section4.css"><script defer src="../assets/js/chapter02-section4-math.js"></script><script defer src="../assets/js/chapter02-section4.js"></script><link rel="stylesheet" href="../assets/css/chapter02-section5.css"><script defer src="../assets/js/chapter02-section5-math.js"></script><script defer src="../assets/js/chapter02-section5.js"></script><link rel="stylesheet" href="../assets/css/chapter02-section6.css"><script defer src="../assets/js/chapter02-section6-math.js"></script><script defer src="../assets/js/chapter02-section6.js"></script><link rel="stylesheet" href="../assets/css/chapter02-section7.css"><script defer src="../assets/js/chapter02-section7-math.js"></script><script defer src="../assets/js/chapter02-section7.js"></script><link rel="stylesheet" href="../assets/css/chapter02-section8.css"><script defer src="../assets/js/chapter02-section8-math.js"></script><script defer src="../assets/js/chapter02-section8.js"></script><link rel="stylesheet" href="../../../portal/reader.css"></head><body><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header><div><strong>工程优化方法</strong><span>交互式教材 / 第二章 · 基础知识</span></div><button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button></header>
+<div class="layout"><aside><div class="label">Chapter 02 · 学习路线</div><nav aria-label="章节目录"><a href="#start">导读 · 为什么学这些基础</a><a href="#norm">2.1 范数：度量大小</a><a href="#equivalence">2.1.1 范数等价</a><a href="#matrix">2.1.2 矩阵范数与条件数</a><a href="#sets">2.2 集合：极限能否留下</a><a href="#sequence">2.2.1 序列与收敛</a><a href="#levels">2.3 等值线：看见目标函数</a><a href="#review">本单元小结与自测</a><a href="#s4-start">2.4 多元函数及其导数 · 新增</a><a href="#s4-direction">2.4.2 方向导数与性质</a><a href="#s4-hessian">2.4.3 Hessian</a><a href="#s4-taylor">2.4.4 Taylor</a><a href="#s4-review">第四节小结与自测</a><a href="#s5-start">2.5 二次函数 · 新增</a><a href="#s5-criterion">2.5.3 正定判别 · 例 2.3</a><a href="#s5-minimum">2.5.4 配平方与最优解</a><a href="#s5-example">例 2.4 与自测</a><a href="#s6-start">2.6 最优性条件 · 新增</a><a href="#s6-first">驻点与一阶必要条件</a><a href="#s6-second">二阶条件与判别表</a><a href="#s6-corollaries">局部与全局</a><a href="#s6-review">第六节自测与练习</a><a href="#s7-start">2.7 凸集、凸函数与凸规划 · 新增</a><a href="#s7-examples">凸集原例 2.6—2.8</a><a href="#s7-first">一阶判别 · 定理 2.12</a><a href="#s7-second">二阶判别 · 定理 2.13</a><a href="#s7-global">全局性与唯一性</a><a href="#s7-optimality">最优性充要条件</a><a href="#s7-review">第七节自测与覆盖</a><a href="#s8-start">2.8 重要不等式 · 新增</a><a href="#s8-cauchy">Cauchy–Schwarz</a><a href="#s8-inverse">A 与 A⁻¹ 的配对</a><a href="#s8-spectrum">特征值上下界</a><a href="#s8-product">乘积界与动态演示</a><a href="#s8-review">第八节小结与自测</a><a href="#roadmap">全章路线 · 覆盖状态</a></nav><p>当前已展开课件 §1—§8。<br><a href="#s8-start">直接进入新增的第八节 →</a><br>建议先读范数的三条公理，再操作单位球图。<br>证明可展开，公式可复制。</p><a href="../index.html">← 返回课程目录</a><a href="chapter01.html">← 第一章</a></aside><main>
+<section id="start"><div class="eyebrow">基础知识 / 第一学习单元 / 课件 §1—§3</div><h1>怎样判断“足够近”，<br>怎样看见一个优化问题</h1><p class="lead">第一章解决“模型怎样写”。第二章开始回答：算法产生一串点后，我们用什么语言描述距离、极限、方向和最优性？</p><div class="tags"><span>范数</span><span>集合与序列</span><span>等值线</span><span>约 35—50 分钟</span></div><p>本章内容很多，先学前三节，建立后面梯度、Hessian 和凸优化所需的语言。现在暂不要求熟记所有矩阵公式；先抓住三件事：<strong>范数是尺子，收敛是最终进入任意小邻域，等值线是目标函数的地形图。</strong></p><div class="callout"><b>从一个实际判断开始</b>算法把变量从 (1, 1) 改成 (1.001, 0.999)，变化到底大不大？你需要一把度量向量变化的尺子。如果某次迭代变化很小，能不能据此断言已接近最优解？这一单元会说明为什么还不能。</div><p>先修基础：向量加法、绝对值、平方根、矩阵乘法和一元极限。转置记作 T，<span class="math">x^k</span> 表示第 k 个迭代点，而非向量的 k 次幂。</p><p class="source">内容来源：第二章课件 PDF 第 2—14 页，页码与幻灯片编号一致。本页保留定义 2.1—2.3、定理 2.1—2.3 和例 2.1 的对应关系；证明补充、反例、数值例子及交互由教材新增。后半章列出路线，随学习进度继续展开。</p></section>
+<section id="norm"><h2><small>2.1 / Norm · 课件第 3 页</small>范数：给向量一把“尺子”</h2><p>一元数的大小可以用绝对值。向量有很多分量，范数把它们汇总成一个非负数。于是“两个方案相距多远”可以写成 <span class="math">\|x-y\|</span>。</p><div class="callout"><b>定义 2.1 · 向量范数</b>函数 <span class="math">\|\cdot\|:\mathbb R^n\to\mathbb R</span> 若对所有向量 x、y 及实数 α 满足以下三条，就称为范数。</div><div class="formula">\begin{aligned}&\text{正定性：}&&\|x\|\ge0,\qquad \|x\|=0\iff x=0;\\&\text{绝对齐次性：}&&\|\alpha x\|=|\alpha|\|x\|;\\&\text{三角不等式：}&&\|x+y\|\le\|x\|+\|y\|.\end{aligned}</div><p>第一条保证只有零向量长度为零；第二条保证把向量放大两倍，长度也放大两倍；第三条表示直接到达不会比经过中转更长。它们共同保证 <span class="math">d(x,y)=\|x-y\|</span> 是一种合法的距离。</p><h3>最常用的三把尺子</h3><div class="formula">\|x\|_1=\sum_{i=1}^n|x_i|,\qquad \|x\|_2=\sqrt{\sum_{i=1}^nx_i^2},\qquad \|x\|_\infty=\max_i|x_i|.</div><div class="table-wrap"><table><thead><tr><th>范数</th><th>直观理解</th><th>例：x = (3, −4)ᵀ</th></tr></thead><tbody><tr><td>1-范数</td><td>逐分量累计绝对值</td><td>3 + 4 = 7</td></tr><tr><td>2-范数</td><td>熟悉的欧氏长度</td><td>√(9 + 16) = 5</td></tr><tr><td>∞-范数</td><td>只看绝对值最大的分量</td><td>max(3, 4) = 4</td></tr></tbody></table></div><p>同一个向量得到不同数值，并不矛盾：它们度量的方式不同。1-范数像累计误差，∞-范数像最坏分量误差，2-范数体现整体欧氏大小。工程量的量纲和尺度应先统一，例如不能未经归一化就把“米”和“秒”直接相加。</p><div class="formula">\|x\|_p=\left(\sum_{i=1}^n|x_i|^p\right)^{1/p},\qquad 1\le p&lt;\infty.</div><p>注意绝对值不能漏掉。课件的 p-范数式子省略了它，对任意实向量应采用上式；例如负分量的非整数次幂可能没有实数意义。</p><div class="lab"><h3 style="margin-top:0">同样是“距离不超过 1”，区域长什么样？</h3><p>单位闭球定义为 <span class="math">B_p=\{x:\|x\|_p\le1\}</span>。这里“球”由所选范数决定，不一定是圆。</p><label for="norm-kind">选择高亮的单位闭球</label><select id="norm-kind"><option value="one">1-范数：菱形</option><option value="two" selected>2-范数：圆</option><option value="inf">∞-范数：正方形</option></select><div class="control-grid"><div><label for="norm-x">分量 x₁</label><input id="norm-x" type="range" min="-1.5" max="1.5" step="0.05" value="0.6"></div><div><label for="norm-y">分量 x₂</label><input id="norm-y" type="range" min="-1.5" max="1.5" step="0.05" value="0.6"></div></div><svg id="norm-plot" viewBox="0 0 640 390" role="img" aria-label="1、2、无穷范数单位闭球与当前向量，坐标横纵比例相同"></svg><div class="metrics" aria-live="polite"><div>当前向量<strong id="norm-position"></strong></div><div>1-范数<strong id="norm-one"></strong></div><div>2-范数<strong id="norm-two"></strong></div><div>∞-范数<strong id="norm-inf"></strong></div></div><p id="norm-membership" role="status"></p><p class="caption">绿色区域为当前选择的单位闭球，棕点是当前向量；其余轮廓作参照。初始点 (0.6, 0.6) 的 1-范数为 1.2、2-范数约 0.849、∞-范数为 0.6，因此它在菱形外，却在圆和正方形内。</p></div><details><summary>为什么平方长度 ‖x‖₂² 不是范数？</summary><p>平方长度非负，但齐次性不对：</p><div class="formula">\|\alpha x\|_2^2=\alpha^2\|x\|_2^2\ne|\alpha|\|x\|_2^2\quad\text{一般不成立}.</div><p>例如 x = (1,0)ᵀ、α = 2，左侧是 4，而范数齐次性要求是 2。它也不满足三角不等式：取 x = y = (1,0)ᵀ，4 ≤ 1 + 1 显然不对。平方范数是常用目标函数，但不是范数。</p></details><details><summary>为什么 ‖x‖₂ 满足三角不等式？</summary><p>利用 Cauchy–Schwarz 不等式 <span class="math">x^\mathsf Ty\le\|x\|_2\|y\|_2</span>：</p><div class="formula">\begin{aligned}\|x+y\|_2^2&=\|x\|_2^2+2x^\mathsf Ty+\|y\|_2^2\\&\le\|x\|_2^2+2\|x\|_2\|y\|_2+\|y\|_2^2\\&=(\|x\|_2+\|y\|_2)^2.\end{aligned}</div><p>两侧非负，开平方即得。正定性和绝对齐次性可直接从平方和定义看出。Cauchy–Schwarz 的系统证明留在本章不等式部分。</p></details></section>
+<section id="equivalence"><h2><small>2.1.1 / Equivalence · 课件第 4 页</small>换一把尺子，会改变是否收敛吗？</h2><div class="callout"><b>定理 2.1 · 有限维范数等价</b>在固定的 <span class="math">\mathbb R^n</span> 上，任意两个范数 N₁、N₂ 之间存在<strong>与 x 无关的正常数</strong> c₁、c₂，使：</div><div class="formula">0&lt;c_1\le c_2,\qquad c_1N_1(x)\le N_2(x)\le c_2N_1(x),\quad\forall x\in\mathbb R^n.</div><p>等价表示彼此能用固定倍数夹住，不是数值相等。常数可以依赖维数及所选范数；结论只在固定有限维空间中使用。</p><h3>先看三个常用范数之间的具体关系</h3><div class="formula">\|x\|_\infty\le\|x\|_2\le\|x\|_1\le\sqrt n\|x\|_2\le n\|x\|_\infty.</div><details open><summary>逐步证明这条不等式链</summary><p>① 最大分量的平方不超过全部分量平方和，所以 <span class="math">\|x\|_\infty\le\|x\|_2</span>。</p><p>② 展开 <span class="math">(\sum_i|x_i|)^2</span>，它等于平方和加上非负的交叉项，所以 <span class="math">\|x\|_2\le\|x\|_1</span>。</p><p>③ 对向量 (|x₁|,…,|xₙ|) 与全 1 向量用 Cauchy–Schwarz，得到 <span class="math">\|x\|_1\le\sqrt n\|x\|_2</span>。</p><p>④ 每个分量绝对值都不超过最大分量，故 <span class="math">\|x\|_2^2\le n\|x\|_\infty^2</span>，从而得到链末一项。</p></details><h3>它对优化算法的实际含义</h3><div class="formula">\|x^k-x^*\|_1\to0\iff\|x^k-x^*\|_2\to0\iff\|x^k-x^*\|_\infty\to0.</div><p>例如右边一个误差范数被另一个趋零的误差范数乘以固定常数控制，夹逼就能推出它也趋零。<strong>收敛与否一致，达到某个固定阈值的迭代次数却可能不同。</strong></p><p>若 <span class="math">\|v\|_\infty\le10^{-3}</span>，只能推出 <span class="math">\|v\|_2\le\sqrt n\,10^{-3}</span>，不能直接说 2-范数也 ≤ 10⁻³。维数很大时，这个差别尤其明显。</p><details><summary>补全一般范数等价定理的证明</summary><p>取任意范数 N，令 eᵢ 为标准基向量。由三角不等式和齐次性：</p><div class="formula">N(x)\le\sum_i|x_i|N(e_i)\le C\|x\|_1\le C\sqrt n\|x\|_2,\quad C=\max_iN(e_i)>0.</div><p>反向三角不等式给出 <span class="math">|N(x)-N(y)|\le N(x-y)\le C\sqrt n\|x-y\|_2</span>，所以 N 关于欧氏距离连续。</p><p>欧氏单位球面 <span class="math">U=\{x:\|x\|_2=1\}</span> 是非空紧集（见下一节）。连续函数 N 在其上取得最小值 m；因 U 不含零向量，正定性给出 m &gt; 0。对任意 x ≠ 0：</p><div class="formula">N(x)=\|x\|_2N\!\left(\frac{x}{\|x\|_2}\right)\ge m\|x\|_2.</div><p>x = 0 也成立。因此每个范数都被正倍数的欧氏范数上下夹住。对 N₁、N₂ 各作一次比较，再消去欧氏范数，即得定理。</p></details></section>
+<section id="matrix"><h2><small>2.1.2 / Matrix norm · 课件第 5 页</small>矩阵范数：最多把误差放大多少？</h2><p>向量范数度量向量大小；矩阵作为线性变换 x ↦ Ax，它的诱导范数度量<strong>最坏方向上的放大倍数</strong>。</p><div class="formula">\|A\|_p=\max_{x\ne0}\frac{\|Ax\|_p}{\|x\|_p}=\max_{\|x\|_p=1}\|Ax\|_p,\qquad A\in\mathbb R^{m\times n}.</div><p>分母排除了“仅因输入本身很大而使输出很大”。定义直接保证：</p><div class="formula">\|Ax\|_p\le\|A\|_p\|x\|_p.</div><div class="table-wrap"><table><thead><tr><th>类型</th><th>计算公式</th><th>记忆点</th></tr></thead><tbody><tr><td>矩阵 1-范数</td><td><span class="math">\|A\|_1=\max_j\sum_{i=1}^m|a_{ij}|</span></td><td>最大绝对列和</td></tr><tr><td>矩阵 ∞-范数</td><td><span class="math">\|A\|_\infty=\max_i\sum_{j=1}^n|a_{ij}|</span></td><td>最大绝对行和</td></tr><tr><td>矩阵 2-范数</td><td><span class="math">\|A\|_2=\sqrt{\lambda_{\max}(A^\mathsf TA)}</span></td><td>最大奇异值</td></tr><tr><td>Frobenius 范数</td><td><span class="math">\|A\|_F=\sqrt{\sum_{i=1}^m\sum_{j=1}^n a_{ij}^2}</span></td><td>把全部元素视为一个向量</td></tr></tbody></table></div><p>Frobenius 范数是矩阵元素的平方和开根号；它通常不等于诱导 2-范数。例如 2 阶单位矩阵的 2-范数为 1，Frobenius 范数却是 √2。不要将矩阵 1-范数误记成所有元素绝对值总和。</p><details><summary>算一个例子：A 的四种范数</summary><div class="formula">A=\begin{pmatrix}1&amp;-2\\3&amp;4\end{pmatrix},\qquad A^\mathsf TA=\begin{pmatrix}10&amp;10\\10&amp;20\end{pmatrix}.</div><p>两列绝对值和为 4、6，两行绝对值和为 3、7，故：</p><div class="formula">\|A\|_1=6,\quad\|A\|_\infty=7,\quad\|A\|_F=\sqrt{30},\quad\|A\|_2=\sqrt{15+5\sqrt5}.</div><p>最后一式由 AᵀA 的特征方程 <span class="math">\lambda^2-30\lambda+100=0</span> 得到；取最大根 15 + 5√5，再开平方。</p></details><h3>条件数：求解对数据有多敏感？</h3><p>对可逆方阵 A，使用相同的诱导范数，定义：</p><div class="formula">\kappa_p(A)=\|A\|_p\|A^{-1}\|_p\ge1.</div><p>条件数大，意味着线性方程 Ax = b 的解可能对数据扰动敏感。它描述问题本身的最坏相对敏感程度，不表示每次误差都会被放大到这个倍数。</p><details><summary>为什么会出现这个乘积？</summary><p>固定 A，只扰动非零右端 b，得到 <span class="math">A(x+\Delta x)=b+\Delta b</span>。则 <span class="math">\Delta x=A^{-1}\Delta b</span>，并且：</p><div class="formula">\|\Delta x\|\le\|A^{-1}\|\|\Delta b\|,\qquad\|b\|\le\|A\|\|x\|.</div><p>两式组合得到：</p><div class="formula">\frac{\|\Delta x\|}{\|x\|}\le\kappa(A)\frac{\|\Delta b\|}{\|b\|}.</div><p>又由 <span class="math">1=\|I\|=\|AA^{-1}\|\le\|A\|\|A^{-1}\|</span> 得 κ ≥ 1。这里未处理 A 本身也有扰动的情形。</p></details><p>例如 <span class="math">A=\operatorname{diag}(1,100)</span> 的 κ₂ = 100。取 b = (0,100)ᵀ 时 x = (0,1)ᵀ；若 Δb = (0.01,0)ᵀ，右端相对变化为 0.0001，解的相对变化为 0.01，恰好放大了 100 倍。</p></section>
+<section id="sets"><h2><small>2.2 / Sets · 课件第 6—7 页</small>集合：靠近边界时，还能不能留下？</h2><p>第一章的最优解要在可行集 D 中比较。现在进一步看：D 是否包含边界？极限是否还在 D 内？这些区别直接影响最优值能否取到。</p><div class="formula">N_\varepsilon(x^0)=\{x\in\mathbb R^n:\|x-x^0\|&lt;\varepsilon\},\qquad\varepsilon>0.</div><p>这叫 x⁰ 的 ε 邻域，也叫开球。注意不等式是严格的，球面本身不属于这个邻域。有限维范数等价保证换范数不会改变开集、闭集这些性质。</p><div class="table-wrap"><table><thead><tr><th>概念</th><th>精确定义或判据</th><th>在 ℝ 中看 S = (0,1]</th></tr></thead><tbody><tr><td>内点与内部</td><td>能放下一个完全在 S 内的开球；全部内点构成 int(S)</td><td>内部是 (0,1)</td></tr><tr><td>开集</td><td>每个属于 S 的点都是内点</td><td>S 不是开集，1 不是内点</td></tr><tr><td>闭集</td><td>补集是开集；等价于留住所有收敛序列的极限</td><td>S 不是闭集，1/k 趋于 0，0 却不在 S 内</td></tr><tr><td>闭包</td><td>包含 S 的最小闭集，记作 <span class="math">\overline S</span></td><td>闭包为 [0,1]</td></tr><tr><td>边界</td><td>任意小邻域同时遇到 S 与其补集</td><td>边界为 {0,1}</td></tr><tr><td>有界</td><td>存在 M &gt; 0，使所有 x ∈ S 满足 ‖x‖ ≤ M</td><td>S 有界，例如 M = 1</td></tr></tbody></table></div><div class="formula">\partial S=\overline S\cap\overline{S^c}=\overline S\setminus\operatorname{int}(S).</div><p>边界点可能属于 S，也可能不属于 S：上例中 1 属于、0 不属于。开和闭也不是互为反义词：(0,1] 两者都不是，空集与整个 ℝⁿ 则两者都是。</p><div class="callout"><b>特别注意“在哪个空间中”</b>在 ℝ² 中，一条圆周没有内点，但它是闭集。讨论约束可行集时，别把“沿着曲线能移动”当成“能放下一个二维小圆盘”。本页的内点均相对于环境空间 ℝⁿ。</div><h3>定理 2.2：闭集恰好能留住序列极限</h3><div class="formula">S\text{ 闭}\iff\bigl[x^k\in S,\ x^k\to x^*\ \Longrightarrow\ x^*\in S\bigr].</div><details><summary>证明两个方向</summary><p>① 设 S 闭。若 x* ∉ S，则 x* 在开集 Sᶜ 中，可找到 ε 球完全位于 Sᶜ。但收敛意味着 xᵏ 最终都进入这个球，与 xᵏ ∈ S 矛盾。</p><p>② 若 S 不闭，则存在 <span class="math">z\in\overline S\setminus S</span>。每个半径 1/k 的球都遇到 S，因此可选 <span class="math">x^k\in S</span> 使 <span class="math">\|x^k-z\|&lt;1/k</span>。它收敛于 z，却有 z ∉ S。故若所有序列极限都留下，S 必闭。</p></details><h3>紧集：闭且有界，两个条件都要有</h3><p>在有限维欧氏空间 ℝⁿ，紧集等价于<strong>闭且有界</strong>。这里采用标准的有限维结论，不直接推广到无限维空间。</p><div class="callout"><b>定理 2.3 · 序列判据</b>S 紧，当且仅当 S 中每个无限序列，都有一个收敛子序列，且其极限仍属于 S。</div><p>这不表示整个序列必须收敛。例如序列 0,1,0,1,… 位于紧集 [0,1] 内，可以分别抽出全是 0 或全是 1 的子序列。</p><p>回到第一章：D 非空且紧，f 连续，则最小值一定能取到。(0,1] 缺少闭性，min x 取不到下确界 0；ℝ 缺少有界性，min eˣ 同样取不到 0。紧性是常用充分条件，并非所有存在最优解的问题都必须紧。</p><details><summary>用子序列解释“为什么连续函数能取到最小值”</summary><p>首先 f 在非空紧集 D 上必有下界。否则能选 xᵏ ∈ D 使 f(xᵏ) &lt; −k。紧性给出收敛子序列趋于 x* ∈ D；连续性使其函数值趋于有限数 f(x*)，与趋于负无穷矛盾。</p><p>因此 <span class="math">\alpha=\inf_{x\in D}f(x)</span> 是有限实数。依下确界定义选 xᵏ ∈ D，使：</p><div class="formula">\alpha\le f(x^k)&lt;\alpha+1/k.</div><p>再抽取收敛子序列 <span class="math">x^{k_j}\to x^*\in D</span>。连续性与夹逼给出 f(x*) = α。因此下确界在 D 中真正取到。</p></details></section>
+<section id="sequence"><h2><small>2.2.1 / Convergence · 课件第 7—8 页</small>序列：怎样才算真的“越来越近”？</h2><p>优化算法通常产生一串点 <span class="math">x^1,x^2,\ldots</span>。收敛到 x* 的意思是：无论你把容许误差要求得多小，从某一步开始，<strong>所有后续点</strong>都满足这个要求。</p><div class="formula">x^k\to x^*\iff\forall\varepsilon>0,\ \exists K,\ \forall k\ge K:\ \|x^k-x^*\|&lt;\varepsilon.</div><p>“某一步碰巧很近”不够；“有一个子序列很近”也不够。必须保证尾部全部留在任意指定的小邻域内。</p><h3>一个能明确算出 K 的二维例子</h3><div class="formula">x^k=\begin{pmatrix}1/k\\(-1)^k/k\end{pmatrix},\qquad x^*=0,\qquad\|x^k\|_2=\frac{\sqrt2}{k}.</div><p>要求误差严格小于 ε，只需令 <span class="math">k>\sqrt2/\varepsilon</span>。因此可以取：</p><div class="formula">K=\left\lfloor\frac{\sqrt2}{\varepsilon}\right\rfloor+1.</div><div class="lab"><h3 style="margin-top:0">看见 ε—K 的含义</h3><label for="epsilon">容许误差 ε（0.05—0.70）</label><input id="epsilon" type="range" min="0.05" max="0.70" step="0.05" value="0.20"><label for="sequence-k">观察第 k 项（1—40）</label><input id="sequence-k" type="range" min="1" max="40" step="1" value="5"><div class="metrics" aria-live="polite"><div>ε<strong id="epsilon-value"></strong></div><div>所选 k<strong id="sequence-index"></strong></div><div>误差 ‖xᵏ‖₂<strong id="sequence-error"></strong></div><div>可取 K<strong id="sequence-threshold"></strong></div></div><p>当前点：<output id="sequence-point"></output></p><svg id="sequence-plot" viewBox="0 0 650 350" role="img" aria-label="误差随迭代编号减少，水平虚线是容许误差，竖向虚线标记进入邻域的K"></svg><p id="sequence-status" role="status"></p><p class="caption">横轴是迭代编号 k，纵轴是误差，不是向量的第二个分量。棕色水平虚线表示 ε，绿色竖向虚线表示 K。误差点之间连线仅帮助阅读；序列只在整数 k 处取值。</p></div><h3>Cauchy 序列：不预先知道极限，也能定义收敛的征兆</h3><div class="formula">\forall\varepsilon>0,\ \exists K,\ \forall m,\ell\ge K:\ \|x^m-x^\ell\|&lt;\varepsilon.</div><p>Cauchy 条件要求<strong>任意两个足够靠后的项</strong>都接近，不只是相邻两项。在 ℝⁿ 中，序列收敛当且仅当它是 Cauchy 序列，这称为完备性。</p><details><summary>证明：收敛 ⇒ Cauchy；Cauchy 有聚点 ⇒ 收敛</summary><p>若 xᵏ → x*，选 K 使 k ≥ K 时 <span class="math">\|x^k-x^*\|&lt;\varepsilon/2</span>。由三角不等式：</p><div class="formula">\|x^m-x^\ell\|\le\|x^m-x^*\|+\|x^\ell-x^*\|&lt;\varepsilon.</div><p>反向先对应课件的命题：若 xᵏ 为 Cauchy 序列，且存在子序列 <span class="math">x^{k_j}\to x^*</span>，取 K 让任意 m,ℓ ≥ K 的距离 &lt; ε/2。再选一个 kⱼ ≥ K，且该子序列项距 x* 小于 ε/2。对每个 k ≥ K：</p><div class="formula">\|x^k-x^*\|\le\|x^k-x^{k_j}\|+\|x^{k_j}-x^*\|&lt;\varepsilon.</div><p>因此整列趋于 x*。要得到 ℝⁿ 的完整结论，还需说明聚点存在：Cauchy 序列的尾部距某个固定项不超过 1，加上有限个前项可知整列有界；有界序列在 ℝⁿ 中必有收敛子序列，再使用刚才的证明即可。最后一句用到有限维 Bolzano–Weierstrass 定理。</p></details><div class="callout"><b>重要反例：步子越来越小，仍可能走向无穷远</b>令 <span class="math">s_k=\sum_{i=1}^k1/i</span>。相邻差 <span class="math">s_{k+1}-s_k=1/(k+1)\to0</span>，但调和级数发散。更直接地：</div><div class="formula">s_{2k}-s_k=\sum_{i=k+1}^{2k}\frac1i\ge k\cdot\frac1{2k}=\frac12.</div><p>无论走到多后面，仍有两项相距至少 1/2，所以它不是 Cauchy 序列。“相邻点变化很小”适合作为数值停止指标之一，但单独不能证明收敛，更不能证明接近最优解。</p></section>
+<section id="levels"><h2><small>2.3 / Level sets · 课件第 9—14 页</small>等值线：把目标函数画成地形图</h2><p>二元函数 <span class="math">z=f(x_1,x_2)</span> 的图像是三维曲面。用水平面 z = c 去截取曲面，再投影回变量平面，得到函数值相同的点集。</p><div class="formula">L_c=\{x\in D:f(x)=c\}.</div><p>这是 c 对应的<strong>等值集</strong>。在二维变量空间中常称等值线，三维变量空间中常称等值面；一般情形它未必真的是一条光滑曲线，也可能为空、只有一个点或分成多个部分。</p><h3>课件例 2.1：不用求导，就能找到全局最优</h3><div class="formula">f(x_1,x_2)=(x_1-2)^2+(x_2-1)^2,\qquad x\in\mathbb R^2.</div><p>两个平方均非负，且同时为零当且仅当 x₁ = 2、x₂ = 1。因此：</p><div class="formula">x^*=\begin{pmatrix}2\\1\end{pmatrix},\qquad f(x^*)=0.</div><p>比较范围是整个 ℝ²，且只有这个点取到 0，所以这是<strong>唯一严格全局极小点</strong>。也可以看成：目标函数正是 x 到 (2,1) 的欧氏距离平方。</p><div class="formula">L_c=\begin{cases}\varnothing,&amp;c&lt;0,\\\{(2,1)^\mathsf T\},&amp;c=0,\\\{x:(x_1-2)^2+(x_2-1)^2=c\},&amp;c>0.\end{cases}</div><p>c &gt; 0 时是以 (2,1) 为圆心、半径 √c 的圆。最小化就是寻找还非空的最低等值集；在本例中，一层层圆最终缩为圆心。</p><div class="lab"><h3 style="margin-top:0">从圆到椭圆：等值线怎样变化？</h3><p>用可调的教学扩展 <span class="math">f_a(x)=a(x_1-2)^2+(x_2-1)^2</span>，其中 a &gt; 0。a = 1 对应课件原例，a = 4 会加重 x₁ 方向的偏差。</p><label for="level-a">目标函数形状</label><select id="level-a"><option value="1">a = 1：圆形等值线</option><option value="4">a = 4：椭圆等值线</option></select><label for="level-c">等值高度 c（含负值，用于观察空集）</label><input id="level-c" type="range" min="-1" max="4" step="0.05" value="2"><label for="level-angle">沿所选等值线移动的角度 θ</label><input id="level-angle" type="range" min="0" max="360" step="1" value="40"><div class="metrics" aria-live="polite"><div>等值高度 c<strong id="level-c-value"></strong></div><div>角度 θ<strong id="level-angle-value"></strong></div><div>曲线上的点<strong id="level-point"></strong></div><div>代回计算 fₐ(x)<strong id="level-value"></strong></div></div><svg id="level-plot" viewBox="0 0 640 430" role="img" aria-label="以(2,1)为中心的圆或椭圆等值线，绿色为所选高度，棕点沿曲线移动"></svg><p id="level-status" role="status"></p><p class="caption">坐标横纵比例相同。虚线为 c = 0.5、1、2、4 的参考等值线；绿色轮廓为当前 c，填色表示 fₐ(x) ≤ c 的区域（次水平集），棕点表示所选等值线上的点。调整 θ 时目标值保持不变，调整 c 时点与图形同步更新。</p></div><details><summary>图中的点为什么恰好落在等值线上？</summary><p>对 c ≥ 0 使用参数化：</p><div class="formula">x_1=2+\sqrt{c/a}\cos\theta,\qquad x_2=1+\sqrt c\sin\theta.</div><p>代入目标函数：</p><div class="formula">f_a(x)=a\frac ca\cos^2\theta+c\sin^2\theta=c.</div><p>因此图中数值不是近似寻找的点，而是直接由等值线公式生成。c &lt; 0 没有实点，程序将隐藏该轮廓与移动点；c = 0 则统一退化到中心点。</p></details><h3>读地形图时，哪些结论有条件？</h3><div class="table-wrap"><table><thead><tr><th>结论</th><th>正确的使用方式</th></tr></thead><tbody><tr><td>不同函数值的等值集不相交</td><td>总成立；同一点不可能同时具有两个不同函数值。</td></tr><tr><td>线密的地方变化更快</td><td>要使用相同坐标比例、相同函数值间隔；在光滑且梯度非零处，沿法线方向局部比较。</td></tr><tr><td>极小点附近像椭圆</td><td>二阶连续可微且该点 Hessian 正定时，二次近似给出椭圆；退化极小点不能直接这样画。</td></tr><tr><td>连续函数的等值线总是光滑且连通</td><td>不成立。连续性本身不保证形状；需要更强条件。</td></tr></tbody></table></div><p>例如连续函数 f(x₁,x₂) = x₁² 的 L₁ 是两条平行直线，已经不连通；光滑函数 f(x₁,x₂) = x₁x₂ 的 L₀ 是两条坐标轴，在原点交叉。课件中的几何直观主要服务于光滑、非退化的情形。</p><div class="callout"><b>连接到下一单元</b>沿等值线移动，目标值不变；跨越等值线，目标值发生变化。下一步要回答的是：在某一点，沿哪个方向变化最快？这将引出方向导数和梯度。</div></section>
+<section id="review"><h2><small>Review / 第一学习单元</small>先把这四句话变成自己的语言</h2><ol><li>范数度量向量大小，距离用差向量的范数表示。</li><li>有限维范数等价保证收敛判断一致，但不保证误差数值相同。</li><li>闭集留住极限，紧集还保证能抽出收敛子序列。</li><li>等值线连接目标值相同的点；它的形状来自方程 f(x) = c。</li></ol><div class="quiz"><strong>1. x = (1,1)ᵀ 的 1-范数、2-范数、∞-范数分别是什么？</strong><div><button data-feedback="正确。绝对值和为 2，平方和开根号为 √2，最大分量绝对值为 1。">2、√2、1</button><button data-feedback="顺序颠倒了。1-范数是累计绝对值，∞-范数才只取最大的绝对值。">1、√2、2</button></div><p class="feedback" aria-live="polite"></p></div><div class="quiz"><strong>2. ‖xᵏ⁺¹ − xᵏ‖ → 0 能否单独保证 xᵏ 收敛？</strong><div><button data-feedback="不能。调和部分和的相邻差趋于 0，却发散。Cauchy 条件要求任意两个足够靠后的项都接近。">能</button><button data-feedback="正确。小步长只控制相邻变化，不能控制整个尾部的累计变化，也不代表接近最优点。">不能</button></div><p class="feedback" aria-live="polite"></p></div><div class="quiz"><strong>3. (0,1] 在 ℝ 中是开集还是闭集？</strong><div><button data-feedback="不是闭集。序列 1/k 位于其中，却收敛到不属于集合的 0。">闭集</button><button data-feedback="正确。1 没有完全落在集合内的邻域，所以不开放；0 是缺失的极限点，所以也不闭。">两者都不是</button></div><p class="feedback" aria-live="polite"></p></div><div class="quiz"><strong>4. 课件例 2.1 中 c = 4 的等值线半径是多少？</strong><div><button data-feedback="正确。距离的平方等于 4，所以距离为 √4 = 2。">2</button><button data-feedback="c 是距离平方，不是距离本身。半径应为 √c，因此是 2。">4</button></div><p class="feedback" aria-live="polite"></p></div><details><summary>动笔练习 A：用 2-范数阈值保证每个分量误差小于 0.01</summary><p>设误差向量 e ∈ ℝⁿ。因为 <span class="math">\|e\|_\infty\le\|e\|_2</span>，要求 <span class="math">\|e\|_2&lt;0.01</span> 即可保证所有分量绝对误差小于 0.01。反过来，所有分量 &lt; 0.01 只能保证 2-范数 &lt; 0.01√n。</p></details><details><summary>动笔练习 B：f(x) = 4(x₁−2)² + (x₂−1)²，求 L₄</summary><div class="formula">4(x_1-2)^2+(x_2-1)^2=4\iff\frac{(x_1-2)^2}{1^2}+\frac{(x_2-1)^2}{2^2}=1.</div><p>它是中心 (2,1)、横半轴 1、纵半轴 2 的椭圆。最优点仍是 (2,1)，最优值仍是 0。只是偏离中心时，两个方向的惩罚不同。</p></details><details><summary>动笔练习 C：ε = 0.1 时，收敛例子的 K 可以取多少？</summary><p><span class="math">\sqrt2/0.1\approx14.142</span>，故取 K = 15。第 14 项误差约 0.1010，不满足 &lt; 0.1；第 15 项约 0.0943，且之后继续减小。</p></details></section>
+<section id="s4-start">
+<div class="eyebrow">第二学习单元 / 课件 §4 / 2026-10-31 新增</div>
+<h2><small>2.4 / 多元函数及其导数</small>从“函数值是多少”，走到“往哪里走”</h2>
+<p class="lead">这一节的中心问题很具体：站在当前点，怎样预测移动后的函数值？怎样选择一个能让它下降的方向？</p>
+<p>我们只以高等数学与线性代数为先修基础。先从你熟悉的一元导数接过来，再扩展到向量。每个新符号都会解释用途；可微性的抽象定义不需要第一遍就背下。</p>
+<div class="s4-priority"><strong>重点掌握：</strong>计算梯度与 Hessian、归一化方向、用内积判断下降、写一阶/二阶 Taylor 式。<br><strong>建议学会：</strong>理解可微的线性近似意义，读懂“负梯度为什么最快”和“梯度为什么垂直等值线”的短证明。<br><strong>可暂缓：</strong>可微性定义的严格验证、仅有偏导却不可微的反例、Taylor 余项的完整证明。保留在折叠区，不影响先做计算题。</div>
+<p class="source">重要性依据：老师《复习.pdf》第 1 页明确列出方向导数、Taylor 展开，第 2 页列出负梯度、牛顿与拟牛顿方向。2022 下学期第二题、2023 下学期第三题要求算法手算；2023 上学期第四题要求证明 DFP 方向的下降性。本页计算是这些题型的基础，不表示真题逐字考了这里每个定义。</p>
+<nav class="s4-toc" aria-label="第四节内部导航"><a href="#s4-diff">4.1 可微性与梯度</a><a href="#s4-direction">4.2 方向导数与性质</a><a href="#s4-example">课件例 2.2</a><a href="#s4-hessian">4.3 Hessian</a><a href="#s4-taylor">4.4 Taylor</a><a href="#s4-review">小结与覆盖核对</a></nav>
+<p>建议分两次学习：先完成梯度、方向导数与例题；再学 Hessian 和 Taylor。现在不需要返回去攻克范数等价或 Cauchy 收敛的抽象证明。</p>
+</section>
+<section id="s4-diff">
+<h2><small>2.4.1 / 课件第 15—20 页</small>可微性与梯度：把一元的“斜率”推广到多元</h2>
+<div class="s4-priority"><strong>重点掌握：</strong>梯度的定义、计算及内积展开。<strong>建议学会：</strong>可微 = 存在可靠的一阶线性近似。<strong>可暂缓：</strong>定义的极限验证与定理 2.4 的完整证明。</div>
+<h3>先回忆一元函数</h3>
+<p>在一元高数中，导数 f′(a) 告诉你：从 a 移动一个很小的 h，函数值大约变化多少：</p>
+<div class="formula">f(a+h)\approx f(a)+f'(a)h.</div>
+<p>多元时，移动不再只有一个数字。例如从 (1,1) 移到 (1.01,0.98)，两个坐标的改变量为 h₁ = 0.01、h₂ = −0.02。把它们装进列向量 <span class="math">h=(h_1,h_2)^{\mathsf T}</span>，称为<strong>位移向量</strong>。h 本身包含移动的方向和距离。</p>
+<h3>先只改变一个坐标：偏导数</h3>
+<p>对 <span class="math">f(x_1,x_2)=x_1^2+2x_2^2</span>，计算 x₁ 偏导时，把 x₂ 当常数；计算 x₂ 偏导时，把 x₁ 当常数：</p>
+<div class="formula">\frac{\partial f}{\partial x_1}=2x_1,\qquad \frac{\partial f}{\partial x_2}=4x_2.</div>
+<p>在 x⁰ = (1,1)ᵀ，两个偏导数分别是 2、4。它们分别对应沿两条坐标轴的变化率。为了同时处理多个坐标，我们把它们排成一个向量。</p>
+<div class="callout"><b>定义 2.5 · 梯度（课件第 20 页）</b>梯度是由各个一阶偏导数组成的<strong>列向量</strong>，符号 ∇ 读作“nabla”。它不是一个数，也不是新的求导规则，只是把已有的偏导结果组织起来。</div>
+<div class="formula">\nabla f(x)=\begin{pmatrix}\partial f/\partial x_1\\\vdots\\\partial f/\partial x_n\end{pmatrix},\qquad \nabla f(1,1)=\begin{pmatrix}2\\4\end{pmatrix}.</div>
+<h3>多个坐标同时变化：为什么出现内积？</h3>
+<p>第一坐标变 h₁，产生约 2h₁ 的变化；第二坐标变 h₂，产生约 4h₂ 的变化。将一阶影响加起来：</p>
+<div class="formula">\Delta f\approx2h_1+4h_2=\begin{pmatrix}2&amp;4\end{pmatrix}\begin{pmatrix}h_1\\h_2\end{pmatrix}=\nabla f(x^0)^{\mathsf T}h.</div>
+<p>转置 T 的作用，是将梯度列向量变成行向量，从而与位移列向量相乘，得到一个标量。矩阵尺寸为 (1×n)(n×1) = 1×1，与“函数值变化是一个数”一致。</p>
+<div class="formula">f(x^0+h)\approx f(x^0)+\nabla f(x^0)^{\mathsf T}h.</div>
+<p>代入 h = (0.01,−0.02)ᵀ，一阶预测变化为 2×0.01 + 4×(−0.02) = −0.06，预测新值为 3 − 0.06 = 2.94。实际值是 1.01² + 2×0.98² = 2.9409。误差只有 0.0009。</p>
+<h3>“可微”比“能算几个偏导”多了什么？</h3>
+<p>可微要求刚才的一阶近似对<strong>所有足够小的位移</strong>都可靠，不仅沿坐标轴可靠。关键不是“误差趋于零”这么宽松，而是误差相对于移动距离还要更小。</p>
+<div class="callout"><b>定义 2.4 · 用完整公式表达“近似可靠”</b>在 x⁰ 的一个开邻域内定义 f。若存在一个固定列向量 ℓ，使下式成立，则 f 在 x⁰ 可微。ℓ 是要找的一阶近似系数，不随位移 h 改变。</div>
+<div class="formula">\lim_{\|h\|_2\to0,\ h\ne0}\frac{f(x^0+h)-f(x^0)-\ell^{\mathsf T}h}{\|h\|_2}=0.\tag{课件1}</div>
+<div class="table-wrap"><table class="s4-symbols"><thead><tr><th>部分</th><th>在比较什么</th></tr></thead><tbody><tr><td><span class="math">f(x^0+h)-f(x^0)</span></td><td>实际变化量</td></tr><tr><td><span class="math">\ell^{\mathsf T}h</span></td><td>线性预测的变化量</td></tr><tr><td>分子</td><td>实际变化减去预测变化，即预测误差</td></tr><tr><td><span class="math">\|h\|_2</span></td><td>移动距离；用它衡量误差是否足够小</td></tr></tbody></table></div>
+<p>例如误差若总等于移动距离，其比值为 1，就不符合要求；若误差不超过移动距离的平方，比值不超过移动距离，便会趋于 0。</p>
+<p>将误差简写为 <span class="math">o(\|h\|_2)</span>，字母 o 表示“比所括的量高阶的小量”，不是数字 0。它的含义恰是“误差除以 ‖h‖₂ 后趋于 0”。因此定义等价于：</p>
+<div class="formula">f(x^0+h)-f(x^0)=\ell^{\mathsf T}h+o(\|h\|_2).\tag{课件2}</div>
+<details><summary>可暂缓 · 用刚才的二次函数检验一次定义</summary>
+<p>不需要新的数学分析工具，直接展开：</p>
+<div class="formula">\begin{aligned}f(1+h_1,1+h_2)&=(1+h_1)^2+2(1+h_2)^2\\&=3+2h_1+4h_2+h_1^2+2h_2^2.\end{aligned}</div>
+<p>固定的一阶系数是 ℓ = (2,4)ᵀ，剩余误差 <span class="math">R(h)=h_1^2+2h_2^2</span>。因为每项非负：</p>
+<div class="formula">0\le R(h)\le2(h_1^2+h_2^2)=2\|h\|_2^2.</div>
+<p>对 h ≠ 0 除以正数 ‖h‖₂：</p>
+<div class="formula">0\le\frac{R(h)}{\|h\|_2}\le2\|h\|_2\longrightarrow0.</div>
+<p>由夹逼，定义中的误差比值确实趋于 0。</p></details>
+<div class="callout"><b>定理 2.4 · 可微时，线性系数恰好是梯度</b>若 f 在 x⁰ 可微，则各个一阶偏导数都存在，且 <span class="math">\ell=\nabla f(x^0)</span>。这使抽象定义中的 ℓ 可以直接用偏导计算。</div>
+<div class="formula">f(x^0+h)=f(x^0)+\nabla f(x^0)^{\mathsf T}h+o(\|h\|_2).\tag{课件5}</div>
+<details><summary>可暂缓 · 定理 2.4：为什么线性系数就是偏导数？</summary>
+<p>想确定 ℓ 的第 i 个分量，就只改变第 i 个坐标。令 eᵢ 的第 i 个分量为 1，其余为 0，所以 h = teᵢ 正好只移动该坐标 t，且 ‖h‖₂ = |t|。</p>
+<div class="formula">f(x^0+te_i)-f(x^0)=t\ell_i+R(te_i),\qquad\frac{R(te_i)}{|t|}\to0.</div>
+<p>除以 t ≠ 0 得到 <span class="math">[f(x^0+te_i)-f(x^0)]/t=\ell_i+R(te_i)/t</span>。余项虽除以 t 而非 |t|，但其绝对值仍满足：</p>
+<div class="formula">\left|\frac{R(te_i)}{t}\right|=\frac{|R(te_i)|}{|t|}\longrightarrow0.</div>
+<p>令 t → 0，左侧差商的极限按定义就是第 i 个偏导数，因此 <span class="math">\partial f(x^0)/\partial x_i=\ell_i</span>。每个分量都如此，故 ℓ 就是梯度。这里引入 eᵢ 只为了控制“仅改变一个坐标”。</p></details>
+<div class="callout"><b>不要反过来用定理</b>可微 ⇒ 偏导存在；仅有偏导存在，并不保证可微。实际题目若由多项式、指数等常见光滑函数构成，通常可以直接使用可微性；检查定义域仍是必要的。一个常用充分条件是：各一阶偏导数在该点的一个邻域内存在，并在该点连续。</div>
+<details><summary>可暂缓 · 一个“偏导都有，但不可微”的反例</summary><p>令 f(0,0) = 0，其余点 <span class="math">f(x_1,x_2)=x_1x_2/(x_1^2+x_2^2)</span>。沿任一坐标轴函数值恒为 0，因此原点两个偏导均为 0。但沿 x₁ = x₂ = t ≠ 0，函数值恒为 1/2，趋近原点也不趋于 f(0,0)。它甚至不连续，因此不可微。只沿坐标轴观察，会漏掉其他方向。</p></details>
+</section>
+<section id="s4-direction">
+<h2><small>2.4.2 / 课件第 21—31 页</small>方向导数：朝一个方向走，函数变化有多快？</h2>
+<div class="s4-priority"><strong>重点掌握：</strong>方向归一化、方向导数计算、下降性判断、负梯度方向。<strong>建议学会：</strong>定理 2.5 与梯度两个性质的短证明。它们以一元链式法则、内积为基础。<strong>可暂缓：</strong>余项形式的严格推导。</div>
+<h3>先把“方向”和“走多远”分开</h3>
+<p>向量 p = (3,4)ᵀ 既有方向又有长度 5。若想比较“不同方向每走同样距离的效果”，必须先统一长度。用自身长度除它：</p>
+<div class="formula">e=\frac{p}{\|p\|_2}=\begin{pmatrix}3/5\\4/5\end{pmatrix},\qquad\|e\|_2=1.</div>
+<p>e 与 p 同方向，但只表示长度为 1 的方向。沿它走实际距离 s，位置就变成 x⁰ + se。因为 ‖se‖₂ = s（s ≥ 0），这里 s 就是实际移动距离，而不是又一个方向。</p>
+<div class="callout"><b>定义 2.6 · 方向导数</b>取非零方向 p，令 e = p/‖p‖₂。方向导数就是沿 e 前进时，函数变化量除以移动距离，再让距离趋于 0⁺：</div>
+<div class="formula">D_ef(x^0)=\lim_{s\to0^+}\frac{f(x^0+se)-f(x^0)}s.</div>
+<p>它度量<strong>起点处、每单位距离的瞬时变化率</strong>。本页用 Dₑf 明确强调单位方向 e；课件记作 <span class="math">\partial f(x^0)/\partial p</span>。在可微情况下，两种记号表示同一数值。</p>
+<h3>定理 2.5：不用每次重新算极限</h3>
+<p>若 f 在 x⁰ 可微，则：</p>
+<div class="formula">D_ef(x^0)=\nabla f(x^0)^{\mathsf T}e=\sum_{i=1}^n\frac{\partial f(x^0)}{\partial x_i}e_i.</div>
+<p>这里 eᵢ 指单位方向向量 e 的第 i 个分量；与上节证明中用作标准基向量的 eᵢ 不是同一种对象。本公式右边只是普通的向量内积。</p>
+<p>例如对 f = x₁² + 2x₂²，在 x⁰ = (1,1)ᵀ 的梯度为 (2,4)ᵀ，沿 p = (3,4)ᵀ 的方向，先用单位向量 e = (3/5,4/5)ᵀ：</p>
+<div class="formula">D_ef(1,1)=2\cdot\frac35+4\cdot\frac45=\frac{22}5=4.4.</div>
+<p>若直接与原向量 p 相乘，则得到 22。那是 <span class="math">\phi(\alpha)=f(x^0+\alpha p)</span> 对参数 α 的导数：α 每增加 1，实际位移长度是 5，当然不是每单位距离的变化率。</p>
+<div class="formula">\phi'(0)=\nabla f(x^0)^{\mathsf T}p=\|p\|_2D_ef(x^0).</div>
+<p>两者数值不同，但 p ≠ 0 时比例系数为正，<strong>符号相同</strong>。所以只判断上升或下降，可以直接计算 <span class="math">\nabla f(x^0)^{\mathsf T}p</span>，不必归一化。</p>
+<details><summary>建议学会 · 用高数的链式法则证明定理 2.5</summary><p>定义一元函数 <span class="math">\psi(s)=f(x^0+se)</span>。向量中第 i 个坐标为 xᵢ⁰ + seᵢ，它对 s 的导数就是 eᵢ。用多元复合函数求导：</p><div class="formula">\psi'(0)=\sum_i\frac{\partial f(x^0)}{\partial x_i}e_i=\nabla f(x^0)^{\mathsf T}e.</div><p>另一方面，ψ 在 0 的右侧导数按差商定义，正是 Dₑf(x⁰)，因此公式成立。可微性保证沿直线路径使用链式法则是合法的。</p></details>
+<details><summary>可暂缓 · 与课件一致的余项证明</summary><p>把可微展开中的位移取为 h = se，s &gt; 0。因为 ‖e‖₂ = 1，‖h‖₂ = s：</p><div class="formula">f(x^0+se)-f(x^0)=s\nabla f(x^0)^{\mathsf T}e+o(s).</div><p>两边除以 s，再令 s → 0⁺。最后一项 o(s)/s 趋于 0，留下梯度与 e 的内积。</p></details>
+<h3>负号怎样保证下降？</h3>
+<div class="callout"><b>课件推论 · 下降方向的一个充分判据</b>在 x⁰ 可微，且 <span class="math">\nabla f(x^0)^{\mathsf T}p&lt;0</span>，则 p 是下降方向：存在 δ &gt; 0，使每个 0 &lt; α &lt; δ 都满足 <span class="math">f(x^0+\alpha p)&lt;f(x^0)</span>。若内积 &gt; 0，则足够小的正步长使函数上升。</div>
+<details open><summary>建议学会 · 为什么瞬时变化率为负，能推出走一小步会下降？</summary><p>设 <span class="math">a=\phi'(0)=\nabla f(x^0)^{\mathsf T}p&lt;0</span>。差商趋于负数 a，所以 α 足够小时，差商也为负；例如可使它与 a 的距离小于 −a/2，这样差商就小于 a/2 &lt; 0：</p><div class="formula">\frac{f(x^0+\alpha p)-f(x^0)}\alpha&lt;0.</div><p>由于 α &gt; 0，两边乘以 α 不改变不等号，于是函数值确实下降。这里保证的是“足够小”，没有保证任意大步都下降。</p></details>
+<p><strong>内积等于零时，不能据此判断上升还是下降。</strong>例如一元 f(t) = t² 在 0 的导数为 0，往正方向走会上升；f(t) = −t² 同样导数为 0，却会下降。零变化率只表示一阶项没有贡献，要看更高阶项。</p>
+<h3>性质 1：为什么负梯度是最速下降方向？</h3>
+<p>比较“最快”必须统一移动距离，这里约定使用二范数。设梯度 g ≠ 0，e 是任意二范数为 1 的方向。内积公式给出：</p>
+<div class="formula">g^{\mathsf T}e=\|g\|_2\cos\theta.</div>
+<p>θ 为两向量的夹角。g 固定，cosθ 最小为 −1，在 θ = 180° 时达到，即 e 与梯度反向。因此：</p>
+<div class="formula">e_{\min}=-\frac{\nabla f(x^0)}{\|\nabla f(x^0)\|_2},\qquad \min_{\|e\|_2=1}D_ef(x^0)=-\|\nabla f(x^0)\|_2.</div>
+<p>算法常取未归一化的 p = −∇f，再用步长控制移动距离；最速上升则沿正梯度。方向与梯度成锐角时内积正，成钝角时负，垂直时为 0。若梯度本身为零，归一化公式不能使用，所有方向的一阶变化率都为零，需另外分析。</p>
+<div class="lab"><h3>转动方向，再改变步长</h3><p>仍取 <span class="math">f(x)=x_1^2+2x_2^2</span>，起点 x⁰ = (1,1)ᵀ，初值为 3。选择方向 <span class="math">e=(\cos\theta,\sin\theta)^{\mathsf T}</span> 后，沿它走实际距离 s。</p><label for="s4-angle">方向角 θ（从 x₁ 正轴逆时针量起）</label><input id="s4-angle" type="range" min="0" max="360" step="0.000001" value="243.434949"><div class="s4-buttons"><button id="s4-steepest" type="button">选最速下降方向</button><button id="s4-ascent" type="button">选最速上升方向</button><button id="s4-tangent" type="button">选垂直梯度方向</button></div><label for="s4-step">实际移动距离 s（0—3）</label><input id="s4-step" type="range" min="0" max="3" step="0.01" value="0.5"><div class="metrics s4-metrics" aria-live="polite"><div>θ<strong id="s4-angle-value"></strong></div><div>s<strong id="s4-step-value"></strong></div><div>方向导数 gᵀe<strong id="s4-slope"></strong></div><div>实际新值<strong id="s4-new-value"></strong></div><div>一阶预测值<strong id="s4-linear-value"></strong></div></div><p>新点：<output id="s4-new-point"></output></p><svg id="s4-direction-plot" viewBox="0 0 640 430" role="img" aria-label="椭圆等值线、起点、梯度单位方向、所选单位方向和实际移动后的点"></svg><p id="s4-direction-status" role="status"></p><p class="caption">横纵坐标比例相同。棕箭头表示归一化的正梯度，绿箭头长度为 1，表示所选 e；绿虚线连接实际新点。背景等值线 f = 1、3、6、12，在绘图区边缘裁切。点始终按真实坐标计算。</p><p><strong>试一试：</strong>选最速下降，再把 s 拖到 3。方向导数仍为负，但新函数值会大于 3：方向没选错，步长却太大。再选垂直梯度方向，观察一阶预测恒为 3，而实际值通常变大。</p></div>
+<h3>性质 2：梯度为什么垂直等值线？</h3>
+<p>先用熟悉的圆理解：<span class="math">f(x)=x_1^2+x_2^2</span> 的等值线是圆；梯度为 2(x₁,x₂)ᵀ，正沿半径方向，半径与圆的切线垂直。</p>
+<p>一般地，f 在附近一阶连续可微，且 x⁰ 处梯度非零时，梯度是经过该点的等值面的法向量。在二维中就是垂直等值线切线；在高维中是垂直等值面的切空间。</p>
+<details><summary>建议学会 · 用链式法则证明垂直性质</summary><p>选一条完全沿等值面走的光滑曲线 r(t)，使 r(0) = x⁰。沿这条曲线，函数值始终是同一个常数 c，所以对 t 求导得：</p><div class="formula">\frac{d}{dt}f(r(t))\bigg|_{t=0}=0.</div><p>链式法则把左边变为：</p><div class="formula">\nabla f(x^0)^{\mathsf T}r'(0)=0.</div><p>r′(0) 是曲线在该点的切向量。内积为零说明梯度与每个切向量正交，因此是法向量。若 ∇f(x⁰) = 0，不能把零向量当作一个确定的法向方向。</p></details>
+<div class="callout"><b>垂直方向的一阶变化率为零，不表示沿切线直走会保持函数值</b>沿圆弧走可以一直留在同一等值线上；沿该点的切直线走，则通常会离开等值线。上面交互中的垂直方向也体现了这一点。另需注意：无约束下降方向未必满足约束；可行方向将在后面单独检查。</div>
+</section>
+<section id="s4-example">
+<h2><small>课件例 2.2 / 第 32—34 页</small>求最速下降方向，再走一个单位长度</h2>
+<div class="s4-priority"><strong>重点掌握：</strong>这道原例的全部计算。会区分 p = −∇f 与长度为 1 的方向 e，不能用 x⁰ + p 代替“走一个单位长度”。</div>
+<div class="callout"><b>原题</b>对 <span class="math">f(x_1,x_2)=3x_1^2-4x_1x_2+x_2^2</span>，求 x⁰ = (0,1)ᵀ 处的最速下降方向，并求沿该方向移动一个单位长度后新点的函数值。</div>
+<div class="s4-step"><h4>① 先求梯度，再代入起点</h4><p>分别对两个变量求偏导。交叉项 −4x₁x₂ 对 x₁ 求导为 −4x₂，对 x₂ 求导为 −4x₁：</p><div class="formula">\nabla f(x)=\begin{pmatrix}6x_1-4x_2\\-4x_1+2x_2\end{pmatrix},\qquad\nabla f(0,1)=\begin{pmatrix}-4\\2\end{pmatrix}.</div></div>
+<div class="s4-step"><h4>② 取负梯度作为方向代表</h4><div class="formula">p=-\nabla f(0,1)=\begin{pmatrix}4\\-2\end{pmatrix}.</div><p>任意正倍数都代表同一方向；但 p 的长度为 <span class="math">\sqrt{4^2+(-2)^2}=2\sqrt5</span>，并非 1。</p></div>
+<div class="s4-step"><h4>③ 题目要求“一个单位长度”，所以先归一化</h4><div class="formula">e=\frac p{\|p\|_2}=\frac1{2\sqrt5}\begin{pmatrix}4\\-2\end{pmatrix}=\begin{pmatrix}2/\sqrt5\\-1/\sqrt5\end{pmatrix}.</div><p>检查长度：<span class="math">\|e\|_2^2=4/5+1/5=1</span>。因此加上 e，实际就走了一个单位。</p></div>
+<div class="s4-step"><h4>④ 求新点</h4><div class="formula">x^1=x^0+e=\begin{pmatrix}2/\sqrt5\\1-1/\sqrt5\end{pmatrix}.</div></div>
+<div class="s4-step"><h4>⑤ 代回原函数，逐项计算</h4><div class="formula">\begin{aligned}f(x^1)&=3\cdot\frac45-4\cdot\frac2{\sqrt5}\left(1-\frac1{\sqrt5}\right)+\left(1-\frac1{\sqrt5}\right)^2\\&=\frac{12}5+\frac85+1+\frac15-\frac{10}{\sqrt5}\\&=\frac{26}5-2\sqrt5\approx0.727864.\end{aligned}</div></div>
+<div class="callout proof"><b>结果检查</b>初值 f(0,1) = 1，新值约 0.727864，确实下降；位移长度为 1，也满足题意。但这是本次计算的结果，“最速下降方向”只保证局部瞬时下降最快，不保证沿该方向走任意固定长度都会下降。</div>
+<p class="source">校核说明：课件第 33 页负梯度一般表达式的第二分量印作 4x₁ + 2x₂；正确应为 4x₁ − 2x₂。课件最终代入的方向 (4,−2)ᵀ 与第 34 页结果是正确的，本页按求导结果展开。</p>
+</section>
+<section id="s4-hessian">
+<h2><small>2.4.3 / 课件第 35—37 页</small>Hessian：把二阶偏导放进矩阵</h2>
+<div class="s4-priority"><strong>重点掌握：</strong>求梯度、求 Hessian、将二次函数写成矩阵形式时检查交叉项系数。它直接支撑牛顿法、二阶最优性条件与凸性判断。<strong>建议学会：</strong>从分量展开推导二次型求导公式。</div>
+<p>梯度把一阶偏导组成列向量；Hessian（课件写 Hesse）把二阶偏导组成 n×n 矩阵。可把它理解成：<strong>当位置移动时，各个一阶变化率怎样变化</strong>。</p>
+<div class="formula">H(x)=\nabla^2 f(x)=\begin{pmatrix}\dfrac{\partial}{\partial x_1}\!\left(\dfrac{\partial f}{\partial x_1}\right)&amp;\dfrac{\partial}{\partial x_2}\!\left(\dfrac{\partial f}{\partial x_1}\right)\\\dfrac{\partial}{\partial x_1}\!\left(\dfrac{\partial f}{\partial x_2}\right)&amp;\dfrac{\partial}{\partial x_2}\!\left(\dfrac{\partial f}{\partial x_2}\right)\end{pmatrix}\quad(n=2).</div>
+<p>第 i 行第 j 列：把第 i 个一阶偏导，再对 xⱼ 求导。二阶偏导在附近连续时，两个混合求导顺序可以交换，所以 Hessian 对称；不要在没有相应条件时自动交换。</p>
+<p>对原例 2.2，梯度已算为 (6x₁−4x₂, −4x₁+2x₂)ᵀ。逐项再求一次导数：</p>
+<div class="formula">\nabla^2f(x)=\begin{pmatrix}6&amp;-4\\-4&amp;2\end{pmatrix}.</div>
+<p>本例 Hessian 与位置无关，因为原函数是二次函数。非二次函数一般不是常矩阵，例如 f(x) = eˣ¹ + x₂² 的 Hessian 是 diag(eˣ¹,2)。</p>
+<h3>课件中的常用公式，一张表看全</h3>
+<p>以下 x、b 为列向量，c 为常数，I 为单位矩阵。带 Q 的简化式均假设 <span class="math">Q=Q^{\mathsf T}</span>。</p>
+<div class="table-wrap"><table><thead><tr><th>f(x)</th><th>梯度 ∇f(x)</th><th>Hessian ∇²f(x)</th></tr></thead><tbody><tr><td><span class="math">c</span></td><td><span class="math">0</span></td><td><span class="math">0_{n\times n}</span></td></tr><tr><td><span class="math">b^{\mathsf T}x</span></td><td><span class="math">b</span></td><td><span class="math">0_{n\times n}</span></td></tr><tr><td><span class="math">x^{\mathsf T}x</span></td><td><span class="math">2x</span></td><td><span class="math">2I</span></td></tr><tr><td><span class="math">\frac12x^{\mathsf T}x</span></td><td><span class="math">x</span></td><td><span class="math">I</span></td></tr><tr><td><span class="math">x^{\mathsf T}Qx</span></td><td><span class="math">2Qx</span></td><td><span class="math">2Q</span></td></tr><tr><td><span class="math">\frac12x^{\mathsf T}Qx</span></td><td><span class="math">Qx</span></td><td><span class="math">Q</span></td></tr><tr><td><span class="math">\frac12x^{\mathsf T}Qx+b^{\mathsf T}x+c</span></td><td><span class="math">Qx+b</span></td><td><span class="math">Q</span></td></tr></tbody></table></div>
+<details><summary>建议学会 · 为什么二次型求导得到 2Qx？</summary><p>先看二维对称矩阵：</p><div class="formula">Q=\begin{pmatrix}a&amp;b\\b&amp;c\end{pmatrix},\qquad x^{\mathsf T}Qx=ax_1^2+2bx_1x_2+cx_2^2.</div><p>交叉项出现两次，一次来自矩阵左下，一次来自右上，所以是 2b，不是 b。求偏导得：</p><div class="formula">\nabla(x^{\mathsf T}Qx)=\begin{pmatrix}2ax_1+2bx_2\\2bx_1+2cx_2\end{pmatrix}=2Qx.</div><p>乘上 1/2 后，因子 2 正好抵消，梯度变成 Qx。一般 n 维同样逐项求导：xᵀQx = ∑ᵢ∑ⱼqᵢⱼxᵢxⱼ，对 xₖ 求导时，来自 i = k 的项与 j = k 的项相加；对称性使两部分相同。若 Q 不对称，一般公式是 <span class="math">\nabla(x^{\mathsf T}Qx)=(Q+Q^{\mathsf T})x</span>。</p></details>
+<p><strong>注意符号：</strong>∇²f 在这里表示二阶导数矩阵，不是把梯度各分量平方，也不是把函数平方。对称矩阵的正定性及它与最优性的关系将在下一节展开，这里先练习算对。</p>
+</section>
+<section id="s4-taylor">
+<h2><small>2.4.4 / 课件第 38—39 页</small>Taylor 展开：用直线与二次曲面近似函数</h2>
+<div class="s4-priority"><strong>重点掌握：</strong>写一阶与二阶近似，知道展开点、位移、梯度和 Hessian 各放在哪里。<strong>建议学会：</strong>利用一元函数沿线段化归，理解中值公式。<strong>可暂缓：</strong>小 o 余项的完整推导及未知中间点的形式证明。老师复习重点明确列出多元 Taylor 展开。</div>
+<p>一元 Taylor 式把函数在 a 附近写成“原值 + 斜率项 + 弯曲项 + 误差”。多元也一样，只是位移变成向量 h，斜率变成梯度，弯曲信息变成 Hessian。</p>
+<p>以下 x⁰ 是<strong>展开点</strong>，不是预先知道的最优点。课件用 x* 记展开点；星号在该公式中不额外保证最优。令 h = x − x⁰，所有误差结论都在 h → 0 时讨论。</p>
+<h3>一阶式：保留线性变化</h3>
+<p>f 在 x⁰ 可微时：</p>
+<div class="formula">\begin{aligned}f(x^0+h)&=f(x^0)+\nabla f(x^0)^{\mathsf T}h+o(\|h\|_2),\\T_1(h)&=f(x^0)+\nabla f(x^0)^{\mathsf T}h.\end{aligned}</div>
+<p>T₁ 是拿来计算的近似式；加上余项才是严格等式。不要把“≈”换成“=”后又把误差丢掉。</p>
+<h3>二阶式：再保留弯曲项</h3>
+<p>采用容易核对的充分条件：f 在 x⁰ 的一个邻域内二阶连续可微（记作 C²，即所有二阶偏导存在且连续）。则：</p>
+<div class="formula">\begin{aligned}f(x^0+h)&=f(x^0)+\nabla f(x^0)^{\mathsf T}h\\&\quad+\frac12h^{\mathsf T}H(x^0)h+o(\|h\|_2^2),\\T_2(h)&=f(x^0)+\nabla f(x^0)^{\mathsf T}h+\frac12h^{\mathsf T}H(x^0)h.\end{aligned}</div>
+<p>二阶余项的含义是：误差除以移动距离的平方后趋于 0，比一阶误差要求更精细。二阶式在局部通常提供更细的描述，但不能据此保证任意远处都更准确。</p>
+<h3>hᵀHh 到底怎样算？</h3>
+<div class="formula">\begin{aligned}h^{\mathsf T}Hh&=\begin{pmatrix}h_1&amp;h_2\end{pmatrix}\begin{pmatrix}a&amp;b\\b&amp;c\end{pmatrix}\begin{pmatrix}h_1\\h_2\end{pmatrix}\\&=ah_1^2+2bh_1h_2+ch_2^2.\end{aligned}</div>
+<p>先做矩阵乘法，再做向量内积，最后得到标量。如果 1/2 或交叉项的 2 漏掉，展开式就会错。函数本身若是二次函数，二阶式已经精确表示它，余项恒为 0。</p>
+<h3>教学例：指数函数加一个平方项</h3>
+<p>取 <span class="math">f(x_1,x_2)=e^{x_1}+x_2^2</span>，在 x⁰ = (0,0)ᵀ 展开：</p>
+<div class="formula">f(x^0)=1,\qquad\nabla f(x^0)=\begin{pmatrix}1\\0\end{pmatrix},\qquad H(x^0)=\begin{pmatrix}1&amp;0\\0&amp;2\end{pmatrix}.</div>
+<p>依次代入，不需要凭记忆猜每一项：</p>
+<div class="formula">T_1(h)=1+h_1,\qquad T_2(h)=1+h_1+\frac12h_1^2+h_2^2.</div>
+<p>在 h = (0.1,0.2)ᵀ，真值约 1.145170；一阶预测 1.1，二阶预测 1.145。二阶式补回了平方项，所以这里明显更接近真值。</p>
+<div class="lab"><h3>让位移缩小，看误差如何变化</h3><p>为便于画图，沿 h = (t,t)ᵀ 观察。实际移动距离为 √2|t|；横轴 t 是路径参数。</p><label for="s4-taylor-t">路径参数 t（−1—1）</label><input id="s4-taylor-t" type="range" min="-1" max="1" step="0.01" value="0.5"><div class="metrics s4-metrics" aria-live="polite"><div>t<strong id="s4-t-value"></strong></div><div>真值 eᵗ+t²<strong id="s4-t-actual"></strong></div><div>一阶 1+t<strong id="s4-t-first"></strong></div><div>二阶 1+t+1.5t²<strong id="s4-t-second"></strong></div><div>一阶绝对误差<strong id="s4-t-error1"></strong></div><div>二阶绝对误差<strong id="s4-t-error2"></strong></div></div><div class="s4-legend"><span><i class="s4-key ink"></i>真值</span><span><i class="s4-key warm"></i>一阶近似（虚线）</span><span><i class="s4-key"></i>二阶近似</span></div><svg id="s4-taylor-plot" viewBox="0 0 650 350" role="img" aria-label="沿对角线位移时原函数与一阶、二阶Taylor近似的比较"></svg><p id="s4-t-status" role="status"></p><p class="caption">曲线覆盖 t ∈ [−1,1]，彩色点与表中数值同步，误差取绝对值。交互只展示这一函数的局部近似效果；一般公式的适用条件在上文说明。</p></div>
+<h3>课件还给出的两种精确等式</h3>
+<p>先说明条件：连接 x⁰ 与 x⁰+h 的整条线段都应位于函数的光滑定义区域内。用 <span class="math">r(t)=x^0+th</span> 表示线段，0 ≤ t ≤ 1；t = 0 是起点，t = 1 是终点。</p>
+<p><strong>一阶中值公式：</strong>若 f 在线段附近 C¹，则存在 λ ∈ (0,1)，使：</p>
+<div class="formula">f(x^0+h)=f(x^0)+\nabla f(x^0+\lambda h)^{\mathsf T}h.</div>
+<p>与一阶近似相比，它把起点梯度换成<strong>某个中间点的梯度</strong>，于是成为精确等式。但 λ 通常未知，所以不能直接代替起点梯度做数值预测。</p>
+<p><strong>二阶 Lagrange 余项公式：</strong>若 f 在线段附近 C²，则存在 μ ∈ (0,1)，令 ξ = x⁰ + μh，使：</p>
+<div class="formula">\begin{aligned}f(x^0+h)&=f(x^0)+\nabla f(x^0)^{\mathsf T}h+\frac12h^{\mathsf T}H(\xi)h,\\\xi&=x^0+\mu h,\qquad0&lt;\mu&lt;1.\end{aligned}</div>
+<p>这里 Hessian 取在中间点 ξ，而二阶近似 T₂ 取在起点 x⁰。λ 与 μ 都表示存在的中间位置，不能假定等于 1/2，也不保证相同。这里的 Lagrange 指余项形式，不是约束优化中的乘子法。</p>
+<details><summary>建议学会思路 · 怎样把多元公式化成一元高数？</summary><p>固定 h，构造一元函数 <span class="math">\phi(t)=f(x^0+th)</span>。因为 x⁰、h 都固定，各个坐标对 t 的导数就是 hᵢ。链式法则给出：</p><div class="formula">\phi'(t)=\nabla f(x^0+th)^{\mathsf T}h,\qquad\phi''(t)=h^{\mathsf T}H(x^0+th)h.</div><p>在区间 [0,1] 用一元中值定理：</p><div class="formula">\phi(1)-\phi(0)=\phi'(\lambda).</div><p>把三个 φ 项换回 f，就得到一阶中值公式。在 t = 0 展开到一阶并保留二阶 Lagrange 余项：</p><div class="formula">\phi(1)=\phi(0)+\phi'(0)+\frac12\phi''(\mu).</div><p>再换回 f 就得到上面的二阶精确等式。核心技巧只有一个：沿固定线段，把多元函数变成一元函数。</p></details>
+<details><summary>可暂缓 · 为什么把中间点 Hessian 换成起点后，余项是 o(‖h‖₂²)？</summary><p>从精确等式减去 T₂(h)，剩余：</p><div class="formula">R_2(h)=\frac12h^{\mathsf T}[H(\xi)-H(x^0)]h.</div><p>当 h → 0，线段中间点 ξ 也趋于 x⁰。H 连续，所以矩阵差的每个元素都趋于 0，其矩阵 2-范数也趋于 0。用 Cauchy–Schwarz 和矩阵范数放大界：</p><div class="formula">\begin{aligned}|R_2(h)|&\le\frac12\|h\|_2\,\|[H(\xi)-H(x^0)]h\|_2\\&\le\frac12\|H(\xi)-H(x^0)\|_2\,\|h\|_2^2.\end{aligned}</div><p>两边除以 ‖h‖₂²（h ≠ 0），右边趋于 0，故 R₂(h)/‖h‖₂² → 0。这就是二阶小 o 余项。此证明用到前一单元的矩阵范数；第一遍可只记它用于控制误差。</p></details>
+</section>
+<section id="s4-review">
+<h2><small>Review / 第四节小结、自测与课件覆盖</small>先把计算做熟，再决定证明读到哪里</h2>
+<div class="callout"><b>这一节的解题流程</b>确定函数定义域与起点 → 求梯度 → 指定方向时先检查是否需要归一化 → 算梯度与方向的内积 → 需要近似或牛顿法时再求 Hessian、写 Taylor 式。</div>
+<div class="table-wrap"><table><thead><tr><th>优先级</th><th>这一轮的完成标准</th></tr></thead><tbody><tr><td>重点掌握</td><td>能独立做原例 2.2；会算 g、H、gᵀp，区别单位距离和参数步长；会写 T₁、T₂。</td></tr><tr><td>建议学会</td><td>能解释“方向为负为什么小步下降”，能用内积解释负梯度与垂直性质；能看懂沿线段化归一元的做法。</td></tr><tr><td>可暂缓</td><td>定义 2.4 的逐项极限检验、偏导存在却不可微的反例、余项的矩阵范数证明。先记条件和结论，后续有需要再读。</td></tr></tbody></table></div>
+<p class="s4-proof-note">这些是结合目前四份真题和老师复习重点给出的学习建议，不是对未来考试范围的保证；新增试卷后会更新判断。</p>
+<div class="quiz"><strong>1. p = (3,4)ᵀ，题目说沿此方向走一个单位长度，应该加上什么？</strong><div><button data-feedback="正确。p 的长度为 5，先除以 5 才是一个单位长度的位移。">(3/5,4/5)ᵀ</button><button data-feedback="直接加 p 会移动 5 个单位长度。题目要求一个单位长度，应先归一化。">(3,4)ᵀ</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>2. gᵀp &lt; 0 是否保证任何正步长都使函数下降？</strong><div><button data-feedback="正确。负导数保证足够小的正步长下降；大步长可能越过谷底而使函数值上升。">只保证足够小的步长</button><button data-feedback="不能保证。下降方向描述的是起点的局部行为，还必须选合适的步长。">所有正步长都行</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>3. f(x) = ½xᵀQx，Q 对称，它的 Hessian 是什么？</strong><div><button data-feedback="正确。梯度为 Qx，对 x 再求导得到 Q；因子 1/2 已抵消二次项求导带来的 2。">Q</button><button data-feedback="2Q 是 xᵀQx 的 Hessian；本题前面有 1/2，所以答案为 Q。">2Q</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>4. gᵀp = 0 是否说明沿直线 x⁰ + αp 移动时函数恒定？</strong><div><button data-feedback="正确。一阶项为零不代表二阶项也为零；直走切线通常会离开等值线。">不能这样判断</button><button data-feedback="不成立。例如 x² 在 0 导数为零，但离开 0 后函数值大于 0。">是，函数恒定</button></div><p class="feedback" aria-live="polite"></p></div>
+<details><summary>练习 · f = x₁² + 2x₂²，在 (1,1)ᵀ 沿 p = (1,−1)ᵀ 的方向导数</summary><p>g = (2,4)ᵀ，‖p‖₂ = √2，所以 e = (1/√2,−1/√2)ᵀ：</p><div class="formula">D_ef=\frac{2-4}{\sqrt2}=-\sqrt2.</div><p>因为为负，它是下降方向。直接算 gᵀp = −2 也能判断下降，但该数是对参数 α 的变化率，不是单位距离方向导数。此题 Hessian 为 diag(2,4)。若位移 h = (a,b)ᵀ，二阶精确表达为 <span class="math">f(x^0+h)=3+2a+4b+a^2+2b^2</span>。</p></details>
+<details><summary>课件逐项覆盖核对 · §4 第 15—39 页</summary><div class="table-wrap"><table class="s4-coverage"><thead><tr><th>课件项目</th><th>本页对应内容</th></tr></thead><tbody><tr><td>定义 2.4、公式 (1)(2) · 16—17 页</td><td>可微性的误差比值、ℓ 的含义、小 o 表达与具体检验</td></tr><tr><td>定理 2.4、公式 (3) · 18—19 页</td><td>可微推出偏导存在，ℓ = 梯度及完整证明</td></tr><tr><td>定义 2.5、公式 (4)(5) · 20 页</td><td>梯度列向量、一阶线性展开</td></tr><tr><td>定义 2.6、定理 2.5、推论 · 22—26 页</td><td>归一化方向导数、内积公式及两种证明、正负号与小步升降</td></tr><tr><td>性质 1 · 21、27—28 页</td><td>内积夹角、欧氏最速升降、零变化率的边界</td></tr><tr><td>性质 2、公式 (6) · 29—31 页</td><td>等值面方程、梯度法向与链式法则证明</td></tr><tr><td>例 2.2 · 32—34 页</td><td>原题、求导、归一化、新点、精确值及检查</td></tr><tr><td>常用梯度、Hesse/Jacobi 公式 · 35—37 页</td><td>Hessian 定义、常数/线性/二次公式表及对称性条件</td></tr><tr><td>一阶、二阶 Taylor · 38 页</td><td>两种小 o 展开、矩阵项解释与教学例</td></tr><tr><td>中值公式、Lagrange 余项 · 39 页</td><td>两种精确等式、线段条件及一元化证明</td></tr></tbody></table></div><p>本次覆盖 §4 中的全部编号定义、定理与原例 2.2，并保留梯度性质、推论和四类 Taylor/中值表达；没有新增 §5 二次函数的正式讲解。教学例与交互已在正文单独说明。</p></details>
+<div class="bottom-nav"><a href="#s4-start">↑ 第四节开头</a><a href="#s4-diff">先从梯度开始 →</a></div>
+</section>
+
+<section id="s5-start">
+<div class="eyebrow">第三学习单元 / 课件 §5 / 新增内容</div>
+<h2><small>2.5 / 二次函数 · 课件第 40—50 页</small>把“碗的形状”读成矩阵</h2>
+<p class="lead">一元二次函数怎样配平方，你在高数里已经见过。这一节做同一件事：先学会读二次函数的矩阵，再判断它是不是一个各个方向都向上弯的“碗”，最后找出碗底。</p>
+<div class="s5-priority"><strong>重点掌握：</strong>从多项式读出 Q、b、c；判断正定；求解 Qx = −b；完成课件例 2.3、2.4。<br><strong>建议学会：</strong>正定的几何含义、配平方恒等式、定理 2.6 的详细证明。<br><strong>可暂缓：</strong>Sylvester 判别的一般 n 维证明、三角分解的构造算法；结论与使用条件仍须知道。</div>
+<p class="source">依据：老师复习重点列有二次凸函数和无约束方法；2022 上学期第三、四题直接使用对称正定二次目标，2022 下学期第二题、2023 下学期第三题要求在二次目标上计算算法。正定性是这些计算背后的基础，不表示每个矩阵判别定理的证明都曾直接考过。</p>
+<nav class="s5-toc" aria-label="第五节内部导航"><a href="#s5-form">矩阵怎样表示多项式</a><a href="#s5-sign">什么是正定</a><a href="#s5-criterion">怎样判别 · 例 2.3</a><a href="#s5-minimum">怎样配平方找最小值</a><a href="#s5-geometry">定理 2.6 与椭圆</a><a href="#s5-example">课件例 2.4</a><a href="#s5-review">小结与自测</a></nav>
+<p>本节只要求高数中的二次函数、偏导数，以及线性代数中的矩阵乘法、行列式、特征值。特征向量换坐标会重新解释用途，不默认你已经熟悉“主轴”这个说法。</p>
+</section>
+<section id="s5-form">
+<h2><small>2.5.1 / 课件第 40—41 页</small>为什么写成 ½xᵀQx + bᵀx + c？</h2>
+<div class="s5-priority"><strong>重点掌握：</strong>读写矩阵表示，并能反向展开检验。这里只用矩阵乘法，不需要新的分析概念。</div>
+<h3>先从一元形式认清各部分</h3>
+<p>一元函数 <span class="math">f(t)=at^2+bt+c</span> 包含二次项、一次项、常数项。多元函数也如此。例如：</p>
+<div class="formula">f(x_1,x_2)=3x_1^2-4x_1x_2+2x_2^2-6x_1+5x_2+7.</div>
+<p>二次项除了各变量的平方，还包括交叉项 x₁x₂。矩阵 Q 用来统一存放这些二次系数；向量 b 存一次项系数；c 存常数。<strong>Q 不是随意挑选的，它必须能展开回原多项式。</strong></p>
+<h3>把二维矩阵乘法从头展开</h3>
+<p>取列向量 x = (x₁,x₂)ᵀ，先设一个对称矩阵 <span class="math">Q=\begin{pmatrix}q_{11}&amp;q_{12}\\q_{12}&amp;q_{22}\end{pmatrix}</span>。对称表示左右对应元素相同。先算 Qx，再左乘 xᵀ：</p>
+<div class="formula">Qx=\begin{pmatrix}q_{11}x_1+q_{12}x_2\\q_{12}x_1+q_{22}x_2\end{pmatrix}.</div>
+<div class="formula">\begin{aligned}x^{\mathsf T}Qx&=x_1(q_{11}x_1+q_{12}x_2)+x_2(q_{12}x_1+q_{22}x_2)\\&=q_{11}x_1^2+2q_{12}x_1x_2+q_{22}x_2^2.\end{aligned}</div>
+<p>交叉项来自两个位置，所以出现两次。现在乘以 1/2：</p>
+<div class="formula">\frac12x^{\mathsf T}Qx=\frac12q_{11}x_1^2+q_{12}x_1x_2+\frac12q_{22}x_2^2.</div>
+<p>因此，采用带 1/2 的写法时：<strong>对角元是平方项系数的两倍；非对角元直接等于相应交叉项系数。</strong>本例应取：</p>
+<div class="formula">Q=\begin{pmatrix}6&amp;-4\\-4&amp;4\end{pmatrix},\quad b=\begin{pmatrix}-6\\5\end{pmatrix},\quad c=7,\qquad f(x)=\frac12x^{\mathsf T}Qx+b^{\mathsf T}x+c.</div>
+<p>其中 bᵀx = −6x₁ + 5x₂。若改用不带 1/2 的 xᵀAx 写法，那么 A = Q/2；两种约定都可以，但系数不能混用。</p>
+<div class="callout"><b>1/2 的真正好处：后面求导更整齐</b>Q 对称时，<span class="math">\nabla f(x)=Qx+b</span>、<span class="math">\nabla^2 f(x)=Q</span>。一元情形就是把 at² 写成 ½(2a)t²，此时 Q = 2a，正好等于二阶导数。</div>
+<h3>推广到 n 个变量</h3>
+<div class="formula">\begin{aligned}f(x)&=\frac12\sum_{i=1}^n\sum_{j=1}^nq_{ij}x_ix_j+\sum_{i=1}^nb_ix_i+c\\&=\frac12x^{\mathsf T}Qx+b^{\mathsf T}x+c,\qquad Q=Q^{\mathsf T}.\end{aligned}</div>
+<p>Q 为 n×n，x 和 b 为 n×1，所以 xᵀQx 与 bᵀx 最终都是一个数。只有二次项、没有一次项和常数项的形式称为<strong>二次型</strong>；代数书常写 xᵀQx，课件此处使用 ½xᵀQx。乘以正数 1/2 不影响它的正负性。</p>
+<details><summary>建议学会 · 为什么可以只讨论对称矩阵？</summary><p>即使一开始得到的是非对称矩阵 A，xᵀAx 仍然是标量，它与自身的转置相同：</p><div class="formula">x^{\mathsf T}Ax=(x^{\mathsf T}Ax)^{\mathsf T}=x^{\mathsf T}A^{\mathsf T}x.</div><p>把两个相等的表达式取平均：</p><div class="formula">x^{\mathsf T}Ax=x^{\mathsf T}\left(\frac{A+A^{\mathsf T}}2\right)x.</div><p>括号里的矩阵一定对称。因此讨论二次函数时，可以用这个对称矩阵替代 A，不会改变函数。这里不能简单把 A 随便“改对称”，而是采用了一个保持函数不变的具体公式。</p><p class="s5-origin">证明来源：补充证明。课件第 41 页直接采用对称表示，没有展开这一步。</p></details>
+</section>
+<section id="s5-sign">
+<h2><small>2.5.2 / 定义 2.7 · 课件第 42 页</small>正定：每一个非零方向都向上弯</h2>
+<div class="s5-priority"><strong>重点掌握：</strong>正定、半正定与不定的区别。<strong>建议学会：</strong>用具体方向检查正负；不要只看矩阵中元素的正负。</div>
+<h3>先想一元的“开口方向”</h3>
+<p>f(t) = t² 在 0 两侧都升高；f(t) = −t² 在两侧都降低。多元里方向有无数个，我们要检查：是否朝每一个非零方向移动，二次型都为正？</p>
+<p>例如 <span class="math">q(x)=x_1^2+2x_2^2</span>，只要 x 不等于零向量，至少一个平方为正，q(x) 就为正。但 <span class="math">q(x)=x_1^2-x_2^2</span> 沿 (1,0) 为正、沿 (0,1) 为负，因此不同方向给出不同符号。</p>
+<div class="callout"><b>定义 2.7 · 对实对称矩阵 Q</b>判断对象是标量 xᵀQx 对所有向量 x 的取值，而不是矩阵每个元素本身的符号。</div>
+<div class="table-wrap"><table><thead><tr><th>类型</th><th>准确条件</th><th>二维例子</th></tr></thead><tbody><tr><td>正定</td><td><span class="math">x^{\mathsf T}Qx>0\quad\forall x\ne0</span></td><td>diag(1,2)</td></tr><tr><td>半正定</td><td><span class="math">x^{\mathsf T}Qx\ge0\quad\forall x</span></td><td>diag(1,0)</td></tr><tr><td>负定</td><td><span class="math">x^{\mathsf T}Qx&lt;0\quad\forall x\ne0</span></td><td>diag(−1,−2)</td></tr><tr><td>半负定</td><td><span class="math">x^{\mathsf T}Qx\le0\quad\forall x</span></td><td>diag(−1,0)</td></tr><tr><td>不定</td><td>既有向量使二次型为正，也有向量使它为负</td><td>diag(1,−1)</td></tr></tbody></table></div>
+<p>正定必须排除 x = 0，因为零向量的二次型永远为 0。半正定允许非零向量也取到 0。按定义正定也属于半正定，所以若想强调存在平坦方向，会写“半正定但不正定”。</p>
+<h3>为什么可以把它理解成“每个方向”？</h3>
+<p>固定一个非零方向 d，沿它取 x = sd，s 是一元参数。二次型变为：</p>
+<div class="formula">\frac12(sd)^{\mathsf T}Q(sd)=\frac12(d^{\mathsf T}Qd)s^2.</div>
+<p>这就是关于 s 的一元二次函数。dᵀQd &gt; 0 时沿这个方向开口向上；等于 0 时整条方向上的二次项为零；小于 0 时开口向下。<strong>正定把“每个方向都向上”统一表达了出来。</strong></p>
+<div class="lab"><h3 style="margin-top:0">只改一个交叉项，碗怎样变成鞍？</h3><p>取 <span class="math">Q_t=\begin{pmatrix}2&amp;t\\t&amp;2\end{pmatrix}</span>，则 <span class="math">f_t(x)=\frac12x^{\mathsf T}Q_tx=x_1^2+tx_1x_2+x_2^2</span>。</p><p>图中只观察两个单位方向：<span class="math">e_+=(1,1)^{\mathsf T}/\sqrt2</span> 与 <span class="math">e_-=(1,-1)^{\mathsf T}/\sqrt2</span>。代入可得 <span class="math">f_t(se_+)=(2+t)s^2/2</span>、<span class="math">f_t(se_-)=(2-t)s^2/2</span>。这两个方向也是 Qₜ 的特征向量方向，为什么足以判定全部方向见下一节。</p>
+<label for="s5-t">交叉项系数 t（−3—3）</label><input id="s5-t" type="range" min="-3" max="3" step="0.1" value="1"><div class="s4-buttons"><button id="s5-pd" type="button">t = 1：正定</button><button id="s5-psd" type="button">t = 2：平坦方向</button><button id="s5-indef" type="button">t = 3：不定</button></div><label for="s5-s">沿两个方向观察相同的参数 s</label><input id="s5-s" type="range" min="-2" max="2" step="0.05" value="1"><div class="metrics s5-metrics" aria-live="polite"><div>t<strong id="s5-t-value"></strong></div><div>特征值 2+t<strong id="s5-lplus"></strong></div><div>特征值 2−t<strong id="s5-lminus"></strong></div><div>det Qₜ<strong id="s5-det-value"></strong></div><div>s<strong id="s5-s-value"></strong></div><div>fₜ(se₊)<strong id="s5-plus-value"></strong></div><div>fₜ(se₋)<strong id="s5-minus-value"></strong></div></div><div class="s5-legend"><span><i class="s5-key"></i>沿 e₊</span><span><i class="s5-key warm"></i>沿 e₋（虚线）</span></div><svg id="s5-sign-plot" viewBox="0 0 650 340" role="img" aria-label="二次型沿两个特征方向的一元截面，展示正定、半正定与不定"></svg><p id="s5-sign-status" role="status"></p><p class="caption">横轴是沿方向走的有符号参数 s，纵轴是函数值；这不是 x₁—x₂ 平面的等值线图。两条截面始终保留同一纵轴比例，参数变化后同步重算。</p></div>
+<div class="callout"><b>两个容易误判的地方</b>有负的非对角元素也可能正定，原例 2.3 就是如此；反过来，矩阵元素全为正也不保证正定，例如 <span class="math">\begin{pmatrix}1&amp;2\\2&amp;1\end{pmatrix}</span> 沿 (1,−1) 的二次型为 −2。</div>
+</section>
+<section id="s5-criterion">
+<h2><small>2.5.3 / 课件第 43—45 页</small>怎样真正判断正定？先学会最常用的方法</h2>
+<div class="s5-priority"><strong>重点掌握：</strong>顺序主子式法、特征值法；二维矩阵能直接检验。<strong>建议学会：</strong>二维配平方证明与特征值判别的理由。<strong>可暂缓：</strong>一般 n 维 Sylvester 证明及三角分解的构造。</div>
+<h3>Sylvester 定理究竟省掉了什么工作？</h3>
+<p>定义要求对无穷多个非零向量检验 xᵀQx &gt; 0，不能靠挨个试完。Sylvester 定理把它变成有限次行列式计算。</p>
+<p><strong>顺序主子式</strong>是从左上角开始，依次取前 1 行 1 列、前 2 行 2 列……得到的方阵的行列式，记作 Δ₁、Δ₂、……、Δₙ。“式”指行列式的数值，不是那块矩阵本身。</p>
+<div class="formula">Q=\begin{pmatrix}a&amp;b\\b&amp;c\end{pmatrix}\quad\Longrightarrow\quad\Delta_1=a,\qquad\Delta_2=ac-b^2.</div>
+<div class="callout"><b>Sylvester 定理 · 实对称矩阵的正定判别</b><span class="math">Q\succ0\iff\Delta_1>0,\Delta_2>0,\ldots,\Delta_n>0.</span> 符号 Q ≻ 0 表示正定，不是指 Q 的每个元素大于 0。</div>
+<p class="s5-origin">来源：课件第 43 页给出定理陈述，没有给证明。下面的二维证明是补充证明；一般 n 维证明本节不展开。计算方法是重点，完整一般性证明可暂缓。</p>
+<details><summary>建议学会 · 用二维配平方，看清为什么 a &gt; 0、ac−b² &gt; 0</summary>
+<p>先写二次型 <span class="math">q(x,y)=ax^2+2bxy+cy^2</span>。若它正定，令 y = 0、x = 1，便有 q(1,0) = a &gt; 0，因此可以除以 a。接下来把含 x 的项配成平方：</p>
+<div class="formula">\begin{aligned}q(x,y)&=a\left(x^2+2\frac ba xy\right)+cy^2\\&=a\left(x+\frac ba y\right)^2+\left(c-\frac{b^2}a\right)y^2\\&=a\left(x+\frac ba y\right)^2+\frac{ac-b^2}a\,y^2.\end{aligned}</div>
+<p><strong>必要性：</strong>令 y = 1、x = −b/a，第一项正好为零，且这个向量非零。正定要求剩余 (ac−b²)/a &gt; 0。由于 a &gt; 0，得到 ac−b² &gt; 0。</p>
+<p><strong>充分性：</strong>若 a &gt; 0 且 ac−b² &gt; 0，上式两个系数均正。任取非零 (x,y)：若 y ≠ 0，第二项严格为正；若 y = 0，则 x ≠ 0，第一项为 ax² &gt; 0。因此整个二次型严格为正。</p>
+<p>这就证明二维情形，且解释了为什么只检查 a 或只检查行列式都不够。例如 −I 的行列式为 1，却是负定。</p></details>
+<h3>课件例 2.3：把三阶行列式一步步算出来</h3>
+<div class="callout"><b>原题 · 判断下面的对称矩阵是否正定</b><div class="formula">Q=\begin{pmatrix}6&amp;-3&amp;1\\-3&amp;2&amp;0\\1&amp;0&amp;4\end{pmatrix}.</div></div>
+<div class="s5-board"><h4>第 1 个：只取左上角</h4><div class="formula">\Delta_1=6>0.</div></div>
+<div class="s5-board"><h4>第 2 个：左上角二阶行列式</h4><div class="formula">\Delta_2=\begin{vmatrix}6&amp;-3\\-3&amp;2\end{vmatrix}=6\cdot2-(-3)(-3)=12-9=3>0.</div></div>
+<div class="s5-board"><h4>第 3 个：完整三阶行列式</h4><p>沿第一行展开，符号依次是 +、−、+。每一项删去相应行列后，留下一个二阶行列式：</p><div class="formula">\begin{aligned}\Delta_3&=6\begin{vmatrix}2&amp;0\\0&amp;4\end{vmatrix}-(-3)\begin{vmatrix}-3&amp;0\\1&amp;4\end{vmatrix}+1\begin{vmatrix}-3&amp;2\\1&amp;0\end{vmatrix}\\&=6\cdot8+3\cdot(-12)+1\cdot(-2)\\&=48-36-2=10>0.\end{aligned}</div><p>三个顺序主子式全正，因此 Q 正定。矩阵里出现 −3 并不妨碍这个结论。</p></div>
+<p class="s5-origin">解答来源：课件第 45 页的例题解答展开。课件写出了三个正行列式；这里补出每个行列式的数值和展开步骤。</p>
+<h3>课件思考题：把“&gt; 0”直接改成“≥ 0”，能判半正定吗？</h3>
+<p><strong>不能。</strong>只让所有顺序主子式非负还不够。例如：</p>
+<div class="formula">A=\begin{pmatrix}0&amp;0\\0&amp;-1\end{pmatrix},\quad\Delta_1=0,\quad\Delta_2=0.</div>
+<p>两个顺序主子式都非负，但取 x = (0,1)ᵀ，xᵀAx = −1，所以不是半正定。正确的实对称矩阵判据是：<strong>所有主子式</strong>均非负。主子式可以用同一组下标任意挑选行和列，不限于左上角；上例还要检查第二个对角元 −1，马上就会失败。</p>
+<p>二维时半正定等价于 <span class="math">a\ge0,\ c\ge0,\ ac-b^2\ge0</span>，或者检查两个特征值都非负。课件第 43 页只提出思考；这里补充答案、反例与标准判据，未展开一般 n 维证明。</p>
+<h3>第 44 页的其他正定等价条件</h3>
+<div class="table-wrap"><table><thead><tr><th>条件（Q 为实对称矩阵）</th><th>怎样理解</th><th>这一轮的要求</th></tr></thead><tbody><tr><td>所有特征值都大于 0</td><td>换到互相垂直的特征方向后，每个平方项系数都正</td><td>重点掌握</td></tr><tr><td>所有主子式都大于 0</td><td>不仅左上角，各种同下标行列截取都满足</td><td>知道与顺序主子式的区别</td></tr><tr><td>存在非奇异方阵 G，使 Q = GᵀG</td><td>xᵀQx = ‖Gx‖₂²；非奇异保证非零 x 不被变成零</td><td>建议学会含义</td></tr><tr><td>存在非奇异下三角 L，使 Q = LᵀL（课件记法）</td><td>三角因子形式；非奇异条件不能省略</td><td>了解，构造可暂缓</td></tr></tbody></table></div>
+<p class="s5-origin">来源：课件第 44 页列出这些等价条件，没有证明。其中三角因子须非奇异；课件该条未写出此条件。常见 Cholesky 约定也写 Q = CCᵀ，其中 C 是下三角且对角为正，或 Q = RᵀR，其中 R 为上三角。因子的选择与乘积次序必须配套，不能认为上述 L 与 C 是同一个矩阵。</p>
+<details><summary>建议学会 · 为什么“所有特征值为正”就等价于正定？</summary>
+<p>实对称矩阵有一组互相垂直、长度为 1 的特征向量 u₁,…,uₙ。把它们作为列排进 P，便有 PᵀP = I；对应特征值排在对角矩阵 Λ 中：</p><div class="formula">Q=P\Lambda P^{\mathsf T},\qquad\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n).</div>
+<p>我们引入 P 的目的，是改用这些特征向量当坐标轴，消掉交叉项。令 z = Pᵀx，则 x = Pz；P 可逆，所以 x ≠ 0 时 z 也不为零。逐步代入：</p><div class="formula">\begin{aligned}x^{\mathsf T}Qx&=(Pz)^{\mathsf T}(P\Lambda P^{\mathsf T})(Pz)\\&=z^{\mathsf T}(P^{\mathsf T}P)\Lambda(P^{\mathsf T}P)z\\&=z^{\mathsf T}\Lambda z=\lambda_1z_1^2+\cdots+\lambda_nz_n^2.\end{aligned}</div>
+<p>所有 λᵢ &gt; 0 时，每项非负，且非零 z 至少有一项严格正，所以 Q 正定。反过来，若某个 λⱼ ≤ 0，就取 x = uⱼ；由 Quⱼ = λⱼuⱼ、uⱼᵀuⱼ = 1，有 xᵀQx = λⱼ ≤ 0，与正定矛盾。这就证明了两个方向。</p>
+<p>同一展开也给出：半正定对应所有特征值 ≥ 0；若特征值有正有负，沿对应特征向量能取到正负两种值，就是不定。</p><p class="s5-origin">证明来源：补充证明；课件第 44 页只列判据。使用的是线性代数中实对称矩阵的正交对角化结论。</p></details>
+<details><summary>可暂缓 · GᵀG 条件为什么也能判定正定？</summary><p>先证 Q = GᵀG 且 G 可逆 ⇒ 正定。对任何 x ≠ 0，可逆性保证 Gx ≠ 0；因此：</p><div class="formula">x^{\mathsf T}Qx=x^{\mathsf T}G^{\mathsf T}Gx=(Gx)^{\mathsf T}(Gx)=\|Gx\|_2^2>0.</div><p>再证正定 ⇒ 存在这样的 G。用上一证明的 Q = PΛPᵀ，此时每个特征值为正，所以能把它们分别开平方。定义：</p><div class="formula">G=\operatorname{diag}(\sqrt{\lambda_1},\ldots,\sqrt{\lambda_n})P^{\mathsf T}.</div><p>两个因子均可逆，故 G 可逆；计算 GᵀG，两个平方根对角矩阵相乘成为 Λ，得到 PΛPᵀ = Q。两方向都成立。三角因子的构造方法本节不再展开。</p><p class="s5-origin">证明来源：补充证明。考试应用先掌握顺序主子式与特征值两种方法。</p></details>
+</section>
+<section id="s5-minimum">
+<h2><small>2.5.4 / 为定理 2.6 做准备</small>像一元配平方那样，找到二次函数的碗底</h2>
+<div class="s5-priority"><strong>重点掌握：</strong>对称正定 Q 下，解 Qx* = −b；知道为什么它是唯一全局最小点。<strong>建议学会：</strong>完整的配平方恒等式。它连接了最优解公式和等值面形状。</div>
+<h3>先做一道一元配平方</h3>
+<div class="formula">t^2-4t+7=(t-2)^2+3.</div>
+<p>右边清楚地告诉你：离 t = 2 越远，平方项越大；最小值是 3，在 t = 2 取得。把新坐标取为 h = t−2，相当于把坐标原点搬到碗底。这不是新问题，只是把同一个点换一种坐标表达。</p>
+<h3>再看二元：平移后就能读出中心</h3>
+<div class="formula">\begin{aligned}f(x_1,x_2)&=x_1^2+2x_2^2-2x_1+8x_2\\&=(x_1-1)^2+2(x_2+2)^2-9.\end{aligned}</div>
+<p>第一组配方 x₁²−2x₁ = (x₁−1)²−1；第二组 2x₂²+8x₂ = 2(x₂+2)²−8。两个平方均非负，所以唯一最小点为 (1,−2)ᵀ，最小值 −9。</p>
+<p>引入 h₁ = x₁−1、h₂ = x₂+2，就是用“相对碗底的位移”代替原坐标。记 x* = (1,−2)ᵀ，便有 h = x−x*、x = x*+h。<strong>h 不是随意加的新向量，它专门表示我们离候选中心偏了多少。</strong></p>
+<h3>一般式：先找一个能消掉一次项的中心</h3>
+<p>设 <span class="math">f(x)=\frac12x^{\mathsf T}Qx+b^{\mathsf T}x+c</span>，Q 实对称正定。上一节已算出梯度 Qx+b。为了让中心附近的一次项消失，找 x* 满足：</p>
+<div class="formula">Qx^*+b=0,\qquad x^*=-Q^{-1}b.</div>
+<p>为什么这里有逆矩阵？若 Q 不可逆，会有非零 v 满足 Qv = 0，于是 vᵀQv = 0，违背正定。因此正定保证 Q 可逆，这个方程有唯一解。计算时可以直接解线性方程组，不必真的手算逆矩阵。</p>
+<p>梯度为零给我们一个候选点。它是否真的是最小点，还要证明；不能只停在“令梯度为零”。下面正是这个证明。</p>
+<div class="s5-board"><h4>① 把 x 写成中心加位移：x = x* + h</h4><p>先不约去任何东西，完整展开矩阵乘积：</p><div class="formula">\begin{aligned}f(x^*+h)&=\frac12(x^*+h)^{\mathsf T}Q(x^*+h)+b^{\mathsf T}(x^*+h)+c\\&=\frac12(x^*)^{\mathsf T}Qx^*+\frac12(x^*)^{\mathsf T}Qh\\&\quad+\frac12h^{\mathsf T}Qx^*+\frac12h^{\mathsf T}Qh\\&\quad+b^{\mathsf T}x^*+b^{\mathsf T}h+c.\end{aligned}</div></div>
+<div class="s5-board"><h4>② 为什么两项交叉项能合并？</h4><p>(x*)ᵀQh 是一个数，一个数等于自己的转置；Q 又对称，所以：</p><div class="formula">(x^*)^{\mathsf T}Qh=[(x^*)^{\mathsf T}Qh]^{\mathsf T}=h^{\mathsf T}Q^{\mathsf T}x^*=h^{\mathsf T}Qx^*.</div><p>两个 1/2 项因此合成 hᵀQx*。同时 bᵀh = hᵀb。所有对 h 的一次项合起来：</p><div class="formula">h^{\mathsf T}Qx^*+h^{\mathsf T}b=h^{\mathsf T}(Qx^*+b)=0.</div><p>这正是前面特意选 Qx*+b = 0 的原因。</p></div>
+<div class="s5-board"><h4>③ 剩下的常数项就是 f(x*)</h4><p>不含 h 的三项为 ½(x*)ᵀQx* + bᵀx* + c，按原函数定义，恰好是 f(x*)。于是得到精确恒等式：</p><div class="formula">\boxed{f(x)=f(x^*)+\frac12(x-x^*)^{\mathsf T}Q(x-x^*)}.</div><p>对二次函数它是精确等式，没有 Taylor 余项。</p></div>
+<div class="s5-board"><h4>④ 正定性把候选点变成全局最优点</h4><p>x ≠ x* 时，h = x−x* ≠ 0。Q 正定，所以 hᵀQh &gt; 0，得到 f(x) &gt; f(x*)。它对整个 ℝⁿ 的所有其他点都成立，所以 x* 是<strong>唯一严格全局极小点</strong>。</p></div>
+<p class="s5-origin">证明来源：课件第 46—47 页证明的详细展开。课件换元 x = y−Q⁻¹b 与这里 x = x*+h 是同一个平移，因为 x* = −Q⁻¹b。本文先解释换元目的，再逐项展开并补全唯一全局最优性的比较。</p>
+<details><summary>建议学会 · 最小值公式怎样得到？</summary><p>由 Qx* = −b，先左乘 (x*)ᵀ：</p><div class="formula">(x^*)^{\mathsf T}Qx^*=-(x^*)^{\mathsf T}b=-b^{\mathsf T}x^*.</div><p>代回 f(x*)：</p><div class="formula">\begin{aligned}f(x^*)&=-\frac12b^{\mathsf T}x^*+b^{\mathsf T}x^*+c\\&=\frac12b^{\mathsf T}x^*+c=c-\frac12b^{\mathsf T}Q^{-1}b.\end{aligned}</div><p>一次项会移动碗底并影响最小值；常数 c 只把全部函数值整体上移或下移，不改变最优点。</p><p class="s5-origin">来源：课件第 46 页常数项的详细展开。直接代回原多项式也是合法、便于核验的方法。</p></details>
+<div class="callout"><b>适用边界</b>这个“唯一碗底”结论以 Q 对称正定、变量无约束为前提。若 Q 仅半正定，可能有多个最小点，也可能因一次项而没有下界；例如 x₁² 的最小点是一整条直线，x₁²+x₂ 却能沿 x₂→−∞ 无限降低。不能把同一个逆矩阵公式照搬过去。</div>
+</section>
+<section id="s5-geometry">
+<h2><small>2.5.5 / 定理 2.6 · 课件第 46—47 页</small>同心椭球不是凭图猜的：从配平方推出来</h2>
+<div class="s5-priority"><strong>重点掌握：</strong>知道等值线中心在 x*，并区分椭圆、单点、空集。<strong>建议学会：</strong>从二维到一般特征坐标的证明；公式中每个新对象的用途都在下文解释。<strong>可暂缓：</strong>脱离具体例子背记一般 n 维表达。</div>
+<h3>定理究竟想告诉我们什么？</h3>
+<p>正定二次目标的地形有统一结构：不同高度的等值面围绕同一个最低点，形状像一层层椭球。在二维是椭圆，圆是它的特殊情况。这能帮助你看出碗底在哪里、哪些方向变化快，后续也会解释最速下降为什么可能走出锯齿。</p>
+<div class="callout"><b>定理 2.6 · 精确表述</b>对称正定 Q 下，f(x) = ½xᵀQx+bᵀx+c 的中心为 x* = −Q⁻¹b。令 f* = f(x*)，考察高度 γ 的等值集：γ &gt; f* 时是同心椭球面；γ = f* 时退化成点 x*；γ &lt; f* 时为空集。此处讨论 n ≥ 2 的几何图像。</div>
+<p class="s5-origin">来源：课件第 46 页有定理，第 46—47 页给出证明。课件主要描述椭球族；本文补明低于/等于最小值的边界情况，并把“根据解析几何知识”这一步展开。</p>
+<h3>第一步：先看没有交叉项的二维例子</h3>
+<p>前面已经配得 f(x₁,x₂) = (x₁−1)²+2(x₂+2)²−9。最小值为 −9。若选择高度 γ = −7，就比最小值高 2。把“高出多少”记作 δ = γ−f*，这里 δ = 2：</p>
+<div class="formula">f(x)=-7\iff(x_1-1)^2+2(x_2+2)^2=2\iff\frac{(x_1-1)^2}{2}+\frac{(x_2+2)^2}{1}=1.</div>
+<p>这是中心 (1,−2)、横半轴 √2、纵半轴 1 的椭圆。高度变了，右边的 δ 变了，中心却没变；因此不同高度的椭圆同心。</p>
+<h3>第二步：有交叉项时，为什么还会是椭圆？</h3>
+<p>配平方后总有 <span class="math">f(x)-f^*=\frac12h^{\mathsf T}Qh</span>，h = x−x*。交叉项只说明我们当前的坐标轴没有对准椭圆的主轴。引入特征向量组成的正交矩阵 P，是为了把坐标轴旋转到这些主轴方向，不改变点到中心的欧氏距离。</p>
+<p>二维时取 z = (z₁,z₂)ᵀ，令 h = Pz。z 表示同一位移在新坐标轴上的两个分量。由于 PᵀP = I：</p>
+<div class="formula">h^{\mathsf T}Qh=(Pz)^{\mathsf T}(P\Lambda P^{\mathsf T})(Pz)=\lambda_1z_1^2+\lambda_2z_2^2.</div>
+<p>中间的 PᵀP 均成为 I，详细乘法与前面的特征值判别证明一致。两个 λ 都正，所以高度增量 δ &gt; 0 时：</p>
+<div class="formula">\frac12(\lambda_1z_1^2+\lambda_2z_2^2)=\delta\iff\frac{z_1^2}{2\delta/\lambda_1}+\frac{z_2^2}{2\delta/\lambda_2}=1.</div>
+<p>这就是标准椭圆方程，半轴长度为 <span class="math">r_i=\sqrt{2\delta/\lambda_i}</span>。特征值越大，同样的高度增量所允许的位移越短，对应方向就越“陡”。</p>
+<h3>第三步：推广到 n 维，并核对边界</h3>
+<div class="formula">\sum_{i=1}^n\frac{z_i^2}{2\delta/\lambda_i}=1,\qquad\lambda_i>0,\quad\delta>0.</div>
+<p>它是 n 维椭球面的标准式。变换 x = x*+Pz 只做旋转/反射和平移，所以原坐标里仍是以 x* 为中心的椭球面。</p>
+<p>若 δ = 0，原等式为 ∑λᵢzᵢ² = 0。每项非负，只有全部 zᵢ = 0 才成立，所以只剩中心。若 δ &lt; 0，左边的平方和不可能等于负数，所以没有点。三种情况都与唯一最小值结论吻合。</p>
+<p class="s5-origin">证明来源：课件证明的详细展开。前一节已完整展开平移消一次项，本节进一步用线性代数解释课件简述的“正定二次型等值面为椭球”。</p>
+<div class="lab"><h3 style="margin-top:0">平移、旋转和改变特征值，各在改变什么？</h3><p>教学模型取 <span class="math">f(x)=\frac12(x-m)^{\mathsf T}Q(x-m)</span>，最小值固定为 0、中心为 m。Q 的两个特征值取 2 与 λ₂，主轴旋转角为 θ。此处 m 表示中心向量，与之前取最小值时使用的标量常数没有关系。</p>
+<div class="s5-lab-controls"><div><label for="s5-center">中心 m</label><select id="s5-center"><option value="origin">原点 (0,0)</option><option value="shift" selected>平移到 (1,−1)</option></select></div><div><label for="s5-lambda">第二个特征值 λ₂</label><select id="s5-lambda"><option value="2">2：两个特征值相同</option><option value="8" selected>8：第二方向更陡</option><option value="18">18：进一步压缩第二半轴</option></select></div></div>
+<label for="s5-rotation">主轴角 θ（0°—90°）</label><input id="s5-rotation" type="range" min="0" max="90" step="1" value="30"><label for="s5-level">等值高度增量 δ（−1—4）</label><input id="s5-level" type="range" min="-1" max="4" step="0.1" value="2"><label for="s5-phi">沿椭圆移动的参数角 φ（不是主轴角）</label><input id="s5-phi" type="range" min="0" max="360" step="1" value="40">
+<div class="metrics s5-metrics" aria-live="polite"><div>中心<strong id="s5-center-value"></strong></div><div>主轴角 θ<strong id="s5-rotation-value"></strong></div><div>δ<strong id="s5-level-value"></strong></div><div>两条半轴<strong id="s5-axis-value"></strong></div><div>所选点<strong id="s5-point-value"></strong></div><div>代回 f(x)<strong id="s5-height-value"></strong></div></div><p>当前 (q₁₁,q₁₂,q₂₂) = <output id="s5-q-values"></output>。即便 q₁₂ 为负，只要两个特征值都正，Q 仍正定。</p><svg id="s5-ellipse-plot" viewBox="0 0 650 430" role="img" aria-label="正定二次函数的同心椭圆等值线，可调整中心、主轴角、特征值和高度，棕点沿椭圆移动"></svg><p id="s5-ellipse-status" role="status"></p><p class="caption">横纵坐标比例相同。绿色为当前高度的等值线，填色为更低高度的区域，黑白主题中的实心小点表示中心，棕点沿所选等值线移动。虚线为 δ = 0.5、1、2 的参考等值线。δ 为负时隐藏当前轮廓与移动点。</p></div>
+<details><summary>建议学会 · 图形怎样与公式保持一致？</summary><p>二维旋转矩阵的两列就是两根新坐标轴的单位方向：</p><div class="formula">P=\begin{pmatrix}\cos\theta&amp;-\sin\theta\\\sin\theta&amp;\cos\theta\end{pmatrix},\qquad Q=P\begin{pmatrix}2&amp;0\\0&amp;\lambda_2\end{pmatrix}P^{\mathsf T}.</div><p>在主轴坐标里取：</p><div class="formula">z_1=\sqrt\delta\cos\varphi,\qquad z_2=\sqrt{2\delta/\lambda_2}\sin\varphi,\qquad x=m+Pz.</div><p>代入可得 ½(2z₁²+λ₂z₂²) = δ(cos²φ+sin²φ) = δ，所以 φ 改变时棕点仍在同一等值线上。δ = 0 时两个半轴归零；δ &lt; 0 时不生成实点。这是补充的交互实现说明，不是新增考试要求。</p></details>
+</section>
+<section id="s5-example">
+<h2><small>课件例 2.4 / 第 48—50 页</small>从三元多项式走到唯一最小点</h2>
+<div class="s5-priority"><strong>重点掌握：</strong>本例全部计算：读矩阵、检验正定、解线性方程、代回检查。来源为课件原例及解答的详细展开；最小值与方程组消元过程是补充核验。</div>
+<div class="callout"><b>原题</b><div class="formula">\begin{aligned}f(x_1,x_2,x_3)&=3x_1^2+x_2^2+2x_3^2-3x_1x_2+x_1x_3\\&\quad-4x_1+5x_2.\end{aligned}</div><p>化为矩阵向量形式，检验 Q 是否正定；若正定，用 x* = −Q⁻¹b 求极小点。</p></div>
+<div class="s5-board"><h4>① 逐项读取 Q、b、c</h4><p>平方项系数 3、1、2 乘以 2 后放在对角线；交叉项系数 −3、1、0 对称放在非对角位置；一次项直接组成 b：</p><div class="formula">Q=\begin{pmatrix}6&amp;-3&amp;1\\-3&amp;2&amp;0\\1&amp;0&amp;4\end{pmatrix},\quad b=\begin{pmatrix}-4\\5\\0\end{pmatrix},\quad c=0.</div><p>反向展开一次作为检查：</p><div class="formula">\frac12x^{\mathsf T}Qx=3x_1^2+x_2^2+2x_3^2-3x_1x_2+x_1x_3.</div><p>加上 bᵀx = −4x₁+5x₂，即回到原题，没有遗漏交叉项或常数。</p></div>
+<div class="s5-board"><h4>② 检验正定</h4><p>这个 Q 与例 2.3 完全相同，已算得 Δ₁ = 6、Δ₂ = 3、Δ₃ = 10，全正。因此 Q 正定，可以用唯一最小点公式。</p></div>
+<div class="s5-board"><h4>③ 把逆矩阵公式改写成线性方程组</h4><div class="formula">Qx^*=-b\iff\begin{cases}6x_1-3x_2+x_3=4,\\-3x_1+2x_2=-5,\\x_1+4x_3=0.\end{cases}</div><p>第三式给出 x₃ = −x₁/4；第二式给出 x₂ = (3x₁−5)/2。代入第一式：</p><div class="formula">6x_1-3\cdot\frac{3x_1-5}2-\frac{x_1}4=4.</div><p>两边乘以 4 去分母：</p><div class="formula">24x_1-18x_1+30-x_1=16\iff5x_1=-14.</div><p>所以 x₁ = −14/5，再回代：</p><div class="formula">x_2=\frac{3(-14/5)-5}2=-\frac{67}{10},\qquad x_3=-\frac{-14/5}4=\frac7{10}.</div></div>
+<div class="s5-board"><h4>④ 写出结果，并与课件逆矩阵计算对照</h4><div class="formula">\boxed{x^*=\begin{pmatrix}-14/5\\-67/10\\7/10\end{pmatrix}=\begin{pmatrix}-2.8\\-6.7\\0.7\end{pmatrix}}.</div><p>课件第 50 页列出的逆矩阵为：</p><div class="formula">Q^{-1}=\frac1{10}\begin{pmatrix}8&amp;12&amp;-2\\12&amp;23&amp;-3\\-2&amp;-3&amp;3\end{pmatrix}.</div><p>计算 −Q⁻¹b 时，逐行与 b 相乘，再取负号：</p><div class="formula">-Q^{-1}b=-\frac1{10}\begin{pmatrix}8(-4)+12(5)\\12(-4)+23(5)\\-2(-4)-3(5)\end{pmatrix}=-\frac1{10}\begin{pmatrix}28\\67\\-7\end{pmatrix}.</div><p>与消元结果一致；两种算法本质上都在求解 Qx = −b。</p></div>
+<div class="s5-board"><h4>⑤ 核验：既要检查算得对，也要说明为什么最优</h4><p>代入三条方程，左边分别为 4、−5、0，因此 Qx*+b = 0，计算无误。但全局最优性依靠的是 Q 正定与配平方恒等式，不仅是梯度为零。</p><div class="formula">f(x)-f(x^*)=\frac12(x-x^*)^{\mathsf T}Q(x-x^*)>0\qquad(x\ne x^*).</div><p>若还需要最小值，因为 c = 0：</p><div class="formula">f(x^*)=\frac12b^{\mathsf T}x^*=\frac12[(-4)(-2.8)+5(-6.7)]=-11.15=-\frac{223}{20}.</div><p>直接代回原多项式也得到相同值。原题只要求极小点，这一步是补充结果检查。</p></div>
+</section>
+<section id="s5-review">
+<h2><small>Review / 第五节小结与自测</small>先把二次函数的四件事做好</h2>
+<ol><li>会从多项式写出对称 Q、一次项 b 和常数 c，并展开检查。</li><li>会用顺序主子式或特征值判断正定，知道半正定不能只照搬顺序主子式非负。</li><li>Q 正定时，会解 Qx* = −b，并用配平方恒等式解释唯一全局最优。</li><li>会把等值线理解为“离最低值高出 δ 的位移”，知道中心、半轴、空集与单点三种情况。</li></ol>
+<div class="quiz"><strong>1. 在 ½xᵀQx 中出现项 −3x₁x₂，q₁₂ 应填多少？</strong><div><button data-feedback="正确。对称矩阵的交叉项出现两次，前面的 1/2 抵消这个 2，因此 q12 就是 −3。">−3</button><button data-feedback="−1.5 对应不带 1/2 的 xᵀAx 约定。本题带 1/2，所以应填 −3。">−1.5</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>2. 实对称矩阵的行列式为正，就一定正定吗？</strong><div><button data-feedback="正确，还要检查其余顺序主子式。例如 −I₂ 的行列式为 1，却是负定。">不一定</button><button data-feedback="不成立。只检查最后一阶行列式漏掉了其他方向的信息，Sylvester 要求各阶顺序主子式全正。">一定</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>3. Q 正定时，f 的线性项 b 改变，等值线中心是否可能变化？</strong><div><button data-feedback="正确。中心 x* = −Q⁻¹b，固定 Q 而改变 b 通常会移动中心；常数 c 才只改变高度。">会</button><button data-feedback="中心不仅由 Q 决定。Q 主要决定形状，b 通过 −Q⁻¹b 决定中心。">不会</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>4. 等值高度恰好等于最小值时，等值集是什么？</strong><div><button data-feedback="正确。正定性要求位移二次型只有在位移为零时取零，因此只剩唯一最优点。">一个点</button><button data-feedback="高于最小值时才是非退化椭圆；等于最小值时只剩中心。">仍是非退化椭圆</button></div><p class="feedback" aria-live="polite"></p></div>
+<details><summary>建议现在做 · 一个二元练习</summary><p>对 <span class="math">f(x)=x_1^2+2x_2^2-2x_1+8x_2</span>，独立写 Q、b，算两个顺序主子式，再求最优点。</p><div class="formula">Q=\begin{pmatrix}2&amp;0\\0&amp;4\end{pmatrix},\quad b=\begin{pmatrix}-2\\8\end{pmatrix},\quad\Delta_1=2,\ \Delta_2=8.</div><p>解 2x₁ = 2、4x₂ = −8，得到 x* = (1,−2)ᵀ，f* = −9。它与前面直接配平方的结果相同。</p></details>
+<p>你给出的教材习题 2.1—2.4，现在可以练习求梯度、Hessian 和正定/不定判断；对一般非二次函数完整使用最优性判据，仍建议学完下一节 §6 后再集中做。本节的原例 2.3、2.4 可以现在独立完成。</p>
+<details><summary>课件覆盖与证明来源核对 · §5 第 40—50 页</summary><div class="table-wrap"><table><thead><tr><th>课件内容</th><th>网页覆盖与来源</th></tr></thead><tbody><tr><td>线性及二次函数形式 · 40—41 页</td><td>从一元、二元乘法推广到 n 维，系数读取与对称表示；展开为教学补充</td></tr><tr><td>定义 2.7 · 42 页</td><td>正定、半正定、负定、半负定全部保留，新增不定例子帮助区分</td></tr><tr><td>Sylvester 定理与思考 · 43 页</td><td>保留一般判据；课件无证明，补充二维证明及半正定反例</td></tr><tr><td>等价条件 · 44 页</td><td>保留特征值、全体主子式、非奇异 Gram 因子及三角因子，补明非奇异条件；补充特征值与 Gram 证明，一般三角构造不展开</td></tr><tr><td>例 2.3 · 45 页</td><td>原题及三个行列式完整计算，课件解答详细展开</td></tr><tr><td>定理 2.6 · 46—47 页</td><td>原平移证明详细展开，并补清特征坐标、椭球标准式、低/等高度边界和唯一全局最优</td></tr><tr><td>例 2.4 · 48—50 页</td><td>原题、矩阵读取、正定性、逆矩阵结果完整保留，补充消元与最小值核验</td></tr></tbody></table></div><p>一般 n 维 Sylvester 判别、所有主子式判据及三角分解的一般证明均未在课件本节展开；本页也不把未展开的证明写成“已证明”。学习优先级与证明来源是两件事，结论可重点掌握而完整一般证明可暂缓。</p></details>
+<div class="bottom-nav"><a href="#s5-start">↑ 第五节开头</a><a href="#s5-criterion">重做例 2.3 →</a></div>
+</section>
+
+<section id="s6-start">
+<div class="eyebrow">第四学习单元 / 课件 §6 / 向量统一加粗</div>
+<h2><small>2.6 / 无约束优化问题的最优性条件</small>算出梯度等于零以后，怎样判断它是不是最小点？</h2>
+<p class="lead">上一节的二次函数像一只形状固定的碗。一般函数可能有多个山谷、山顶和鞍点。这一节要把“找候选点”和“确认候选点的性质”分开。</p>
+<div class="s6-priority"><strong>重点掌握：</strong>驻点、一阶必要条件、二阶充分条件、正定/负定/不定/半正定时的判断边界，完成课件例 2.5。<br><strong>建议学会：</strong>一阶必要条件的证明；理解二阶充分条件如何用正二次项压住误差。<br><strong>可暂缓：</strong>二阶充分条件的一般余项估计细节，以及末尾可行方向部分的曲线边界反例。可暂缓的是完整推导，不是省略定理的使用条件。</div>
+<p class="source">依据：老师复习重点明确列出无约束最优性条件；2022 上学期第三题要求用最优性条件求正定二次函数最优解。方向、驻点和正定性也支撑牛顿/FR/DFP 真题。当前不是在讲凸优化，所以不能预先把局部极小当成全局最优。</p>
+<p>新增排版约定：向量用粗体，例如 <span class="math">\mathbf{x},\mathbf{h},\mathbf{d},\mathbf{0}</span>；分量 <span class="math">x_i,h_i,d_i</span> 是标量，不加粗。梯度也是向量，写作 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})</span>，或简记 <span class="math">\mathbf{g}(\mathbf{x})</span>；H 是 Hessian 矩阵。</p>
+<nav class="s6-toc" aria-label="第六节内部导航"><a href="#s6-first">驻点与一阶条件</a><a href="#s6-example">课件例 2.5</a><a href="#s6-second">二阶条件</a><a href="#s6-corollaries">两个推论与局部/全局</a><a href="#s6-feasible">可行方向与定理 2.9</a><a href="#s6-review">解题流程与自测</a></nav>
+</section>
+<section id="s6-first">
+<h2><small>2.6.1 / 定理 2.7、定义 2.8 · 课件第 52—54 页</small>梯度为零：入选候选名单，不是直接宣布最优</h2>
+<div class="s6-priority"><strong>重点掌握：</strong>定理的结论、内点条件、必要与充分的区别。<strong>建议学会：</strong>下面从一元到二元的证明。这一证明不需要紧集或 Cauchy 序列。</div>
+<h3>先从高数里的一元极小点说起</h3>
+<p>若 f 在 a 附近可导，且 a 是内点处的局部极小点，那么 a 左右走一小步都不能变得更低。如果 f′(a) 为正，往左会下降；若为负，往右会下降。两侧都不能下降，只能要求 f′(a) = 0。</p>
+<p>但反过来不成立：f(t) = t² 在 0 是极小点，−t² 在 0 是极大点，t³ 在 0 不是极值点，它们的导数却全都为 0。</p>
+<div class="callout"><b>定理 2.7 · 一阶必要条件</b>设 f 在 <span class="math">\mathbf{x}^*</span> 的邻域内有连续一阶偏导数，<span class="math">\mathbf{x}^*</span> 是可行集 D 的内点。若它是 f 在 D 上的局部极小点，则：</div>
+<div class="formula">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}.</div>
+<p>必要条件的方向是“局部极小 ⇒ 梯度为零”。它可以用来排除非最优点、筛出候选点；没有说“梯度为零 ⇒ 局部极小”。</p>
+<h3>证明前，先解释为什么要引入一元辅助函数</h3>
+<p>设二维起点 <span class="math">\mathbf{x}^*=(a,b)^{\mathsf T}</span>，选一个单位方向 <span class="math">\mathbf{e}=(u,v)^{\mathsf T}</span>。这里 a、b 是固定坐标，u、v 是固定方向分量；只有 t 会变化。沿这条直线的位置为：</p>
+<div class="formula">\mathbf{x}(t)=\mathbf{x}^*+t\mathbf{e}=\begin{pmatrix}a+tu\\b+tv\end{pmatrix}.</div>
+<p>我们不再看整个平面，而只看这条直线上的函数值，把它记成一元函数 <span class="math">\phi(t)=f(a+tu,b+tv)</span>。引入 φ 的目的，是使用你熟悉的一元极值结论。</p>
+<div class="s6-board"><h4>① 局部极小为什么变成 φ 在 0 处极小？</h4><p>t = 0 对应起点。因为 <span class="math">\mathbf{x}^*</span> 是内点，足够小的正、负 t 都可行；又因为起点局部极小，这些点的函数值都不低于起点。因此 φ(t) ≥ φ(0)，t = 0 是 φ 的局部极小点。</p></div>
+<div class="s6-board"><h4>② 先逐坐标求导，再写内积</h4><p>第一坐标 a+tu 对 t 的导数为 u；第二坐标 b+tv 对 t 的导数为 v。函数总变化率是两条影响路径相加：</p><div class="formula">\phi'(t)=\frac{\partial f}{\partial x_1}(a+tu,b+tv)\,u+\frac{\partial f}{\partial x_2}(a+tu,b+tv)\,v.</div><p>在 t = 0，一元极小点可导，所以 φ′(0) = 0。把上面的分量和写成行乘列：</p><div class="formula">0=\phi'(0)=\begin{pmatrix}\dfrac{\partial f}{\partial x_1}(a,b)&amp;\dfrac{\partial f}{\partial x_2}(a,b)\end{pmatrix}\begin{pmatrix}u\\v\end{pmatrix}=\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}\mathbf{e}.</div></div>
+<div class="s6-board"><h4>③ 为什么这能推出每个偏导都为零？</h4><p>方向可以任意选。先取 (u,v) = (1,0)，上式只剩第一个偏导，所以它为 0；再取 (0,1)，第二个偏导也为 0。因此梯度这个列向量的两个分量都为 0。</p><p>一般 n 维完全同样：依次沿第 1、2、…、n 条坐标轴走，其他分量不变，就分别得到每个偏导数都为 0。合起来正是 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span>。</p></div>
+<p class="s6-origin">证明来源：课件第 53 页证明的详细展开。保留“沿任意方向构造 φ”的思路，补出二维链式求导、矩阵尺寸和逐坐标推断。课件也给出把方向选成梯度方向的反证法；此处选择逐坐标说明，不需要再引入另一种证明。</p>
+<div class="callout"><b>定义 2.8 · 驻点</b>f 在 D 的某个内点可微，且该点梯度为零，就称它为驻点。驻点可能是局部极小、局部极大或鞍点。若函数不可微，例如 |t| 在 0 有最小值但没有导数，不能用“梯度必须为零”直接筛掉它。</div>
+<p><strong>内点不能删：</strong>在 <span class="math">\min_{t\ge0}t</span> 中，0 是边界处的最小点，但导数为 1；因为负方向走不通，一元两侧极值的证明不再适用。后面会用可行方向处理这种限制。</p>
+</section>
+<section id="s6-example">
+<h2><small>课件例 2.5 / 第 54 页</small>梯度为零，仍然可能是鞍点</h2>
+<div class="s6-priority"><strong>重点掌握：</strong>这个原例的计算与反例作用。它直接防止把必要条件误当成充分条件。</div>
+<div class="callout"><b>原例</b><span class="math">f(x_1,x_2)=x_1x_2</span>，考察原点 <span class="math">\mathbf{x}^*=(0,0)^{\mathsf T}</span>。</div>
+<div class="s6-board"><h4>① 求一阶偏导，确认它确实是驻点</h4><div class="formula">\frac{\partial f}{\partial x_1}=x_2,\qquad\frac{\partial f}{\partial x_2}=x_1,\qquad\boldsymbol{\nabla}f(\mathbf{0})=\begin{pmatrix}0\\0\end{pmatrix}.</div></div>
+<div class="s6-board"><h4>② 不靠三维图，选两条直线检查附近函数值</h4><p>沿 x₁ = x₂ = t，点是 <span class="math">\mathbf{x}=(t,t)^{\mathsf T}</span>，函数值：</p><div class="formula">f(t,t)=t^2>0\qquad(t\ne0).</div><p>沿 x₁ = t、x₂ = −t，函数值：</p><div class="formula">f(t,-t)=-t^2&lt;0\qquad(t\ne0).</div><p>t 可以取任意接近 0 的非零数，所以无论把邻域缩得多小，都同时有比原点更高和更低的值。原点不是极小或极大，而是鞍点。</p></div>
+<div class="s6-board"><h4>③ Hessian 也能看出两个相反的弯曲方向</h4><div class="formula">H(\mathbf{0})=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix},\qquad\det H=-1&lt;0.</div><p>它的特征值是 1、−1，因此不定。下一部分会把这种计算变成统一判别方法。</p></div>
+<p class="s6-origin">解答来源：课件例 2.5 的详细展开。课件给出零梯度与鞍点图像；两条直线的正负检查和 Hessian 计算是补充推导，解释图像为什么成立。</p>
+</section>
+<section id="s6-second">
+<h2><small>2.6.2 / 定理 2.8 · 课件第 55—56 页</small>梯度为零加上正定 Hessian，才能确认一个严格局部极小点</h2>
+<div class="s6-priority"><strong>重点掌握：</strong>二阶充分条件、它只保证局部、正定与半正定的差别。<strong>建议学会：</strong>下面一元例子和证明结构。<strong>可暂缓：</strong>一般余项下界估计的独立书写；希望练证明时再展开。</div>
+<h3>从一元的 f′ = 0、f″ &gt; 0 接过来</h3>
+<p>一元函数在 a 附近展开：</p>
+<div class="formula">f(a+h)-f(a)=f'(a)h+\frac12f''(a)h^2+R(h).</div>
+<p>若 f′(a) = 0，一次项消失；若 f″(a) &gt; 0，二次项向上弯。只要 h 足够小，高阶误差 R(h) 不会抵消这个正的二次项，所以附近其他点的值更高。</p>
+<p>多元时，“向上弯”必须对每个非零位移都成立。因此把 f″(a) &gt; 0 换成 Hessian 正定。</p>
+<div class="callout"><b>定理 2.8 · 二阶充分条件</b>设 f 在内点 <span class="math">\mathbf{x}^*</span> 的一个邻域内有连续二阶偏导数。如果：</div>
+<div class="formula">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0},\qquad H(\mathbf{x}^*)\succ0,</div>
+<p>那么 <span class="math">\mathbf{x}^*</span> 是严格局部极小点。连续二阶偏导常简写为 f ∈ C²；它保证这里使用的二阶 Taylor 误差性质成立。结论没有自动升级为全局最优。</p>
+<h3>先用具体例子理解“误差压不住正二次项”</h3>
+<p>取 <span class="math">f(x_1,x_2)=x_1^2+x_2^2-x_1^3</span>。原点梯度为零，Hessian 为 2I。在距离原点小于 1/2 时，|x₁| &lt; 1/2，所以：</p>
+<div class="formula">|x_1^3|\le\frac12x_1^2,\qquad f(x_1,x_2)\ge\frac12x_1^2+x_2^2>0\quad(\mathbf{x}\ne\mathbf{0}).</div>
+<p>因此原点附近确实有一个严格谷底。这里不是说立方项为零，而是它在小邻域里不足以抵消正的平方项。</p>
+<details><summary>建议理解、细节可后读 · 定理 2.8 的完整证明</summary>
+<div class="s6-board"><h4>① 先选一个与移动方向无关的正下界</h4><p>令 m 为固定矩阵 H(𝐱*) 的最小特征值。正定性保证 m &gt; 0。上一节的特征坐标说明，对每个位移 <span class="math">\mathbf{h}</span>：</p><div class="formula">\mathbf{h}^{\mathsf T}H(\mathbf{x}^*)\mathbf{h}\ge m\|\mathbf{h}\|_2^2.</div><p>具体原因：在特征坐标 zᵢ 中，左边为 ∑λᵢzᵢ²，每个 λᵢ ≥ m；逐项比较后 ≥ m∑zᵢ² = m‖𝐡‖₂²。正交变换不改变长度。m 固定，不是随 𝐡 临时选择的数。</p></div>
+<div class="s6-board"><h4>② Taylor 式中，一次项因为驻点条件消失</h4><p>令 <span class="math">\mathbf{h}=\mathbf{x}-\mathbf{x}^*</span>，它表示偏离候选点的位移。写出余项 R：</p><div class="formula">\begin{aligned}f(\mathbf{x}^*+\mathbf{h})-f(\mathbf{x}^*)&=\frac12\mathbf{h}^{\mathsf T}H(\mathbf{x}^*)\mathbf{h}+R(\mathbf{h}),\\\frac{R(\mathbf{h})}{\|\mathbf{h}\|_2^2}&\longrightarrow0\qquad(\mathbf{h}\to\mathbf{0},\ \mathbf{h}\ne\mathbf{0}).\end{aligned}</div></div>
+<div class="s6-board"><h4>③ “余项更小”到底怎样变成可用的不等式？</h4><p>比值趋于 0，就可以要求其绝对值小于任意指定的正常数。这里特意取 m/4，是为了让误差最多抵消正二次项的一半。存在一个足够小的半径 δ，使 0 &lt; ‖𝐡‖₂ &lt; δ 时：</p><div class="formula">|R(\mathbf{h})|\le\frac m4\|\mathbf{h}\|_2^2.</div><p>这一步同时控制所有足够小的位移，不是只控制某一条选定直线。δ 还可缩小，以保证全部点位于定义域内。</p></div>
+<div class="s6-board"><h4>④ 即使余项为负，函数增量仍然为正</h4><div class="formula">\begin{aligned}f(\mathbf{x}^*+\mathbf{h})-f(\mathbf{x}^*)&\ge\frac m2\|\mathbf{h}\|_2^2-|R(\mathbf{h})|\\&\ge\left(\frac m2-\frac m4\right)\|\mathbf{h}\|_2^2\\&=\frac m4\|\mathbf{h}\|_2^2>0.\end{aligned}</div><p>因此在一个邻域内，所有不同点的函数值都更高，正好满足严格局部极小的定义。证明完成。</p></div>
+<p class="s6-origin">证明来源：课件第 56 页证明的详细展开。课件简写的“符号取决于首项”在此补成明确的 m/4 余项估计；正下界也解释了来源。</p></details>
+<h3>半正定时为什么不能直接宣布极小？</h3>
+<p>正定保证每个非零方向都有严格正二次项；半正定可能有方向的二次项为零，那里最终升降就由更高阶项决定。例如：</p>
+<div class="formula">f_1(x_1,x_2)=x_1^4+x_2^4,\qquad f_2(x_1,x_2)=x_1^4-x_2^4.</div>
+<p>两者在原点的梯度、Hessian 都为零。第一个所有非零点函数值为正，原点是严格全局极小点；第二个沿两个坐标轴分别取正值、负值，原点是鞍点。<strong>完全相同的零 Hessian，也能对应不同性质。</strong></p>
+<div class="callout"><b>补充结论：二阶必要条件</b>若 f ∈ C²，内点 <span class="math">\mathbf{x}^*</span> 是局部极小点，则 H(𝐱*) 必须半正定。它不必正定。这是“极小 ⇒ 半正定”，不是“半正定 ⇒ 极小”。课件本节没有单列这个定理，本文为解释判别流程补充。</div>
+<details><summary>建议学会思路 · 为什么局部极小要求 Hessian 半正定？</summary><p>固定任意单位方向 <span class="math">\mathbf{e}=(u,v)^{\mathsf T}</span>，沿直线构造 φ(t) = f(𝐱*+t𝐞)。φ 在 0 处局部极小，φ′(0) = 0。二维中，把一阶展开再对 t 求导，因为 u、v 固定，得：</p><div class="formula">\phi''(0)=f_{11}u^2+(f_{12}+f_{21})uv+f_{22}v^2=\mathbf{e}^{\mathsf T}H(\mathbf{x}^*)\mathbf{e}.</div><p>这里 fᵢⱼ 表示在 𝐱* 处的二阶偏导；C² 保证混合偏导相等。一元 Taylor 式给 φ(t)−φ(0) = ½φ″(0)t²+o(t²)。左边非负，两边除以正数 t² 再取极限，得到 ½φ″(0) ≥ 0。</p><p>任意单位方向都成立；非零向量只是某个单位方向乘上正长度，因此 H 对所有向量的二次型都非负，即半正定。n 维推导将分量和换成 <span class="math">\sum_i\sum_j f_{ij}e_ie_j</span>，结论相同。</p><p class="s6-origin">证明来源：补充证明，不是课件本节单列的编号定理。</p></details>
+<h3>计算题可以使用的判别表</h3>
+<p>以下均先要求：点在内部、f ∈ C²、梯度已为零。</p>
+<div class="table-wrap"><table><thead><tr><th>Hessian 在该点的情况</th><th>能得出什么</th><th>不能多说什么</th></tr></thead><tbody><tr><td>正定</td><td>严格局部极小</td><td>一般不能直接说全局最小</td></tr><tr><td>负定</td><td>严格局部极大，对 −f 用同一判据</td><td>一般不能直接说全局最大</td></tr><tr><td>不定</td><td>鞍点</td><td>梯度为零仍不代表极值</td></tr><tr><td>半正定/半负定且有零特征值</td><td>二阶信息不足，需要看高阶项或原函数</td><td>不能据此宣布极小/极大，也不能宣布一定没有极值</td></tr></tbody></table></div>
+<p>二维 H = <span class="math">\begin{pmatrix}A&amp;B\\B&amp;C\end{pmatrix}</span> 时：AC−B² &gt; 0 且 A &gt; 0，严格局部极小；行列式 &gt; 0 且 A &lt; 0，严格局部极大；行列式 &lt; 0，鞍点；行列式等于 0，二阶判别不确定。它来自上一节的实对称矩阵正负定判别。</p>
+<div class="lab"><h3 style="margin-top:0">所有梯度都为零，为什么结论还不同？</h3><label for="s6-case">选择一个在原点驻留的函数</label><select id="s6-case"><option value="minimum">x₁²+x₂²：正定</option><option value="maximum">−x₁²−x₂²：负定</option><option value="saddle" selected>x₁x₂：课件鞍点</option><option value="flatmin">x₁⁴+x₂⁴：H 为零仍极小</option><option value="flatsaddle">x₁⁴−x₂⁴：H 为零却是鞍点</option></select><p>当前 <span class="math">H(\mathbf{0})</span> = <output id="s6-hessian"></output>。解析分类：<strong id="s6-classification"></strong>。</p><label for="s6-angle">单位方向 <span class="math">\mathbf{e}=(\cos\theta,\sin\theta)^{\mathsf T}</span> 的角 θ</label><input id="s6-angle" type="range" min="0" max="360" step="1" value="45"><label for="s6-distance">选定路径参数 s（−1—1）</label><input id="s6-distance" type="range" min="-1" max="1" step="0.01" value="0.6"><div class="metrics s6-metrics" aria-live="polite"><div>θ<strong id="s6-angle-value"></strong></div><div>s<strong id="s6-distance-value"></strong></div><div>单位方向 <span class="math">\mathbf{e}</span><strong id="s6-direction"></strong></div><div><span class="math">f(s\mathbf{e})</span><strong id="s6-value1"></strong></div><div><span class="math">f(s\mathbf{e}_{\perp})</span><strong id="s6-value2"></strong></div></div><div class="s6-legend"><span><i class="s6-key"></i>沿 <span class="math">\mathbf{e}</span></span><span><i class="s6-key warm"></i>沿垂直方向 <span class="math">\mathbf{e}_{\perp}</span></span></div><svg id="s6-case-plot" viewBox="0 0 650 350" role="img" aria-label="同一驻点沿两个垂直方向的截面曲线，比较极小、极大、鞍点和高阶退化"></svg><p id="s6-case-status" role="status"></p><p class="caption">横轴是有符号的路径参数 s，纵轴是函数值；不是 x₁—x₂ 的等值线图。所有例子的原点梯度都是零。图像与分类按原函数计算，不把半正定误判为充分条件。</p></div>
+</section>
+<section id="s6-corollaries">
+<h2><small>2.6.3 / 两个推论 · 课件第 57—59 页</small>哪些结论可以说“全局”，哪些只能说“附近”？</h2>
+<div class="s6-priority"><strong>重点掌握：</strong>正定二次函数的唯一全局极小与一般函数的严格局部极小是不同结论。<strong>建议学会：</strong>用 Taylor 模型理解附近等值线，而不把近似当精确方程。</div>
+<h3>推论 1：正定二次函数有唯一极小点</h3>
+<p>对 <span class="math">f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}Q\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>，Q 对称正定：</p>
+<div class="formula">\boldsymbol{\nabla}f(\mathbf{x})=Q\mathbf{x}+\mathbf{b},\qquad\mathbf{x}^*=-Q^{-1}\mathbf{b},\qquad H(\mathbf{x}^*)=Q\succ0.</div>
+<p>正定保证 Q 可逆，所以驻点唯一；定理 2.8 保证它是严格局部极小点。其他内点若是局部极小，也必须是驻点，因此没有别的局部极小点。</p>
+<p>更强的全局结论来自上一节已经证明的精确恒等式：</p>
+<div class="formula">f(\mathbf{x})-f(\mathbf{x}^*)=\frac12(\mathbf{x}-\mathbf{x}^*)^{\mathsf T}Q(\mathbf{x}-\mathbf{x}^*)>0\quad(\mathbf{x}\ne\mathbf{x}^*).</div>
+<p>不要只凭“局部极小点唯一”就推断它全局最优；这里之所以能升级，是二次函数有这个对任意位移成立的精确比较式。</p>
+<p class="s6-origin">证明来源：课件第 57 页原有证明的详细解释；全局最优性的精确比较引用第五节的配平方证明。</p>
+<h3>推论 2：正定 Hessian 让附近等值面近似为椭球</h3>
+<p>当 f ∈ C²、𝐱* 是内点极小点且 H(𝐱*) 正定，梯度为零，因此局部二阶模型为：</p>
+<div class="formula">f(\mathbf{x}^*+\mathbf{h})\approx f(\mathbf{x}^*)+\frac12\mathbf{h}^{\mathsf T}H(\mathbf{x}^*)\mathbf{h}.</div>
+<p>想看比最小值高 δ 的等值面，就在模型中令 ½𝐡ᵀH𝐡 = δ。上一节的定理 2.6 告诉我们，这个<strong>二阶模型</strong>的等值面是以 𝐱* 为中心的同心椭球。原函数在很近处可由它近似，但原等值线不必精确同心，也不必在远处保留形状。</p>
+<p class="s6-origin">证明来源：课件第 58—59 页原有推导的详细解释。保留“忽略高阶余项后得到近似椭球”的含义，不把忽略余项写成原函数的精确等式。</p>
+<h3>一个正定 Hessian 却不是全局最小的具体例子</h3>
+<p>再用 <span class="math">f(x_1,x_2)=x_1^2+x_2^2-x_1^3</span>。原点已证明严格局部极小，但沿 x₂ = 0、x₁ = t 时：</p>
+<div class="formula">f(t,0)=t^2-t^3=t^2(1-t).</div>
+<p>0 附近它为正；t &gt; 1 后变为负；t → +∞ 时甚至趋于 −∞。所以原点虽然是谷底，却不是全局最低点，且函数没有全局最小值。</p>
+<div class="lab"><h3 style="margin-top:0">近处像碗，远处却能更低</h3><label for="s6-t">沿 x₁ 轴移动到 t（−0.4—1.6）</label><input id="s6-t" type="range" min="-0.4" max="1.6" step="0.01" value="0.2"><div class="metrics s6-metrics" aria-live="polite"><div>t<strong id="s6-t-value"></strong></div><div>实际值 t²−t³<strong id="s6-local-value"></strong></div><div>二阶模型 t²<strong id="s6-local-approx"></strong></div><div>余项 −t³<strong id="s6-local-error"></strong></div></div><div class="s6-legend"><span><i class="s6-key"></i>原函数轴向截面</span><span><i class="s6-key warm"></i>二阶近似（虚线）</span></div><svg id="s6-local-plot" viewBox="0 0 650 330" role="img" aria-label="局部严格极小但非全局极小的函数截面，与正定二次模型比较"></svg><p id="s6-local-status" role="status"></p><p class="caption">这是一维截面对比，不是完整二维地形。绘图范围覆盖控件的全部真值与近似值；近原点的模型有效性不应推广到远处。</p></div>
+</section>
+<section id="s6-feasible">
+<h2><small>2.6.4 / 可行方向与定理 2.9 · 课件第 60—62 页</small>当有边界时，先问“这个方向走得通吗”</h2>
+<div class="s6-priority"><strong>重点掌握：</strong>知道边界点不能直接套零梯度条件，可行方向与下降方向是两件事。<strong>建议学会：</strong>半直线边界的一阶不等式。<strong>可暂缓：</strong>本段定理 2.9 的修正条件及曲线集合反例；保留它们是为了防止后续误用。</div>
+<h3>先用一元约束看出差别</h3>
+<p>对 min t，约束 t ≥ 0，最小点为 0。朝正方向走，函数增加；朝负方向虽然会下降，却不满足约束。因此边界处不要求所有方向导数都为 0，只要求允许方向不能出现一阶下降。</p>
+<h3>可行方向的两个约定要分清</h3>
+<p>在点 <span class="math">\mathbf{x}\in D</span>，固定非零向量 <span class="math">\mathbf{d}</span>。常用的直线可行方向定义是：存在 δ &gt; 0，使每个 0 &lt; α &lt; δ 都有 <span class="math">\mathbf{x}+\alpha\mathbf{d}\in D</span>。意思是：沿这根固定方向，小步一直走都不违规。</p>
+<p>课件第 60 页使用了更严格的约定：上述点必须在 D 的<strong>内部</strong>。这会排除某些只沿边界前进的方向，也不适合直接用于内部为空的等式约束集。本文提及“课件可行方向”时明确指它的内部约定；一般讨论优先用留在 D 内的标准直线约定。</p>
+<p>内点处，每个方向都能走足够小的正步；边界处只有一部分可能走得通。单位方向 <span class="math">\mathbf{e}</span> 可行且起点局部极小时：</p>
+<div class="formula">\frac{f(\mathbf{x}^*+\alpha\mathbf{e})-f(\mathbf{x}^*)}{\alpha}\ge0\quad(\alpha>0\text{ 足够小}),</div>
+<p>令 α → 0⁺，得到 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}\mathbf{e}\ge0</span>。若方向与反方向都可行，同理也有与 −𝐞 的内积 ≥ 0，两者合起来才迫使该方向内积为 0。</p>
+<p class="s6-origin">来源：课件第 60 页定义和说明的详细解释。特别补出“任意方向”在边界处应限于允许方向，不能向不可行方向推结论。</p>
+<div class="callout s6-correction"><b>定理 2.9 的原陈述需要补充条件，不能对任意 D 直接照用</b>课件第 61 页写：f 二阶可微，在 𝐱* 处对任意可行方向 𝐝 均有 <span class="math">\mathbf{d}^{\mathsf T}\boldsymbol{\nabla}f(\mathbf{x}^*)\ge0</span>，且 Hessian 正定，则 𝐱* 严格局部极小。第 62 页证明进一步用了“每个附近可行位移都满足一阶项非负”。对一般弯曲集合，这一步不能仅从固定直线可行方向推出。</div>
+<h3>先掌握一个可以安全使用的充分条件</h3>
+<p>设 f 在 𝐱* 的邻域内 C²，H(𝐱*) 正定；另外<strong>明确要求</strong>对每个足够近的可行点都成立：</p>
+<div class="formula">(\mathbf{x}-\mathbf{x}^*)^{\mathsf T}\boldsymbol{\nabla}f(\mathbf{x}^*)\ge0\qquad(\mathbf{x}\in D\text{ 且足够接近 }\mathbf{x}^*).</div>
+<p>那么 𝐱* 确实是在 D 上的严格局部极小点。这里要求的是所有附近可行点对应的实际位移，不只是若干直线路径。</p>
+<details><summary>建议了解思路 · 保留非负一次项，怎样复用前面的证明？</summary><p>对可行位移 <span class="math">\mathbf{h}=\mathbf{x}-\mathbf{x}^*</span>，Taylor 式为：</p><div class="formula">f(\mathbf{x}^*+\mathbf{h})-f(\mathbf{x}^*)=\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}\mathbf{h}+\frac12\mathbf{h}^{\mathsf T}H(\mathbf{x}^*)\mathbf{h}+R(\mathbf{h}).</div><p>第一项按加强条件 ≥ 0。后两项用定理 2.8 的同一个估计：取最小特征值 m &gt; 0，再把余项控制到 m‖𝐡‖₂²/4，得到非零小位移时增量 ≥ m‖𝐡‖₂²/4 &gt; 0。</p><p>若 D 是凸集，并采用“直线段留在 D 内”的标准可行方向定义，那么每个可行位移 𝐱−𝐱* 都是可行方向，上述加强条件可由方向条件推出。因此凸集下这是一种安全用法；不能无说明移到任意非凸集合。</p><p class="s6-origin">证明来源：对课件第 62 页证明的条件修正及详细展开。加强条件与 C² 假设由本文明确补入，并非声称原课件已写出。</p></details>
+<details><summary>可暂缓 · 为什么说原条件对弯曲集合不足？一个可直接验算的反例</summary><p>取集合 D 和光滑函数：</p><div class="formula">D=\{(x_1,x_2):x_2\ge-x_1^2\},\qquad f(x_1,x_2)=\frac12(x_1^2+x_2^2)+x_2.</div><p>在原点，梯度 <span class="math">\boldsymbol{\nabla}f(\mathbf{0})=(0,1)^{\mathsf T}</span>，H = I 正定。设固定直线方向为 <span class="math">\mathbf{d}=(d_1,d_2)^{\mathsf T}</span>。沿 α𝐝 可行需 αd₂ ≥ −α²d₁²，除以 α &gt; 0 后为 d₂ ≥ −αd₁²。α 任意小时，d₂ &lt; 0 的方向不可能始终满足；因此允许方向均有 d₂ ≥ 0。</p><p>对每个允许方向，𝐝ᵀ∇f(𝟎) = d₂ ≥ 0。课件更严格的内部约定也不会引入 d₂ &lt; 0 的方向。然而沿曲线边界取点：</p><div class="formula">\mathbf{x}(s)=\begin{pmatrix}s\\-s^2\end{pmatrix}\in D,\qquad f(\mathbf{x}(s))=-\frac12s^2+\frac12s^4&lt;0\quad(0&lt;|s|&lt;1).</div><p>这些点任意靠近原点，函数值却低于 f(𝟎) = 0，所以原点不是局部极小点。这说明“固定直线走得通的方向”未必覆盖曲线边界上全部实际位移。后续学习约束最优性时会进一步区分这些概念。</p><p class="s6-origin">来源：补充反例，用于核对课件定理 2.9 的适用范围；不是新增的必考证明。</p></details>
+</section>
+<section id="s6-review">
+<h2><small>Review / 第六节自测与练习安排</small>把“候选—判断—检查范围”变成固定流程</h2>
+<ol><li>先看点是否位于定义域内部，函数是否满足可微/C² 条件。</li><li>解 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})=\mathbf{0}</span>，列出驻点候选，不能提前写“最优点”。</li><li>逐个代入 Hessian，判断正定、负定、不定或退化；退化时回到原函数或更高阶项。</li><li>区分局部与全局，区分严格与非严格；有约束时另查可行性与边界。</li></ol>
+<div class="quiz"><strong>1. 一个内点处梯度为零，就一定是极小点吗？</strong><div><button data-feedback="正确。它只是驻点，仍可能是极大或鞍点；课件例 f=x₁x₂ 的原点就是鞍点。">不一定</button><button data-feedback="这是把必要条件反用成充分条件。还需检查 Hessian 或直接比较函数值。">一定</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>2. 梯度为零、Hessian 半正定但不正定，能直接宣布极小吗？</strong><div><button data-feedback="正确。某些方向的二次项为零，要看高阶项。x₁⁴+x₂⁴ 与 x₁⁴−x₂⁴ 在原点 Hessian 相同，但分类不同。">不能直接判断</button><button data-feedback="不成立。半正定是局部极小的必要条件之一，不是一般的充分条件。">能</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>3. 梯度为零、Hessian 正定，一般能确认什么？</strong><div><button data-feedback="正确，前提是内点且在邻域内 C²；全局性质还需进一步比较或凸性等额外结构。">严格局部极小</button><button data-feedback="不能只靠一点处的正定性判断全局。例 x₁²+x₂²−x₁³ 在原点正定，却向远处无界降低。">严格全局极小</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>4. Hessian 在驻点不定，说明什么？</strong><div><button data-feedback="正确。正、负特征方向分别有正、负二次变化，足够近处能找到更高和更低的函数值。">鞍点</button><button data-feedback="不定已经提供相反的弯曲方向；无法仅凭二阶判断主要发生在含零特征值的半定情形。">二阶信息一概无法判断</button></div><p class="feedback" aria-live="polite"></p></div>
+<details><summary>建议现在做 · 教学例：完整列出两个驻点并分类</summary><p>对 <span class="math">f(x_1,x_2)=x_1^2+x_2^2-x_1^3</span>，先求偏导：</p><div class="formula">\boldsymbol{\nabla}f(\mathbf{x})=\begin{pmatrix}2x_1-3x_1^2\\2x_2\end{pmatrix}=\mathbf{0}.</div><p>第二式给 x₂ = 0；第一式分解为 x₁(2−3x₁) = 0，得驻点 𝟎 和 (2/3,0)ᵀ。Hessian 为 diag(2−6x₁,2)。在原点为 diag(2,2)，严格局部极小；在第二点为 diag(−2,2)，不定，所以是鞍点。这也说明一维轴向截面上的极大，不一定是整个二维函数的极大。</p><p class="s6-origin">来源：补充教学例，用来连接本节的局部/全局交互，不替代课件原例 2.5。</p></details>
+<p>现在可以开始你给出的教材习题 <strong>2.1 → 2.2 → 2.3 → 2.4</strong>。前两题练驻点和鞍点；2.3 重点用原函数与严格定义判断退化情形；2.4 要按参数分类，不要在 Hessian 出现零特征值时硬下结论。这里不提前给出这些题的答案。</p>
+<details><summary>课件覆盖与证明来源 · §6 第 51—62 页</summary><div class="table-wrap"><table><thead><tr><th>课件项目</th><th>本页体现</th></tr></thead><tbody><tr><td>第 51 页：局部/全局区分</td><td>候选点筛选、全局存在性提醒、非全局局部极小反例</td></tr><tr><td>定理 2.7 · 52—53 页</td><td>条件与结论完整，沿线构造 φ 的证明详细展开</td></tr><tr><td>例 2.5、定义 2.8 · 54 页</td><td>原函数、驻点定义、梯度、两条直线与 Hessian 检查</td></tr><tr><td>定理 2.8 · 55—56 页</td><td>二阶充分条件，正定下界与小 o 余项控制的完整证明</td></tr><tr><td>推论 1 · 57 页</td><td>正定二次函数唯一极小；局部与全局依据分开说明</td></tr><tr><td>推论 2 · 58—59 页</td><td>近极小点的椭球模型与高阶余项边界，保留“近似”含义</td></tr><tr><td>可行方向 · 60 页</td><td>课件内部约定与常用约定区分，一阶非负条件由差商展开</td></tr><tr><td>定理 2.9 · 61—62 页</td><td>保留课件陈述与来源；标出条件不足，给出安全加强版本及详细证明、可验算反例</td></tr></tbody></table></div><p>二阶必要条件、完整判别表、高阶退化反例与可行集修正属于教学补充。没有把补充内容说成课件原有证明，也没有生成下一节凸集与凸函数的系统讲解。</p></details>
+<div class="bottom-nav"><a href="#s6-start">↑ 第六节开头</a><a href="#s6-example">重看原例 2.5 →</a></div>
+</section>
+
+<section id="s7-start">
+<div class="eyebrow">第五学习单元 / 课件 §7 · 第 63—95 页 / 2026-11-01 新增</div>
+<h2><small>2.7 / 凸集、凸函数与凸规划</small>什么时候，“附近最低”就是“整个可行域最低”？</h2>
+<p class="lead">上一节的 Hessian 正定，只能保证一个点附近像碗。这一节研究整个区域的结构：如果可行域没有凹口，目标函数沿任意线段都不向上鼓，那么找到的局部最优就能成为全局最优。</p>
+<p>先不要背三个“凸”。<strong>凸集管点能不能连；凸函数管连线下面的函数值；凸规划把两者放进同一个最小化问题。</strong>整个讲解只使用高数、线性代数和前面学过的梯度、Taylor 式。</p>
+<div class="s7-priority"><strong>重点掌握：</strong>凸集/凸函数定义，Hessian 判凸，凸规划的约束方向，驻点为何全局最优；这条最优性证明应练习写出。<br><strong>建议学会：</strong>一阶判别的完整证明，局部最优推出全局最优、严格凸推出解唯一的短证明，二次函数的凸性恒等式。<br><strong>可暂缓：</strong>有限点凸组合的归纳证明、分离与支撑的存在性理论；本页仍保留课件陈述与适用条件。</div>
+<p class="source">依据：老师《复习.pdf》第 1 页明确列出凸集、凸函数的一阶充要条件与二阶条件、凸规划。《2023下学期试题》第六题第 1 小题直接要求证明负对数函数和的凸性，以及零梯度内点的全局最优性。没有据此把本节所有证明都认作历年原题。复习单中的“定理11”与本课件编号尚未确证对应，不强行对应。</p>
+<nav class="s7-toc" aria-label="第七节内部导航"><a href="#s7-sets">7.1 凸集</a><a href="#s7-examples">原例 2.6—2.8</a><a href="#s7-combinations">凸组合</a><a href="#s7-properties">集合运算与支撑</a><a href="#s7-functions">7.2 凸函数</a><a href="#s7-rules">思考题与运算</a><a href="#s7-first">一阶判别</a><a href="#s7-second">二阶判别</a><a href="#s7-program">7.3 凸规划</a><a href="#s7-global">全局性与唯一性</a><a href="#s7-optimality">最优性充要条件</a><a href="#s7-review">自测与覆盖核对</a></nav>
+<p>建议分三次学：① 凸集与凸函数图形；② 一阶、二阶判别；③ 凸规划与全局最优。每次先完成主文与计算，再读相应证明。</p>
+<div class="callout"><b>符号与字体约定：先分清字，再理解式子</b>新增正文的英文与数字优先采用本机 Cambria / Georgia 带衬线字体，中文回退到微软雅黑。公式保持本地 KaTeX 的专业数学字体，不强行替换它的内部字库。下面依次为大写 I、小写 l、数字 1：<p class="s7-symbols" aria-label="大写 I、小写 l、数字 1">I &nbsp; l &nbsp; 1</p>遇到单位矩阵写为 <span class="math">\mathrm{I}_n</span> 并注明“n 阶单位矩阵”，例如 <span class="math">\mathrm{I}_2=\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}</span>；不拿单独的 l 作新变量。向量加粗，<span class="math">\mathbf{x}=(x_1,x_2)^{\mathsf T}</span> 中只有整体向量加粗，分量仍是标量。<span class="math">\mathbf{x}^{(j)}</span> 的上标括号表示“第 j 个点”，不是乘方。</div>
+</section>
+
+<section id="s7-sets">
+<h2><small>2.7.1 / 定义 2.9 · 课件第 63 页</small>凸集：集合里任意两点之间，都能直走</h2>
+<div class="s7-priority"><strong>重点掌握：</strong>能读懂定义、证明简单集合是凸集、用两个点反驳凸性。这里的两点计算建议自己写一遍。</div>
+<h3>先在坐标纸上连接两个点</h3>
+<p>取 <span class="math">\mathbf{x}=(0,2)^{\mathsf T}</span>、<span class="math">\mathbf{y}=(4,0)^{\mathsf T}</span>。从前者向后者走一半到 (2,1)，走四分之一到 (1,1.5)。把走过的比例记为 t：</p>
+<div class="formula">\begin{aligned}\mathbf{z}(t)&=(1-t)\mathbf{x}+t\mathbf{y}=\mathbf{x}+t(\mathbf{y}-\mathbf{x}),\\z_1(t)&=(1-t)\cdot0+t\cdot4=4t,\\z_2(t)&=(1-t)\cdot2+t\cdot0=2-2t,\qquad 0\le t\le1.\end{aligned}</div>
+<p>t 是标量比例；𝐳(t) 是随比例改变的位置向量。t = 0 在起点，t = 1 在终点，介于两者之间就位于线段上。引入它只是为了用一个式子表示<strong>线段上的每个点</strong>。课件用 α 给第一个点加权，与这里用 t 给第二个点加权等价。</p>
+<div class="callout"><b>定义 2.9 · 凸集</b>集合 D ⊆ ℝⁿ 称为凸集，如果任取 <span class="math">\mathbf{x},\mathbf{y}\in D</span>，对每个 t ∈ [0,1] 都有：</div>
+<div class="formula">(1-t)\mathbf{x}+t\mathbf{y}\in D.</div>
+<p>“任取”和“每个”很关键：证明凸，要覆盖所有两点与所有比例；否定凸，只需找到一对集合内的点，以及一个比例，让线段点跑出去。空集因不存在违反条件的两点，按此定义也是凸集；单点集合也凸。</p>
+<p>实心三角形、矩形、圆盘、球体都是凸集。这里的“圆”应理解为<strong>含内部的圆盘</strong>；只有圆周不凸，因为直径中点不在圆周上。环形区域也不凸。</p>
+<div class="lab"><h3 style="margin-top:0">同一条线段，在圆盘中能直走，在圆环中会穿洞</h3><label for="s7-set-kind">集合：圆盘或圆环</label><select id="s7-set-kind"><option value="disk">闭圆盘：x₁²+x₂² ≤ 1</option><option value="annulus">闭圆环：0.25 ≤ x₁²+x₂² ≤ 1</option></select><p>固定两端为 <span class="math">\mathbf{x}=(-0.8,0)^{\mathsf T}</span>、<span class="math">\mathbf{y}=(0.8,0)^{\mathsf T}</span>，它们在两个集合中都合法。</p><label for="s7-set-t">沿线段走过的比例 t</label><input id="s7-set-t" type="range" min="0" max="1" step="0.01" value="0.5"><div class="metrics" aria-live="polite"><div>t<strong id="s7-set-t-value"></strong></div><div>𝐳(t)<strong id="s7-set-point"></strong></div><div>‖𝐳(t)‖₂<strong id="s7-set-radius"></strong></div></div><svg id="s7-set-plot" viewBox="0 0 640 390" role="img" aria-label="圆盘或圆环与连接两个固定端点的线段"></svg><p id="s7-set-status" role="status"></p><p class="caption">着色部分含边界。圆环中的一对反例就足以否定凸性；圆盘的凸性仍要靠一般证明，不能凭这一次演示确认。</p></div>
+</section>
+
+<section id="s7-examples">
+<h2><small>原例 2.6—2.8 · 课件第 64 页</small>证明凸集的固定套路：取两点，检查加权后的点</h2>
+<h3>例 2.6：线性方程组的解集</h3>
+<p>题目：证明 <span class="math">S=\{\mathbf{x}\in\mathbb R^n:A\mathbf{x}=\mathbf{b}\}</span> 是凸集。其中 A 是 m×n 矩阵，𝐛 是 m 维列向量。若方程无解，S 为空，结论已成立；下面处理有解的情况。</p>
+<p>先看一条二维方程 x₁ + 2x₂ = 3。若两点各自满足它，把两个点的坐标按同一比例平均，左边也会按同一比例平均，所以仍等于 3。一般情形只是同时检查 m 条这样的方程。</p>
+<div class="s7-step"><strong>第一步：取任意两个已有解。</strong><p>设 <span class="math">A\mathbf{x}=\mathbf{b}</span>、<span class="math">A\mathbf{y}=\mathbf{b}</span>，构造 <span class="math">\mathbf{z}=(1-t)\mathbf{x}+t\mathbf{y}</span>。我们要证明的目标是 A𝐳 = 𝐛。</p></div>
+<div class="s7-step"><strong>第二步：先检查第 r 条方程。</strong><div class="formula">\begin{aligned}(A\mathbf{z})_r&amp;=\sum_{j=1}^n a_{rj}[(1-t)x_j+ty_j]\\&amp;=(1-t)\sum_{j=1}^n a_{rj}x_j+t\sum_{j=1}^n a_{rj}y_j\\&amp;=(1-t)b_r+tb_r=b_r.\end{aligned}</div><p>第一行是矩阵乘法的行乘列；第二行把有限求和分配开；第三行用了两点都是方程组的解。</p></div>
+<div class="s7-step"><strong>第三步：把所有行合起来。</strong><div class="formula">A\mathbf{z}=(1-t)A\mathbf{x}+tA\mathbf{y}=(1-t)\mathbf{b}+t\mathbf{b}=\mathbf{b}.</div><p>因此 𝐳 ∈ S。乘法尺寸是 (m×n)(n×1) = m×1，得到的确实是一个 m 维方程组。任意两解之间的整段都仍是解，S 凸。</p></div>
+<h3>例 2.7：超平面</h3>
+<p><span class="math">H=\{\mathbf{x}\in\mathbb R^n:\mathbf{c}^{\mathsf T}\mathbf{x}=\beta\}</span>，其中 𝐜 为 n 维列向量，β 为标量。本页把原课件的标量 b 改记 β，以免与例 2.6 的向量 𝐛 混淆。要称它为超平面，须有 <span class="math">\mathbf{c}\ne\mathbf{0}</span>；二维时是一条直线，三维时是平面。</p>
+<div class="formula">\mathbf{c}^{\mathsf T}[(1-t)\mathbf{x}+t\mathbf{y}]=(1-t)\beta+t\beta=\beta.</div>
+<p>这就是例 2.6 只有一行方程的情况。若 𝐜 = 𝟎，则 β = 0 时是全空间，β ≠ 0 时为空集，都凸，但不称为通常意义的超平面。比如 x₁ + 2x₂ = 3，法向量是 (1,2)ᵀ。</p>
+<h3>例 2.8：邻域（开球）</h3>
+<p>题目：<span class="math">N(\mathbf{x}_0,\delta)=\{\mathbf{x}:\|\mathbf{x}-\mathbf{x}_0\|&lt;\delta\}</span> 是凸集，δ &gt; 0。它表示离中心 𝐱₀ 的距离小于半径 δ 的全部点；这里可以使用任意一种范数。</p>
+<p>取球内任意两点 𝐱、𝐲。先把混合点相对中心的位移拆开，再逐步估计长度：</p>
+<div class="formula">\mathbf{z}-\mathbf{x}_0=(1-t)(\mathbf{x}-\mathbf{x}_0)+t(\mathbf{y}-\mathbf{x}_0).</div>
+<p>三角不等式给出“和的长度不超过长度之和”；绝对齐次性再把非负系数移到范数外：</p>
+<div class="formula">\|\mathbf{z}-\mathbf{x}_0\|\le(1-t)\|\mathbf{x}-\mathbf{x}_0\|+t\|\mathbf{y}-\mathbf{x}_0\|.</div>
+<p>若 0 &lt; t &lt; 1，两项距离都严格小于 δ，乘以各自正系数后相加，右侧严格小于 (1−t)δ+tδ = δ。t = 0 或 1 时就是原来的球内点。因此整段都在开球中。闭球用“≤ δ”作同样估计，也凸。</p>
+<p class="s7-origin">证明来源：第 64 页列出三个原例，未给证明；以上为<strong>补充证明</strong>。课件未写出超平面法向量非零的限定，本页补明。</p>
+</section>
+
+<section id="s7-combinations">
+<h2><small>定义 2.10、定理 2.10 · 课件第 65—68 页</small>从两点平均，到很多点的加权平均</h2>
+<p>三个位置 (0,0)、(4,0)、(0,4)，按 1/2、1/4、1/4 的份额混合得到 (1,1)。这仍是一种平均，因为权重非负而且总和为 1。只有非负而不要求和为 1，就可能跑到很远的地方。</p>
+<div class="callout"><b>定义 2.10 · 凸组合</b>给定 m 个 n 维点 <span class="math">\mathbf{x}^{(1)},\ldots,\mathbf{x}^{(m)}</span>。标量权重 λⱼ ≥ 0 且总和为 1 时，下面的向量称为这些点的凸组合：</div>
+<div class="formula">\mathbf{z}=\sum_{j=1}^m\lambda_j\mathbf{x}^{(j)},\qquad\sum_{j=1}^m\lambda_j=1.</div>
+<div class="callout"><b>定理 2.10 · 检查两点，就能保证任意有限点</b>S 为凸集，当且仅当 S 中任意有限个点的任意凸组合都属于 S。它让“两点线段”的定义可以处理多个点的平均。</div>
+<div class="s7-priority"><strong>建议学会：</strong>凸组合的构造与结论。<strong>可暂缓：</strong>归纳证明的背诵；第一次读懂“先把前几个点打包成一个点”的思路即可。</div>
+<details><summary>课件证明的详细展开 · 为什么可以把 m 个点缩减成两个点？</summary>
+<p><strong>反方向容易检查：</strong>若任意有限凸组合都在 S，特取 m = 2、权重 1−t 和 t，就得到凸集定义。空集的情况也符合双方约定。</p>
+<p><strong>正方向用数学归纳法：</strong>两点时正是凸集定义。假设任意 m−1 个点已经可以混合，考虑 m 个点。把前 m−1 个点的权重加起来，记为 s：</p>
+<div class="formula">s=\sum_{j=1}^{m-1}\lambda_j=1-\lambda_m.</div>
+<p>引入 s，是为了量出“前一组点占全部权重的多少”。若 s = 0，由各项非负，前 m−1 个权重全为 0，λₘ = 1，结果就是最后一个点，已经在 S。</p>
+<p>若 s &gt; 0，把前一组权重都除以 s。这样组内权重重新加起来为 1，所以能用归纳假设：</p>
+<div class="formula">\mathbf{u}=\sum_{j=1}^{m-1}\frac{\lambda_j}{s}\mathbf{x}^{(j)}\in S,\qquad\sum_{j=1}^{m-1}\frac{\lambda_j}{s}=1.</div>
+<p>𝐮 是“前一组点自己的平均位置”。原来的 m 点混合，现在可写为：</p>
+<div class="formula">\sum_{j=1}^m\lambda_j\mathbf{x}^{(j)}=s\mathbf{u}+\lambda_m\mathbf{x}^{(m)}.</div>
+<p>s ≥ 0、λₘ ≥ 0 且 s+λₘ = 1，右边变成 S 中两个点的凸组合，故仍在 S。归纳步骤完成。s = 1 时 λₘ = 0 也包含在内。</p>
+<p class="s7-origin">证明来源：<strong>课件证明的详细展开</strong>，第 66—68 页；第 65 页的“见书中定理 2.9”是外部编号，不是本章前一节的定理 2.9。</p></details>
+</section>
+
+<section id="s7-properties">
+<h2><small>集合性质、分离与支撑 · 课件第 69—70 页</small>哪些操作保留凸性？</h2>
+<h3>交集保留凸性，并集未必</h3>
+<p>若两点同时属于多个凸集，那么它们之间的每个线段点也同时属于这些凸集，所以属于交集。这个论证也适用于任意多个凸集。并集却只要求“属于其中一个”，两点可能各自在不同集合内，连接部分没有被任何一个包含。</p>
+<p>反例：一维凸集 [−2,−1] 和 [1,2]，它们的并集含 −1、1，却不含中点 0，因此不凸。这是第 69 页“并？”的回答。</p>
+<h3>集合加法与课件中的集合减法</h3>
+<div class="formula">A+B=\{\mathbf{a}+\mathbf{b}:\mathbf{a}\in A,\mathbf{b}\in B\},\qquad A-B=\{\mathbf{a}-\mathbf{b}:\mathbf{a}\in A,\mathbf{b}\in B\}.</div>
+<p>这里 A−B 是逐点相减形成的集合，<strong>不是</strong>删掉 B 中元素的集合差 A∖B。假设 A、B 都凸。取加法集合中的两点 𝐩 = 𝐚₁+𝐛₁、𝐪 = 𝐚₂+𝐛₂，则：</p>
+<div class="formula">(1-t)\mathbf{p}+t\mathbf{q}=[(1-t)\mathbf{a}_1+t\mathbf{a}_2]+[(1-t)\mathbf{b}_1+t\mathbf{b}_2].</div>
+<p>第一组括号在 A，第二组在 B，所以结果属于 A+B。减法的展开同样给出：</p>
+<div class="formula">(1-t)(\mathbf{a}_1-\mathbf{b}_1)+t(\mathbf{a}_2-\mathbf{b}_2)=[(1-t)\mathbf{a}_1+t\mathbf{a}_2]-[(1-t)\mathbf{b}_1+t\mathbf{b}_2]\in A-B.</div>
+<p>若任一集合为空，则和/差为空，也凸。普通集合差则未必凸，例如 [−2,2]∖{0} 不凸。</p>
+<p class="s7-origin">证明来源：第 69 页列性质，未给证明；以上为<strong>补充证明</strong>。</p>
+<h3>支撑与分离：先理解二维的“挡板”</h3>
+<p>直线 x₁ = 1 贴着单位圆盘右侧，圆盘全部在 x₁ ≤ 1 一侧，这条线是支撑线。一般维数的“挡板”写成 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}=\beta</span>，𝐜 ≠ 𝟎；𝐜 决定挡板朝向，β 决定位置。</p>
+<div class="formula">\text{在边界点 }\mathbf{x}_0\text{ 支撑：}\quad\mathbf{c}^{\mathsf T}\mathbf{x}\le\mathbf{c}^{\mathsf T}\mathbf{x}_0\quad(\mathbf{x}\in C).</div>
+<p>挡板穿过 𝐱₀，而集合没有越到另一侧。有限维空间中，非空凸集的每个边界点都有这样的支撑超平面；边界点若不属于原集合，挡板经过的是其闭包边界点，不保证与原集合相交。</p>
+<div class="formula">\text{弱分离：}\quad\mathbf{c}^{\mathsf T}\mathbf{a}\le\beta\le\mathbf{c}^{\mathsf T}\mathbf{b}\quad(\mathbf{a}\in A,\mathbf{b}\in B).</div>
+<p>两个非空不相交的凸集可弱分离，但不一定有正间隙。若存在 β₁ &lt; β₂，使所有 A 点满足 𝐜ᵀ𝐚 ≤ β₁、所有 B 点满足 𝐜ᵀ𝐛 ≥ β₂，才是<strong>强分离</strong>。例如一维 (−∞,0)、(0,+∞) 可以被 0 分开，却没有正间隙；两个不相交的非空紧凸集则可强分离。课件图示的“非正常分离”可理解为有集合落在分离超平面内的退化情形，不应理解为存在正间隙。</p>
+<div class="s7-priority"><strong>建议学会：</strong>支撑 = 在边界处挡住；分离 = 将两集合放到两侧。<strong>可暂缓：</strong>存在性定理的严格证明，本课件第 70 页也未提供。本页解释强/弱分离的边界，未把所有不相交凸集都说成强分离。</div>
+<p class="s7-origin">来源：课件第 70 页原有结论和图意；上述符号化定义、紧凸集强分离条件与例子为补充说明，存在性证明未在本页补写。</p>
+</section>
+
+<section id="s7-functions">
+<h2><small>2.7.2 / 定义 2.11、定理 2.11 · 课件第 71—73 页</small>凸函数：先平均位置，函数值不超过平均高度</h2>
+<h3>从 f(u) = u² 算一次</h3>
+<p>取两个位置 u = 0、v = 2，其中点是 1。中点函数值为 f(1) = 1；两端函数值的平均是 [f(0)+f(2)]/2 = 2。所以曲线在两端连成的弦下方。</p>
+<div class="formula">f((1-t)u+tv)\le(1-t)f(u)+tf(v),\qquad0\le t\le1.</div>
+<p>左边先混合横坐标再算高度；右边先算两端高度再混合。二维函数也是同一比较，只是“位置”有两个坐标；右侧仍是两个标量高度的平均。</p>
+<div class="callout"><b>定义 2.11 · 凸与严格凸</b>f 是凸集 S 上的实值函数。如果对所有 <span class="math">\mathbf{x},\mathbf{y}\in S</span>、t ∈ (0,1) 都有下式，则 f 为凸函数：</div>
+<div class="formula">f((1-t)\mathbf{x}+t\mathbf{y})\le(1-t)f(\mathbf{x})+tf(\mathbf{y}).</div>
+<p>若对每一对<strong>不同点</strong> 𝐱 ≠ 𝐲、每个 0 &lt; t &lt; 1，上式都是严格小于，就称严格凸。必须排除两点相同及端点比例，否则两边必相等，无法严格小于。课件第 71 页的严格凸说法在这里补明这一限制。</p>
+<p>f(u) = u² 严格凸；f(u) = 2u+1 是凸但不严格凸，因为弦与图像重合；f(u) = |u| 凸但不严格凸，因为正半轴上是直线。若 −f 凸，则 f 凹；严格凹同理，弦与曲线的高低关系反过来。</p>
+<div class="lab"><h3 style="margin-top:0">同时看见弦、曲线和切线</h3><label for="s7-function">函数类型</label><select id="s7-function"><option value="square">u²：严格凸</option><option value="linear">u + 2：凸，但不严格凸</option><option value="concave">−u²：严格凹</option><option value="quartic">u⁴：严格凸，原点二阶导为零</option></select><p>固定端点 u = −1.5、v = 1.5。实线弦连接两个端点高度；虚线是当前曲线点处的切线。</p><label for="s7-function-t">混合比例 t</label><input id="s7-function-t" type="range" min="0" max="1" step="0.01" value="0.5"><div class="metrics" aria-live="polite"><div>混合位置 z<strong id="s7-function-z"></strong></div><div>曲线 f(z)<strong id="s7-function-value"></strong></div><div>弦的高度<strong id="s7-function-chord"></strong></div><div>弦高 − f(z)<strong id="s7-function-gap"></strong></div></div><div class="s7-legend"><span>函数曲线</span><span class="warm">端点弦</span><span class="tangent">当前点切线</span></div><svg id="s7-function-plot" viewBox="0 0 640 390" role="img" aria-label="函数、两端连弦及当前点切线的对比"></svg><p id="s7-function-status" role="status"></p><p class="caption">图示范围 −1.7 ≤ u ≤ 1.7。凸函数在弦下方、切线上方：两句话比较的对象不同，不矛盾。有限图示用于理解，不能替代对整个定义域的证明。</p></div>
+<h3>定理 2.11：很多点也满足同一比较（有限形式 Jensen 不等式）</h3>
+<div class="formula">f\!\left(\sum_{j=1}^m\lambda_j\mathbf{x}^{(j)}\right)\le\sum_{j=1}^m\lambda_j f(\mathbf{x}^{(j)}),\quad\lambda_j\ge0,\quad\sum_{j=1}^m\lambda_j=1.</div>
+<p>在凸集 S 上，f 凸当且仅当对所有有限点和上述权重都成立。它把“两位置平均”的定义扩展为多位置平均。概率论中有限离散分布的期望也有这种加权形式，但这里不需要新的概率知识。</p>
+<details><summary>建议了解 · 把定理 2.10 的打包方法再用一次</summary><p>两点情形就是凸函数定义。假设 m−1 点时成立。令 s 为前 m−1 个权重之和。s = 0 时只有最后一个点，等号成立。s &gt; 0 时，把前一组的平均点记为 𝐮，构造与前面完全相同：</p><div class="formula">\mathbf{u}=\sum_{j=1}^{m-1}\frac{\lambda_j}{s}\mathbf{x}^{(j)}\in S,\qquad\sum_{j=1}^{m}\lambda_j\mathbf{x}^{(j)}=s\mathbf{u}+\lambda_m\mathbf{x}^{(m)}.</div><p>先对 𝐮 和最后一点用两点凸性，再对 f(𝐮) 用归纳假设：</p><div class="formula">\begin{aligned}f(s\mathbf{u}+\lambda_m\mathbf{x}^{(m)})&amp;\le s f(\mathbf{u})+\lambda_m f(\mathbf{x}^{(m)}),\\f(\mathbf{u})&amp;\le\sum_{j=1}^{m-1}\frac{\lambda_j}{s}f(\mathbf{x}^{(j)}).\end{aligned}</div><p>用正数 s 乘第二式，代进第一式；s 与分母抵消，就得到所需的 m 点不等式。若 s = 1、λₘ = 0，第一式本身是等号，也有效。反过来特取两点就恢复凸函数定义。</p><p class="s7-origin">证明来源：第 73 页只引用前面的证明思路，以上为<strong>补充证明（按课件提示采用归纳法）</strong>；课件该处外部定理编号与本章编号不同。</p></details>
+</section>
+
+<section id="s7-rules">
+<h2><small>课件第 74—76 页的全部思考题</small>不必每次从头判凸：先学几条可复用的规则</h2>
+<h3>① 非负加权和凸；两个凸函数相减未必凸</h3>
+<p>在同一凸域上，若 f₁、f₂ 凸，令 F = a f₁+b f₂，a,b ≥ 0。对混合点 𝐳 = (1−t)𝐱+t𝐲，各自先写凸性不等式，再乘非负权重：</p>
+<div class="formula">\begin{aligned}a f_1(\mathbf{z})&amp;\le a[(1-t)f_1(\mathbf{x})+tf_1(\mathbf{y})],\\b f_2(\mathbf{z})&amp;\le b[(1-t)f_2(\mathbf{x})+tf_2(\mathbf{y})].\end{aligned}</div>
+<p>相加、按 𝐱 和 𝐲 的项分组，得到 F(𝐳) ≤ (1−t)F(𝐱)+tF(𝐲)，所以 F 凸。课件给正权重，本页允许为零也成立。减法会翻转后一项的比较，不能照用。反例取 a=b=1、f₁(u)=u²、f₂(u)=2u²，两者严格凸，差却是 −u²，不凸。</p>
+<h3>② 逐点最大值凸；逐点最小值未必凸</h3>
+<p>定义 F(𝐱) = max{f₁(𝐱),f₂(𝐱)}，是每个位置分别比较两个函数高度。对 i = 1,2：</p>
+<div class="formula">f_i(\mathbf{z})\le(1-t)f_i(\mathbf{x})+tf_i(\mathbf{y})\le(1-t)F(\mathbf{x})+tF(\mathbf{y}).</div>
+<p>第一步是 fᵢ 凸；第二步因为两端 fᵢ 都不超过相应位置的 F，且权重非负。两个 fᵢ(𝐳) 都不超过同一个右侧，它们的最大值也不超过，所以 F 凸。最小值的反例取 f₁(u)=u、f₂(u)=−u（均仿射、均凸），min = −|u|。它在 −1、1 的值均为 −1，中点值 0 却大于平均值 −1，违反凸性。</p>
+<h3>③ 下水平集凸，等值面未必凸</h3>
+<p>第 75 页的“水平集”具体指 <span class="math">\Omega_c=\{\mathbf{x}\in\Omega:f(\mathbf{x})\le c\}</span>，也叫下水平集。先取其中两点，意味着 f(𝐱) ≤ c、f(𝐲) ≤ c。Ω 凸保证 𝐳 仍在函数定义域内，函数凸性再给：</p>
+<div class="formula">f(\mathbf{z})\le(1-t)f(\mathbf{x})+tf(\mathbf{y})\le(1-t)c+tc=c.</div>
+<p>第二个不等号只是把两个不超过 c 的高度平均。故 𝐳 ∈ Ωc，证明结束。不要改成 f = c：例如 f(𝐱)=x₁²+x₂²，f ≤ 1 是凸圆盘，f = 1 是不凸圆周。</p>
+<h3>④ 二次函数的凸性直接来自一个恒等式</h3>
+<p>课件第 76 页：<span class="math">f(\mathbf{x})=\frac12\mathbf{x}^{\mathsf T}Q\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>，Q 为 n×n 实对称矩阵。证明 Q 半正定时 f 凸，Q 正定时 f 严格凸。先看一元 f(u)=u²：</p>
+<div class="formula">(1-t)u^2+tv^2-[(1-t)u+tv]^2=t(1-t)(u-v)^2.</div>
+<p>多元展开的原则相同，线性项与常数项会完全抵消。为了看清交叉项，先只展开二次部分：</p>
+<div class="formula">\begin{aligned}\mathbf{z}^{\mathsf T}Q\mathbf{z}&amp;=(1-t)^2\mathbf{x}^{\mathsf T}Q\mathbf{x}+2t(1-t)\mathbf{x}^{\mathsf T}Q\mathbf{y}+t^2\mathbf{y}^{\mathsf T}Q\mathbf{y},\\(1-t)\mathbf{x}^{\mathsf T}Q\mathbf{x}+t\mathbf{y}^{\mathsf T}Q\mathbf{y}-\mathbf{z}^{\mathsf T}Q\mathbf{z}&amp;=t(1-t)[\mathbf{x}^{\mathsf T}Q\mathbf{x}-2\mathbf{x}^{\mathsf T}Q\mathbf{y}+\mathbf{y}^{\mathsf T}Q\mathbf{y}].\end{aligned}</div>
+<p>对称性让 <span class="math">\mathbf{x}^{\mathsf T}Q\mathbf{y}=\mathbf{y}^{\mathsf T}Q\mathbf{x}</span>，所以两种交叉项合成系数 2。括号正是 (𝐱−𝐲)ᵀQ(𝐱−𝐲)。因 f 的二次项带 1/2：</p>
+<div class="formula">(1-t)f(\mathbf{x})+tf(\mathbf{y})-f(\mathbf{z})=\frac12t(1-t)(\mathbf{x}-\mathbf{y})^{\mathsf T}Q(\mathbf{x}-\mathbf{y}).</div>
+<p>半正定使右边 ≥ 0，即凸。若 Q 正定、𝐱 ≠ 𝐲、0 &lt; t &lt; 1，那么非零差向量的二次型 &gt; 0，系数也 &gt; 0，便得到严格凸。比如 <span class="math">Q=2\mathrm{I}_2</span> 对应 f = x₁²+x₂²（此处 <span class="math">\mathrm{I}_2</span> 是二阶单位矩阵）。</p>
+<p class="s7-origin">证明来源：第 74—76 页给题目、结论或“用定义”的提示，没有完整推导；以上为<strong>补充证明与反例</strong>，覆盖全部五类运算问题及二次函数思考题。</p>
+</section>
+
+<section id="s7-first">
+<h2><small>定理 2.12 · 课件第 77—80 页</small>一阶判别：函数在每一点的切线或切平面上方</h2>
+<div class="s7-priority"><strong>重点掌握：</strong>条件、公式及用它证明零梯度点全局最优。<strong>建议学会：</strong>两个方向的完整证明。这里是后面最优性证明的核心工具。</div>
+<h3>先从高数中的切线开始</h3>
+<p>f(u)=u² 在 u=1 的切线高度是 1+2(v−1)=2v−1。任意 v 处：</p>
+<div class="formula">v^2-(2v-1)=(v-1)^2\ge0.</div>
+<p>所以这条切线不仅在切点附近近似曲线，还在<strong>整个定义域</strong>不超过曲线。凸函数的一阶判别正是这个全局“托底”性质。</p>
+<div class="callout"><b>定理 2.12 · 可微凸函数的一阶充要条件</b>设 S 为非空凸集，f 可微；边界点处的梯度按包含 S 的开邻域上的可微函数来理解，以免单侧定义歧义。则 f 在 S 上凸，当且仅当对所有 𝐱、𝐲 ∈ S：</div>
+<div class="formula">f(\mathbf{y})\ge f(\mathbf{x})+\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}(\mathbf{y}-\mathbf{x}).</div>
+<p>右边是在 𝐱 建立、拿到 𝐲 处使用的一阶模型。二维时它是：</p>
+<div class="formula">f(y_1,y_2)\ge f(x_1,x_2)+\frac{\partial f}{\partial x_1}(\mathbf{x})(y_1-x_1)+\frac{\partial f}{\partial x_2}(\mathbf{x})(y_2-x_2).</div>
+<p>两个“偏导 × 对应坐标位移”相加，才缩写成梯度内积，尺寸为 (1×n)(n×1)，结果是标量。严格凸时等价于对不同两点严格大于；条件必须在所有点成立，不能只检查一个切点。</p>
+<details><summary>课件证明的详细展开 · 方向一：凸 ⇒ 切平面托底</summary>
+<p>目标是比较 f(𝐲) 与 𝐱 处的一阶模型。把 𝐲 固定，先从 𝐱 朝它走一小部分：<span class="math">\mathbf{z}(t)=\mathbf{x}+t(\mathbf{y}-\mathbf{x})</span>，0 &lt; t &lt; 1。凸性给：</p>
+<div class="formula">f(\mathbf{x}+t(\mathbf{y}-\mathbf{x}))\le(1-t)f(\mathbf{x})+tf(\mathbf{y}).</div>
+<p>两侧减去 f(𝐱)，右边变为 t[f(𝐲)−f(𝐱)]。再除以正数 t，方向不变：</p>
+<div class="formula">\frac{f(\mathbf{x}+t(\mathbf{y}-\mathbf{x}))-f(\mathbf{x})}{t}\le f(\mathbf{y})-f(\mathbf{x}).</div>
+<p>左侧是沿固定差向量的差商。为算极限，令 φ(t)=f(𝐱+t(𝐲−𝐱))。二维先写熟悉的展开：</p>
+<div class="formula">\varphi'(0)=\frac{\partial f}{\partial x_1}(\mathbf{x})(y_1-x_1)+\frac{\partial f}{\partial x_2}(\mathbf{x})(y_2-x_2).</div>
+<p>因为第一个坐标 x₁+t(y₁−x₁) 对 t 的导数是 y₁−x₁，第二个同理。n 维就是所有坐标的这些乘积相加，也就是 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}(\mathbf{y}-\mathbf{x})</span>。令 t → 0⁺，右侧不变，左侧趋于这个内积，于是：</p>
+<div class="formula">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}(\mathbf{y}-\mathbf{x})\le f(\mathbf{y})-f(\mathbf{x}).</div>
+<p>移项即为所需结论。𝐱 = 𝐲 时两侧相等，不需要差向量非零。</p>
+<p class="s7-origin">证明来源：<strong>课件证明的详细展开</strong>，第 78 页；补出逐坐标的链式法则与每次移项。</p></details>
+<details><summary>课件证明的详细展开 · 方向二：处处有切平面托底 ⇒ 凸</summary>
+<p>现在已知一阶不等式，目标是推回弦不等式。取任意两点与 0 &lt; t &lt; 1，设 𝐳=(1−t)𝐱+t𝐲。特意把<strong>切点选在 𝐳</strong>，这样两端相对于它的位移可以加权抵消。</p>
+<div class="formula">\begin{aligned}f(\mathbf{x})&amp;\ge f(\mathbf{z})+\boldsymbol{\nabla}f(\mathbf{z})^{\mathsf T}(\mathbf{x}-\mathbf{z}),\\f(\mathbf{y})&amp;\ge f(\mathbf{z})+\boldsymbol{\nabla}f(\mathbf{z})^{\mathsf T}(\mathbf{y}-\mathbf{z}).\end{aligned}</div>
+<p>第一式乘 1−t，第二式乘 t，再相加。常数 f(𝐳) 的系数合为 1；梯度项变为与下面向量的内积：</p>
+<div class="formula">(1-t)(\mathbf{x}-\mathbf{z})+t(\mathbf{y}-\mathbf{z})=(1-t)\mathbf{x}+t\mathbf{y}-\mathbf{z}=\mathbf{0}.</div>
+<p>因此梯度项精确消失，留下 (1−t)f(𝐱)+tf(𝐲) ≥ f(𝐳)，这就是凸性定义。t = 0、1 直接是等号。</p>
+<p class="s7-origin">证明来源：<strong>课件证明的详细展开</strong>，第 80 页；明确为什么在混合点处写两次一阶不等式。</p></details>
+<details><summary>建议学会 · 严格凸版本为什么也等价？</summary>
+<p><strong>严格凸 ⇒ 严格托底：</strong>取不同两点的中点 <span class="math">\mathbf{m}=(\mathbf{x}+\mathbf{y})/2</span>。严格凸给出 f(𝐦) &lt; [f(𝐱)+f(𝐲)]/2。普通一阶托底已证，对从 𝐱 到 𝐦 有：</p>
+<div class="formula">f(\mathbf{m})\ge f(\mathbf{x})+\frac12\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}(\mathbf{y}-\mathbf{x}).</div>
+<p>把后式代进前式左侧，乘 2 后减去 f(𝐱)，就得到 f(𝐲) &gt; f(𝐱)+∇f(𝐱)ᵀ(𝐲−𝐱)。这里一个严格不等式加一个非严格不等式，最终仍严格。</p>
+<p><strong>严格托底 ⇒ 严格凸：</strong>在上一个证明中，𝐱 ≠ 𝐲 且 0 &lt; t &lt; 1 使 𝐳 不同于任何端点。两条一阶不等式都严格，乘正权重、相加、消去梯度项之后仍严格，得到严格凸定义。</p>
+<p class="s7-origin">证明来源：第 79 页严格必要性的<strong>详细展开</strong>；第 80 页“严格凸类似”部分在此补全。</p></details>
+</section>
+
+<section id="s7-second">
+<h2><small>定理 2.13 · 课件第 81—84 页</small>二阶判别：整个区域内，所有方向都不向下弯</h2>
+<div class="s7-priority"><strong>重点掌握：</strong>对整个凸域检查 Hessian 半正定/正定，分清“充要”与“只充分”。<strong>建议学会：</strong>借助一阶判别读懂证明；完整必要性推导可第二遍学习。</div>
+<p>一元 f″(u) ≥ 0 表示曲线不向下弯；二维中不同方向的弯曲由 Hessian 控制。记 H(𝐱) 为 n×n 对称 Hessian。若沿方向 𝐝=(d₁,d₂)ᵀ 在 𝐱 出发，则截面函数的二阶导在起点为：</p>
+<div class="formula">\begin{aligned}\varphi(t)&amp;=f(x_1+td_1,x_2+td_2),\\\varphi''(0)&amp;=f_{11}(\mathbf{x})d_1^2+2f_{12}(\mathbf{x})d_1d_2+f_{22}(\mathbf{x})d_2^2=\mathbf{d}^{\mathsf T}H(\mathbf{x})\mathbf{d}.\end{aligned}</div>
+<p>第一遍求导得到 f₁d₁+f₂d₂，再对两项分别求导：第一项给 f₁₁d₁²+f₁₂d₂d₁，第二项给 f₂₁d₁d₂+f₂₂d₂²。二阶偏导连续时 f₁₂=f₂₁，交叉项合成 2。于是“所有方向不向下弯”就是二次型非负。</p>
+<div class="callout"><b>定理 2.13 · Hessian 判别</b>设 S 是非空<strong>开凸集</strong>，f 在 S 上二次可微；本页的 Taylor 证明采用常见且易核对的更强条件 f ∈ C²(S)，即各二阶偏导连续。则：</div>
+<div class="formula">f\text{ 凸}\iff H(\mathbf{x})\succeq0\quad\text{对每个 }\mathbf{x}\in S.</div>
+<div class="formula">H(\mathbf{x})\succ0\quad\text{对每个 }\mathbf{x}\in S\quad\Longrightarrow\quad f\text{ 严格凸}.</div>
+<p>半正定是凸性的充要判别；处处正定是严格凸的充分条件，反向不成立。不能把上一节“某个驻点处正定 ⇒ 严格局部极小”混成这里“全域每点正定 ⇒ 严格凸”。</p>
+<h3>先做一个二维判别</h3>
+<p>f(𝐱)=x₁²+2x₂²+x₁x₂ 的 Hessian 为 <span class="math">H=\begin{pmatrix}2&amp;1\\1&amp;4\end{pmatrix}</span>。第一顺序主子式为 2 &gt; 0，行列式 8−1=7 &gt; 0，所以它处处正定，f 严格凸。相反，f=x₁²−x₂² 的 Hessian 为 diag(2,−2)，沿第二坐标方向向下弯，不凸。</p>
+<details><summary>课件证明的详细展开 · 半正定 Hessian 如何推出凸？</summary>
+<p>目标是先推出定理 2.12 的一阶不等式。给任意 𝐱、𝐲 ∈ S，把差向量记作 𝐝=𝐲−𝐱；它只用于简化“从起点到终点”的表达。沿线段写二阶 Taylor，中间点记为 <span class="math">\boldsymbol{\xi}=\mathbf{x}+\theta\mathbf{d}</span>，0 &lt; θ &lt; 1：</p>
+<div class="formula">f(\mathbf{y})=f(\mathbf{x})+\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}+\frac12\mathbf{d}^{\mathsf T}H(\boldsymbol{\xi})\mathbf{d}.</div>
+<p>ξ 是 Taylor 定理保证存在的某个位置，通常不用求出。S 凸保证整条线段在 S 内，所以该中间位置的 Hessian 也满足半正定假设。最后一项 ≥ 0，去掉它就得到一阶托底式，因此 f 凸。</p>
+<p>若每一点 H 都正定，且 𝐱 ≠ 𝐲，则 𝐝 ≠ 𝟎，最后一项 &gt; 0，得到严格一阶托底，故严格凸。这要求处处正定，才能覆盖任意可能出现的中间点。</p>
+<p class="s7-origin">证明来源：<strong>课件证明的详细展开</strong>，第 82 页、第 84 页；课件的外部“定理7”对应这里用到的一阶判别思路。</p></details>
+<details><summary>课件证明的详细展开 · 凸为何迫使每一点 Hessian 半正定？</summary>
+<p>固定一点 𝐱 和任意非零方向 𝐝，我们要证明 𝐝ᵀH(𝐱)𝐝 ≥ 0。S 是开集，意味着 𝐱 周围有一个小球完全在 S 内，所以 t 足够小时 𝐱+t𝐝 仍在 S。定理 2.12 给出：</p>
+<div class="formula">f(\mathbf{x}+t\mathbf{d})-f(\mathbf{x})-t\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}\ge0.</div>
+<p>同一个增量再用 Taylor 在固定点 𝐱 展开，记余项为 R(t)：</p>
+<div class="formula">f(\mathbf{x}+t\mathbf{d})-f(\mathbf{x})-t\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}=\frac12t^2\mathbf{d}^{\mathsf T}H(\mathbf{x})\mathbf{d}+R(t),\quad\frac{R(t)}{t^2}\to0.</div>
+<p>最后一个极限来自 R(t)=o(‖t𝐝‖₂²)，且方向 𝐝 已固定：除以 t²，相当于把原本趋零的比值乘固定常数 ‖𝐝‖₂²。把右侧代进非负式，除以正数 t²/2：</p>
+<div class="formula">\mathbf{d}^{\mathsf T}H(\mathbf{x})\mathbf{d}+\frac{2R(t)}{t^2}\ge0.</div>
+<p>t → 0 后第二项消失，留下目标不等式。𝐝 = 𝟎 时二次型直接为 0。方向任意，所以 H(𝐱) 半正定；点 𝐱 任意，所以全域成立。若 S 不是开集，可能无法沿所有方向移动，不能原样套这个必要性证明。</p>
+<p class="s7-origin">证明来源：<strong>课件证明的详细展开</strong>，第 83 页；余项除法单独解释。</p></details>
+<h3>课件反例：u⁴ 严格凸，却有 f″(0)=0</h3>
+<p>f′(u)=4u³ 严格递增：v &gt; u 时 f′(v) &gt; f′(u)。一元中值定理给 f(v)−f(u)=f′(ξ)(v−u)，ξ 在 u、v 之间。若 v &gt; u，两因子比较得 f(v)−f(u) &gt; f′(u)(v−u)；若 v &lt; u，f′(ξ) &lt; f′(u)，再乘负数 v−u，不等号反转，也得到同一个严格不等式。因此按严格一阶判别，u⁴ 严格凸。</p>
+<p>但 f″(u)=12u²，原点为 0。一维 Hessian 是 1×1 矩阵 [0]，它半正定而非正定。这说明严格凸函数允许个别位置曲率为零。</p>
+<p class="s7-origin">来源：课件第 84 页原有反例；严格凸的中值定理证明为<strong>补充证明</strong>，用于避免只凭图形宣布严格凸。</p>
+</section>
+
+<section id="s7-program">
+<h2><small>2.7.3 / 定义 2.12 · 课件第 85—86 页</small>凸规划：目标凸，还要让可行域凸</h2>
+<div class="s7-priority"><strong>重点掌握：</strong>按不等式方向判约束，知道仿射等式的作用，不能只看“函数名称都是凸”就认定问题凸。</div>
+<p>优化里“规划”就是优化问题。课件采用不等式 ≥ 0 的记法：</p>
+<div class="formula">\begin{aligned}\min_{\mathbf{x}}\quad&amp; f(\mathbf{x})\\\text{s.t.}\quad&amp;g_i(\mathbf{x})\ge0,\quad i=1,\ldots,r,\\&amp;h_j(\mathbf{x})=0,\quad j=1,\ldots,m.\end{aligned}</div>
+<p>s.t. 表示“满足以下约束”。r 是不等式数量，m 是等式数量，不要求等于变量维数 n。若在共同凸定义域上，f 凸、每个 −gᵢ 凸（即 gᵢ 凹）、每个 hⱼ 仿射，则称为凸规划。仿射是“线性项加常数”，例如 h(𝐱)=x₁+x₂−1；课件称等式为线性函数，通常也包括这种仿射约束。</p>
+<div class="table-wrap"><table><thead><tr><th>约束写法</th><th>保证可行域凸的常用条件</th><th>例子</th></tr></thead><tbody><tr><td>q(𝐱) ≤ 0</td><td>q 凸：凸函数下水平集</td><td>x₁²+x₂²−1 ≤ 0，圆盘</td></tr><tr><td>g(𝐱) ≥ 0</td><td>g 凹，即 −g 凸</td><td>1−x₁²−x₂² ≥ 0，同一圆盘</td></tr><tr><td>h(𝐱) = 0</td><td>h 仿射</td><td>x₁+x₂−1 = 0，直线</td></tr></tbody></table></div>
+<p>为什么 ≥ 0 要求凹？取两个合法点，凹性给 g(𝐳) ≥ (1−t)g(𝐱)+tg(𝐲) ≥ 0，所以混合点也合法。若 g 是凸函数，不等号恰好朝相反方向，不能推出这一点。</p>
+<h3>把一个具体模型检查完整</h3>
+<div class="formula">\min\ x_1^2+x_2^2\quad\text{s.t. }1-x_1-x_2\ge0,\quad x_1\ge0,\quad x_2\ge0.</div>
+<p>目标 Hessian 为 <span class="math">2\mathrm{I}_2</span>，严格凸；三个约束函数都是仿射，因而既凸也凹。可行域是第一象限内的实心三角形，所以是凸规划。这里 <span class="math">\mathrm{I}_2</span> 是二阶单位矩阵，数字 2 是标量系数。</p>
+<h3>为什么只说“f 和 g 都凸”不够？</h3>
+<p>例：min u²，约束 g(u)=u²−1 ≥ 0。目标与 g 都凸，但可行域为 (−∞,−1]∪[1,+∞)，不是凸集。这也解释了课件第 86 页的提醒：还得看约束方向。</p>
+<p>一般非凸问题可出现分开的可行分支、多个分离的最优点和不同高度的局部最优。例如在实轴上最小化 (u²−1)²，全局最优点 −1、1 组成的集合不凸；其余非凸函数还可能有不同深浅的局部谷底。凸规划则有下一段的结构保证。</p>
+<p class="s7-origin">来源：定义 2.12 与说明见第 85—86 页。仿射术语、维数区分及两个具体检查例为教学补充；这些约束形式是判凸的充分结构，不表示每一个其他写法都一定非凸。</p>
+</section>
+
+<section id="s7-global">
+<h2><small>定理 2.14、2.15 · 课件第 87—92 页</small>凸性的回报：局部就够，多个最优点连起来仍最优</h2>
+<p>这一组结论解决三个不同问题：可行路径是否存在？如果找到两个最优点，中间会不会更差？如果只检查附近，能否确认全局？它们不负责保证一定存在最优解。</p>
+<div class="callout"><b>定理 2.14 · 凸规划的三个性质</b>① 可行集 S 凸；② 最优解集 S* 凸（允许为空）；③ 每个局部极小点都是全局最优解。局部比较始终限于 S 内的点。</div>
+<div class="s7-priority"><strong>重点掌握：</strong>三条结论与条件。<strong>建议学会：</strong>三条短证明，尤其局部推出全局；它不要求 f 可微。</div>
+<h3>① 可行集为什么凸？</h3>
+<p>任取可行点 𝐱、𝐲，构造 𝐳=(1−t)𝐱+t𝐲。每个凹不等式约束满足：</p>
+<div class="formula">g_i(\mathbf{z})\ge(1-t)g_i(\mathbf{x})+tg_i(\mathbf{y})\ge0.</div>
+<p>第一个不等号来自凹性，第二个来自两端可行。每个仿射等式则满足 hⱼ(𝐳)=(1−t)hⱼ(𝐱)+thⱼ(𝐲)=0。因此所有约束同时成立，𝐳 ∈ S。</p>
+<h3>② 两个最优点之间为什么还是最优点？</h3>
+<p>若没有最优点，S* 为空，按约定凸。若有最优点，把最优值记为 f*。任取两个最优点 𝐱、𝐲，它们的值都是 f*。混合点 𝐳 可行，凸性给：</p>
+<div class="formula">f(\mathbf{z})\le(1-t)f^*+tf^*=f^*.</div>
+<p>另一方面，f* 已是所有可行值中最小的，任何可行 𝐳 又必须满足 f(𝐳) ≥ f*。合起来只能相等，所以 𝐳 也是最优点。这里两次比较的来源不同：一次用凸性，一次用最小值含义。</p>
+<h3>③ 为什么一个局部最低点不会在远处被击败？</h3>
+<p>假设 𝐱* 是局部最优：存在半径 δ &gt; 0，只要可行点距它小于 δ，函数值就不低于 f(𝐱*)。反过来假设有一个更好的远处可行点 𝐲：</p>
+<div class="formula">f(\mathbf{y})&lt;f(\mathbf{x}^*).</div>
+<p>朝它走一小段，取 <span class="math">\mathbf{z}(t)=\mathbf{x}^*+t(\mathbf{y}-\mathbf{x}^*)</span>，0 &lt; t &lt; 1。S 凸，保证这一步可行。函数凸性给：</p>
+<div class="formula">f(\mathbf{z}(t))\le f(\mathbf{x}^*)+t[f(\mathbf{y})-f(\mathbf{x}^*)]&lt;f(\mathbf{x}^*).</div>
+<p>第一个不等号是凸性式的重新分组；方括号严格负、t 严格正，所以第二个不等号严格。同时距离为：</p>
+<div class="formula">\|\mathbf{z}(t)-\mathbf{x}^*\|_2=t\|\mathbf{y}-\mathbf{x}^*\|_2.</div>
+<p>两点不同，右边的固定距离 &gt; 0。只要选 <span class="math">0&lt;t&lt;\min\{1,\delta/\|\mathbf{y}-\mathbf{x}^*\|_2\}</span>，就把一个更低的可行点放进局部范围内，与局部最优矛盾。因此远处更低的点不存在，𝐱* 全局最优。</p>
+<p class="s7-origin">以上三条证明来源：<strong>课件证明的详细展开</strong>，第 88—90 页；补出仿射等式、空最优集和明确选步长的理由。</p>
+<h3>定理 2.15：严格凸时，最优解至多一个</h3>
+<div class="callout"><b>准确条件与结论</b>在凸可行集上最小化严格凸 f；如果最优解存在，则它唯一。课件保留前面的凸约束/仿射等式框架，并明确假设 S* ≠ ∅。</div>
+<p>为什么需要严格凸？若两个不同点 𝐱、𝐲 都最优，中点可行。严格凸给：</p>
+<div class="formula">f\!\left(\frac{\mathbf{x}+\mathbf{y}}2\right)&lt;\frac{f(\mathbf{x})+f(\mathbf{y})}2=f^*.</div>
+<p>中点竟低于最优值，这不可能，所以不能有两个。普通凸函数可能有一整段同样低的位置；例如在矩形 [−1,1]² 上最小化 x₁²，所有 (0,x₂) 都最优。严格凸只排除多个解，不负责存在性：eᵘ 在整个实轴严格凸，下确界 0 却永远取不到。</p>
+<p class="s7-origin">定理 2.15 证明来源：<strong>课件证明的详细展开</strong>，第 91—92 页。两个边界例为补充说明。<strong>建议学会</strong>中点反证法，条件与结论<strong>重点掌握</strong>。</p>
+</section>
+
+<section id="s7-optimality">
+<h2><small>定理 2.16 · 课件第 93—95 页</small>可微凸问题：所有可行位移的一阶变化都非负</h2>
+<h3>先看边界上的一元例子</h3>
+<p>min u²，约束 u ≥ 1。最优点是 u* = 1，但导数为 2，并不等于零。因为只能向右走，而向右走都增加。允许方向与负方向不再对称，所以要把“梯度为零”改成“朝每个可行点的一阶变化非负”。</p>
+<div class="callout"><b>定理 2.16 · 凸规划的一阶最优性充要条件</b>设 S 为非空凸可行集，f 为凸函数，并在包含 S 的开邻域上 C¹。一个可行点 𝐱* 是全局最优解，当且仅当：</div>
+<div class="formula">\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)\ge0\qquad\text{对每个 }\mathbf{x}\in S.</div>
+<p>这里 𝐱 是任意可行点；𝐱−𝐱* 是实际可行位移；内积是一阶模型预测的变化量。量词是“每个可行点”，并非只检查某几个坐标方向。在一元例子里，式子就是 2(u−1) ≥ 0，对所有 u ≥ 1 成立。</p>
+<div class="s7-priority"><strong>重点掌握：</strong>结论、边界例、用一阶托底证明充分性；零梯度推出凸函数全局最优的证明要能写。<strong>建议学会：</strong>必要性的差商证明。这也是后续 K-T 条件与可行方向法的基础。</div>
+<h3>充分性：分两次比较，不跳一串不等号</h3>
+<p>第一步，只用 f 凸及可微，定理 2.12 保证：</p>
+<div class="formula">f(\mathbf{x})\ge f(\mathbf{x}^*)+\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*).</div>
+<p>第二步，题设内积 ≥ 0，所以右边 ≥ f(𝐱*)。两步合起来，每个可行点都满足 f(𝐱) ≥ f(𝐱*)，这就是全局最优，不需要再检查局部 Hessian。</p>
+<h3>必要性：最优点出发的小步不能让函数下降</h3>
+<p>假设 𝐱* 最优，固定任意可行点 𝐱。令 𝐝=𝐱−𝐱*，把它作为通向目标点的方向。S 凸使 𝐱*+t𝐝 对 0 ≤ t ≤ 1 全部可行。因此对 0 &lt; t ≤ 1：</p>
+<div class="formula">f(\mathbf{x}^*+t\mathbf{d})-f(\mathbf{x}^*)\ge0,\qquad\frac{f(\mathbf{x}^*+t\mathbf{d})-f(\mathbf{x}^*)}{t}\ge0.</div>
+<p>第二式只是在除以正数。t → 0⁺，差商极限为沿 𝐝 的导数，逐坐标为 <span class="math">\sum_{i=1}^n(\partial f/\partial x_i)(\mathbf{x}^*)d_i</span>，也就是 ∇f(𝐱*)ᵀ𝐝，所以它也非负。任意可行 𝐱 都能这样取，必要性完成。这个方向只需要 S 凸与 f 可微；目标函数凸用于前面的充分性。</p>
+<p class="s7-origin">充分性来源：<strong>课件证明的详细展开</strong>，第 94 页。必要性：<strong>补充证明</strong>，用正向差商直接说明；第 95 页原课件采用“假设内积负，再用 Taylor 找更低小步”的反证路线，两者证明同一结论。</p>
+<details><summary>建议学会 · 把课件第 95 页的 Taylor 反证也展开</summary><p>若有可行 𝐱 使内积 <span class="math">a=\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)&lt;0</span>，沿同一固定方向 𝐝：</p><div class="formula">f(\mathbf{x}^*+t\mathbf{d})-f(\mathbf{x}^*)=ta+R(t),\qquad R(t)/t\to0.</div><p>引入 a 是把固定负数从余项里分离；R(t) 是一阶近似的误差。选 t 足够小，使 |R(t)/t| &lt; −a/2（右边为正），则 a+R(t)/t &lt; a−a/2=a/2 &lt; 0。所以增量 t[a+R(t)/t] &lt; 0。新点仍可行却更低，违反最优，故负内积不存在。</p><p class="s7-origin">证明来源：<strong>课件证明的详细展开</strong>，第 95 页；明确“足够小”如何把误差压到负一次项的一半以内。</p></details>
+<h3>特别重要：零梯度为何能升级成全局最优？</h3>
+<p>若已知 f 在凸域上凸且可微，某个可行点满足 ∇f(𝐱*)=𝟎，则一阶托底立即化成：</p>
+<div class="formula">f(\mathbf{x})\ge f(\mathbf{x}^*)+\mathbf{0}^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)=f(\mathbf{x}^*).</div>
+<p>这是“凸 + 驻点 ⇒ 全局最优”的关键一行，必须知道凸性从哪里来。若是开域内点，反方向由上一节的一阶必要条件成立，故内点最优与梯度零等价；边界最优却不必梯度零，前面的 u ≥ 1 就是例子。严格凸还可进一步保证这个最优点唯一。</p>
+<h3>真题练习入口</h3>
+<p>现在可以做《2023下学期试题》第六题第 1 小题：先给 <span class="math">f(\mathbf{x})=-\sum_{i=1}^n\log(\alpha_i+x_i)</span> 补明实数定义域 αᵢ+xᵢ &gt; 0，再求各偏导、二阶偏导，检查 Hessian，最后用上面的托底式证明题设驻点的全局性。此处仅给训练步骤，不提前生成整题答案。</p>
+<details><summary>可暂缓 · 这道原题的驻点假设还有一个细节</summary><p>在上述自然定义域，每个梯度分量都是 −1/(αᵢ+xᵢ)，严格负，因此普通意义下的零梯度点实际不存在。题目“若存在内点且梯度零，则全局最优”仍是正确的条件命题，但这个具体函数不能用来展示真实存在的无约束驻点。沿用题目作为凸性与最优性逻辑训练时，要保留这个区别，不能凭题设编造出驻点。</p></details>
+</section>
+
+<section id="s7-review">
+<h2><small>Review / 学习顺序、自测与课件覆盖</small>把条件写在结论前面</h2>
+<div class="table-wrap"><table><thead><tr><th>你要解决的问题</th><th>先查什么</th><th>能推出什么</th></tr></thead><tbody><tr><td>集合是否凸</td><td>任意两点的整条线段</td><td>混合点都可行</td></tr><tr><td>可微函数是否凸</td><td>凸定义域；所有点的一阶托底</td><td>全域凸性</td></tr><tr><td>C² 函数是否凸</td><td>开凸域；每一点 Hessian 半正定</td><td>凸；处处正定进一步保证严格凸</td></tr><tr><td>驻点是否全局最优</td><td>可微 + 目标凸 + 定义域/可行集凸</td><td>梯度零点全局最优</td></tr><tr><td>有约束边界点是否最优</td><td>对所有可行位移，梯度内积 ≥ 0</td><td>可微凸问题的一阶充要条件</td></tr><tr><td>最优解是否唯一</td><td>严格凸 + 凸可行集 + 已存在最优点</td><td>唯一；不能代替存在性检查</td></tr></tbody></table></div>
+<div class="quiz"><strong>1. 检查了一个点的 Hessian 正定，能说整个函数严格凸吗？</strong><div><button data-feedback="正确。本节要求在整个开凸域每一点检查；单个驻点正定只给出上一节的严格局部极小。">不能</button><button data-feedback="把一点的局部条件与全域条件混淆了。远处 Hessian 可能变号。">能</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>2. 严格凸函数的 Hessian 必须处处正定吗？</strong><div><button data-feedback="正确。u⁴ 严格凸，但 f″(0)=0；处处正定充分，却非严格凸的必要条件。">不必</button><button data-feedback="反例是 u⁴。严格凸允许个别位置二阶导为零；不能把充分条件反用。">必须</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>3. 写成 g(𝐱) ≥ 0 的约束，应优先检查什么来保证凸可行集？</strong><div><button data-feedback="正确。凹性给混合点的 g 值不小于两个非负端点值的平均，故仍非负。">g 凹，即 −g 凸</button><button data-feedback="方向反了。凸函数常配 ≤ 0；u²−1 ≥ 0 就给出不凸的两段可行域。">g 凸</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>4. 严格凸且可行域非空，是否一定存在唯一最优点？</strong><div><button data-feedback="正确。只保证至多一个；eᵘ 在 ℝ 上严格凸却取不到最小值，还需另外证明存在。">只能保证至多一个</button><button data-feedback="还缺存在性。严格凸负责唯一性，非空并不能保证最小值取到。">一定存在唯一解</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>5. 凸函数的 f ≤ c 集合和 f = c 集合都一定凸吗？</strong><div><button data-feedback="正确。例如平方和 ≤ 1 给圆盘，等于 1 给圆周。圆周两点之间的直径中点不在圆周上。">只保证下水平集 f ≤ c</button><button data-feedback="等值面未必凸。圆盘与圆周是直接反例。">两者都凸</button></div><p class="feedback" aria-live="polite"></p></div>
+<h3>建议现在完成的练习</h3>
+<ol><li>不看答案，重写例 2.6 的三步证明；解释为什么两个不同解之间平均仍是解。</li><li>把课件第 74 页的四种运算分别判定：正权和、差、逐点最大、逐点最小，能证明的证明，不能保证的给反例。</li><li>用本节 Hessian 判别检查 f=x₁²+2x₂²+x₁x₂，再解释为何不只得到局部结论。</li><li>口头解释定理 2.14 的“远处若更低，朝它小走一步就更低”；再把距离与函数值两条公式写出。</li><li>开始《2023下学期试题》第六题第 1 小题。先做凸性部分，再练全局最优的条件证明。其他算法题等学到对应章节后再做。</li></ol>
+<details><summary>课件覆盖核对 · 第 63—95 页</summary><div class="table-wrap"><table><thead><tr><th>原课件项目</th><th>本页覆盖与证明来源</th></tr></thead><tbody><tr><td>63：定义 2.9，空集/单点及常见几何集合</td><td>线段逐坐标构造、严格量词、圆盘与圆环交互，澄清圆周</td></tr><tr><td>64：例 2.6、2.7、2.8</td><td>三个原例题目及补充完整证明；维数和法向量非零条件</td></tr><tr><td>65—68：定义 2.10、定理 2.10</td><td>有限凸组合；课件归纳证明详细展开，包含零权重分支</td></tr><tr><td>69：凸集交、并、和、差</td><td>全部性质及补充证明、并集反例、逐点差与集合差区分</td></tr><tr><td>70：分离与支撑</td><td>原结论、符号化定义、强弱与退化情形解释；存在性证明未给，标可暂缓</td></tr><tr><td>71—73：定义 2.11、凹/严格凹、定理 2.11</td><td>弦图、严格性限制、有限 Jensen，课件提示的归纳思路展开</td></tr><tr><td>74：正权和、差、max/min 思考题</td><td>正面结论完整证明，反面结论提供可直接检查的反例</td></tr><tr><td>75：下水平集凸</td><td>题目、完整补充证明、与等值面区别</td></tr><tr><td>76：二次函数凸/严格凸</td><td>按定义展开交叉项与凸性差值，完整补充证明</td></tr><tr><td>77—80：定理 2.12</td><td>普通/严格一阶充要条件，四个方向均展开课件证明</td></tr><tr><td>81—84：定理 2.13 与 u⁴ 反例</td><td>准确区分充要/充分；课件 Taylor 证明展开；严格凸反例补充核验</td></tr><tr><td>85—86：定义 2.12 与非凸情形说明</td><td>约束方向、仿射等式、目标/约束均凸仍不足的具体例</td></tr><tr><td>87—90：定理 2.14</td><td>三条性质及原证明逐步展开，补上距离控制和等式约束</td></tr><tr><td>91—92：定理 2.15</td><td>存在前提、唯一性证明及不保证存在的边界例</td></tr><tr><td>93—95：定理 2.16</td><td>一阶最优性充要条件；原充分性与 Taylor 反证展开，另补差商必要性证明</td></tr></tbody></table></div><p>本节没有删减低优先级的课件定理或原例。补充证明单独标源，不把它暗示为老师指定的必考证明。课件插图中的外部教材定理编号与本章编号不同，本页按幻灯片主编号 2.10—2.16 对齐。</p></details>
+<div class="bottom-nav"><a href="#s7-start">↑ 第七节开头</a><a href="#s7-first">重看一阶判别 →</a></div>
+</section>
+
+<section id="s8-start">
+<div class="eyebrow">第六学习单元 / 课件 §8 · 第 96—98 页 / 2026-11-03 新增</div>
+<h2><small>2.8 / 重要的不等式</small>算不出精确值时，怎样保证它不会太大、也不会太小？</h2>
+<p class="lead">前面用正定性判断了“这个数是正的”。优化算法还会追问：它究竟至少有多大？某个内积最多有多大？这一节把这些定性判断变成可以代入计算的上下界。</p>
+<p>从最熟悉的内积开始，再给坐标方向不同的权重，最后用矩阵的最小、最大特征值给出统一估计。全节只需向量内积、二次型、实对称矩阵的正交对角化，以及一元二次式配方。</p>
+<div class="s8-priority"><strong>重点掌握：</strong>定理 2.17 的常用形式与等号条件；定理 2.20 的两组界及逆矩阵特征值顺序。<br><strong>建议学会：</strong>定理 2.18、2.19 的识别与代入；用“非负平方”证明 Cauchy–Schwarz；用特征坐标理解谱界。<br><strong>可暂缓：</strong>定理 2.21 上界证明的熟练复述；先认清条件、结果与用途，完整证明保留在下文。</div>
+<p class="source">重要性依据：老师《复习.pdf》强调最速下降、Newton、共轭方向及收敛性，本节是这些内容的基础工具。现有四卷未直接要求逐条证明定理 2.17—2.21；《2023下学期试题》第六题第 2 小题要求推导正定二次目标的最速下降函数值减少量，《2023年上学期工程优化考试题目》第四题要求证明 DFP 方向下降性，涉及正定二次型的符号与估计。这里是后续依赖的学习建议，不是老师单独指定这五条证明必考；历年未直接考查也不等于不考。</p>
+<nav class="s8-toc" aria-label="第八节内部导航"><a href="#s8-cauchy">2.17 普通内积</a><a href="#s8-weighted">2.18 正定矩阵形式</a><a href="#s8-inverse">2.19 A 与 A⁻¹</a><a href="#s8-spectrum">2.20 特征值界</a><a href="#s8-product">2.21 乘积界与交互</a><a href="#s8-review">小结、自测与覆盖</a></nav>
+<p>新增公式继续将向量写为粗体，矩阵使用大写字母，标量分量、参数和特征值不加粗。正文英文/数字优先 Cambria / Georgia；公式使用本地 KaTeX 数学字体。</p>
+</section>
+
+<section id="s8-cauchy">
+<h2><small>定理 2.17 · 课件第 96 页</small>Cauchy–Schwarz：内积的绝对值，不超过两向量长度之积</h2>
+<h3>先算两个二维向量</h3>
+<p>取 <span class="math">\mathbf{x}=(1,2)^{\mathsf T}</span>、<span class="math">\mathbf{y}=(2,1)^{\mathsf T}</span>。内积是对应分量乘积的和，长度则是平方和开根：</p>
+<div class="formula">\begin{aligned}\mathbf{x}^{\mathsf T}\mathbf{y}&amp;=1\cdot2+2\cdot1=4,\\\|\mathbf{x}\|_2\|\mathbf{y}\|_2&amp;=\sqrt{1^2+2^2}\sqrt{2^2+1^2}=5.\end{aligned}</div>
+<p>4 ≤ 5。这条不等式说：方向不完全一致时，对应分量乘积相加的结果，不会超过两个长度能给出的极限。若把 𝐲 换成 (−2,−1)ᵀ，内积变成 −4，因此正确的一般写法要加<strong>绝对值</strong>。</p>
+<div class="callout"><b>定理 2.17 · 条件与结论</b>对任意实向量 <span class="math">\mathbf{x},\mathbf{y}\in\mathbb R^n</span>：</div>
+<div class="formula">\left|\mathbf{x}^{\mathsf T}\mathbf{y}\right|\le\|\mathbf{x}\|_2\|\mathbf{y}\|_2.</div>
+<p>两边都非负，所以平方不会改变比较方向。等价形式恰好是课件写法：</p>
+<div class="formula">\langle\mathbf{x},\mathbf{y}\rangle^2\le\langle\mathbf{x},\mathbf{x}\rangle\langle\mathbf{y},\mathbf{y}\rangle,\qquad\langle\mathbf{x},\mathbf{y}\rangle=\mathbf{x}^{\mathsf T}\mathbf{y}=\sum_{i=1}^n x_i y_i.</div>
+<p>尖括号 ⟨·,·⟩ 是内积的另一种记号；自内积 <span class="math">\langle\mathbf{x},\mathbf{x}\rangle=\|\mathbf{x}\|_2^2</span> 是长度的平方，<strong>不是长度本身</strong>。分量形式为：</p>
+<div class="formula">\left(\sum_{i=1}^n x_i y_i\right)^2\le\left(\sum_{i=1}^n x_i^2\right)\left(\sum_{i=1}^n y_i^2\right).</div>
+<h3>等号什么时候成立？</h3>
+<p>当且仅当 𝐱、𝐲 <strong>线性相关</strong>。若两者都非零，就是一个向量是另一个的倍数，可以同向，也可以反向；只要其中一个是零向量，两侧也都是 0，等号同样成立。例如 𝐲=−2𝐱，内积虽为负，取绝对值或平方后仍取等号。</p>
+<div class="s8-priority"><strong>重点掌握：</strong>绝对值形式、平方形式、线性相关的等号条件。<strong>建议学会：</strong>下面的配方证明。不要把“相关”误写成只允许同向。</div>
+<details><summary>补充证明 · 为什么要引入一个 t，然后看 ‖𝐱−t𝐲‖₂²？</summary>
+<p><strong>目标：</strong>把内积与两个长度放进一个始终非负的表达式。平方长度天然非负，所以考虑用 𝐲 的倍数去靠近 𝐱，剩余向量为 𝐱−t𝐲。这里 t 是实数，不是新向量。</p>
+<p>先处理 𝐲=𝟎：两侧都为 0，等号成立。以下设 𝐲 ≠ 𝟎，于是 ‖𝐲‖₂² &gt; 0，可以作除数。</p>
+<div class="s8-step"><strong>第一步：把非负长度展开。</strong><div class="formula">\begin{aligned}0\le\|\mathbf{x}-t\mathbf{y}\|_2^2&amp;=\sum_{i=1}^n(x_i-ty_i)^2\\&amp;=\sum_i x_i^2-2t\sum_i x_i y_i+t^2\sum_i y_i^2\\&amp;=\|\mathbf{x}\|_2^2-2t\mathbf{x}^{\mathsf T}\mathbf{y}+t^2\|\mathbf{y}\|_2^2.\end{aligned}</div><p>每一行只是逐分量平方、展开、合并；没有用到待证不等式。</p></div>
+<div class="s8-step"><strong>第二步：选一个能让式子简化的 t。</strong><p>把右侧视为关于 t 的一元二次函数，配方得到：</p><div class="formula">\|\mathbf{y}\|_2^2\left(t-\frac{\mathbf{x}^{\mathsf T}\mathbf{y}}{\|\mathbf{y}\|_2^2}\right)^2+\|\mathbf{x}\|_2^2-\frac{(\mathbf{x}^{\mathsf T}\mathbf{y})^2}{\|\mathbf{y}\|_2^2}.</div><p>特意取 <span class="math">t_*=(\mathbf{x}^{\mathsf T}\mathbf{y})/\|\mathbf{y}\|_2^2</span>，就让第一个平方项为 0。这个选择的用途是消掉多余项，而不是凭空猜一个常数。</p></div>
+<div class="s8-step"><strong>第三步：用剩余长度非负，整理出目标。</strong><div class="formula">0\le\|\mathbf{x}-t_*\mathbf{y}\|_2^2=\|\mathbf{x}\|_2^2-\frac{(\mathbf{x}^{\mathsf T}\mathbf{y})^2}{\|\mathbf{y}\|_2^2}.</div><p>乘正数 ‖𝐲‖₂²，再移项，就得到平方形式。等号恰好要求剩余向量为零，也就是 𝐱=t*𝐲；连同前面的 𝐲=𝟎 情况，正是线性相关。</p></div>
+<p class="s8-origin">证明来源：<strong>补充证明</strong>。课件第 96 页给出定理 2.17 和等号条件，没有给出证明。本页采用一元二次式配方，不需要新的数学分析知识。</p></details>
+<h3>一个很常见的用法：从内积换成长度估计</h3>
+<p>例如一阶变化 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{h}</span> 可能正、可能负，但绝对值一定满足：</p>
+<div class="formula">\left|\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{h}\right|\le\|\boldsymbol{\nabla}f(\mathbf{x})\|_2\|\mathbf{h}\|_2.</div>
+<p>这里把两个向量分别替换成梯度和位移即可。它将“不好直接算的内积”控制在“两个可估计的长度之积”以内，这是后续估计误差和下降量的常用做法。</p>
+</section>
+
+<section id="s8-weighted">
+<h2><small>定理 2.18 · 课件第 96 页</small>正定矩阵形式：换一把衡量长度的尺子</h2>
+<p>普通平方长度给每个坐标相同权重。若 A=diag(1,4)，对二维向量：</p>
+<div class="formula">\begin{aligned}A\mathbf{y}&amp;=\begin{pmatrix}1&amp;0\\0&amp;4\end{pmatrix}\begin{pmatrix}y_1\\y_2\end{pmatrix}=\begin{pmatrix}y_1\\4y_2\end{pmatrix},\\\mathbf{x}^{\mathsf T}A\mathbf{y}&amp;=x_1y_1+4x_2y_2,\qquad\mathbf{x}^{\mathsf T}A\mathbf{x}=x_1^2+4x_2^2.\end{aligned}</div>
+<p>第二个坐标对平方长度的贡献增加到原来的四倍。为描述这种加权，定义 <span class="math">\langle\mathbf{x},\mathbf{y}\rangle_A=\mathbf{x}^{\mathsf T}A\mathbf{y}</span> 和 <span class="math">\|\mathbf{x}\|_A=\sqrt{\mathbf{x}^{\mathsf T}A\mathbf{x}}</span>。下标 A 说明“用哪把尺子”，不是乘 A。这里是<strong>补充的便捷记号</strong>，不是说课件另给了一个定义编号。</p>
+<p>A 必须是 n×n 实对称正定矩阵：对称保证交换两向量不改变内积，正定保证非零向量的平方长度严格正。A𝐲 是 n×1，𝐱ᵀ 是 1×n，所以 𝐱ᵀA𝐲 最终是一个标量。</p>
+<div class="callout"><b>定理 2.18 · 条件与结论</b>A 为实对称正定矩阵，对任意 n 维实向量 𝐱、𝐲：</div>
+<div class="formula">(\mathbf{x}^{\mathsf T}A\mathbf{y})^2\le(\mathbf{x}^{\mathsf T}A\mathbf{x})(\mathbf{y}^{\mathsf T}A\mathbf{y}).</div>
+<p>等号当且仅当 𝐱、𝐲 线性相关，包含零向量情况。形式与定理 2.17 一样，只是每个内积都换成由 A 给定的内积。A 为 n 阶单位矩阵 <span class="math">\mathrm{I}_n</span> 时，它就退回普通形式。</p>
+<div class="s8-priority"><strong>建议学会：</strong>会识别 A 内积形式，代入正确的两个向量；理解“正定”既保证非负，也保证等号只在剩余向量为零时出现。证明可沿上一条的同一思路学习。</div>
+<details><summary>补充证明 · 不引入矩阵平方根，直接重复配方</summary>
+<p>若 𝐲=𝟎，等号成立。若 𝐲 ≠ 𝟎，则 𝐲ᵀA𝐲 &gt; 0。正定性说明任何向量 𝐱−t𝐲 的二次型都非负：</p>
+<div class="formula">0\le(\mathbf{x}-t\mathbf{y})^{\mathsf T}A(\mathbf{x}-t\mathbf{y})=\mathbf{x}^{\mathsf T}A\mathbf{x}-2t\mathbf{x}^{\mathsf T}A\mathbf{y}+t^2\mathbf{y}^{\mathsf T}A\mathbf{y}.</div>
+<p>两个交叉项能合并，因为 A 对称：标量的转置不变，因此 𝐲ᵀA𝐱=(𝐲ᵀA𝐱)ᵀ=𝐱ᵀAᵀ𝐲=𝐱ᵀA𝐲。取：</p>
+<div class="formula">t_* =\frac{\mathbf{x}^{\mathsf T}A\mathbf{y}}{\mathbf{y}^{\mathsf T}A\mathbf{y}}.</div>
+<p>代入后，一次项与二次项合成一个负的分式：</p>
+<div class="formula">0\le\mathbf{x}^{\mathsf T}A\mathbf{x}-\frac{(\mathbf{x}^{\mathsf T}A\mathbf{y})^2}{\mathbf{y}^{\mathsf T}A\mathbf{y}}.</div>
+<p>乘以正数 𝐲ᵀA𝐲，再移项，得到定理。等号等价于 (𝐱−t*𝐲)ᵀA(𝐱−t*𝐲)=0；正定性让它等价于 𝐱=t*𝐲，所以恰好是线性相关。</p>
+<p class="s8-origin">证明来源：<strong>补充证明</strong>。课件第 96 页列出定理 2.18 与等号条件，没有证明。</p></details>
+<h3>结果检查：把 A 换成不定矩阵会怎样？</h3>
+<p>取 A=diag(1,−1)、𝐱=(1,0)ᵀ、𝐲=(0,1)ᵀ。左侧为 0，右侧为 1×(−1)=−1，会变成 0 ≤ −1。因此不能漏掉正定条件；本页不把这个定理推广到不定矩阵。</p>
+</section>
+
+<section id="s8-inverse">
+<h2><small>定理 2.19 · 课件第 97 页</small>为什么一边出现 A，另一边出现 A⁻¹？</h2>
+<p>上一条右边是两个 A 二次型。如果希望左边恢复普通内积 𝐱ᵀ𝐲，就把第二个输入向量改成 <span class="math">\mathbf{v}=A^{-1}\mathbf{y}</span>。引入 𝐯 的唯一目的是使 A𝐯=𝐲，从而消掉左边的 A。正定矩阵没有零特征值，所以可逆，这个新向量确实存在。</p>
+<div class="callout"><b>定理 2.19 · 条件与结论</b>A 为 n 阶实对称正定矩阵，则对任意 𝐱、𝐲 ∈ ℝⁿ：</div>
+<div class="formula">(\mathbf{x}^{\mathsf T}\mathbf{y})^2\le(\mathbf{x}^{\mathsf T}A\mathbf{x})(\mathbf{y}^{\mathsf T}A^{-1}\mathbf{y}).</div>
+<p>等号当且仅当 <strong>𝐱 与 A⁻¹𝐲 线性相关</strong>，不是照抄上一条的“𝐱 与 𝐲”。</p>
+<div class="callout"><b>课件原式的排版与编号说明</b>第 97 页右侧第一项排为 <span class="math">\mathbf{x}^{\mathsf T}A\mathbf{x}^{\mathsf T}</span>，按矩阵尺寸无法相乘，正确应为 <span class="math">\mathbf{x}^{\mathsf T}A\mathbf{x}</span>。该页证明写“在定理13中把 y 换成 A⁻¹y”；按这里需要的公式，应使用紧邻的定理 2.18。本页明确标注修正，原 PDF 不改动。</div>
+<div class="s8-priority"><strong>建议学会：</strong>记住“普通内积的平方，可用 A 与 A⁻¹ 两个二次型的乘积控制”，并能检查等号条件。这条换元证明很短，建议理解，不必另背一套方法。</div>
+<h3>把课件的一句换元，展开成三步</h3>
+<div class="s8-step"><strong>第一步：在定理 2.18 中输入 𝐱 和 𝐯。</strong><div class="formula">(\mathbf{x}^{\mathsf T}A\mathbf{v})^2\le(\mathbf{x}^{\mathsf T}A\mathbf{x})(\mathbf{v}^{\mathsf T}A\mathbf{v}),\qquad\mathbf{v}=A^{-1}\mathbf{y}.</div></div>
+<div class="s8-step"><strong>第二步：分别简化左侧与右侧第二项。</strong><div class="formula">\mathbf{x}^{\mathsf T}A\mathbf{v}=\mathbf{x}^{\mathsf T}AA^{-1}\mathbf{y}=\mathbf{x}^{\mathsf T}\mathbf{y}.</div><p>A 对称，故 (A⁻¹)ᵀ=(Aᵀ)⁻¹=A⁻¹。因此：</p><div class="formula">\begin{aligned}\mathbf{v}^{\mathsf T}A\mathbf{v}&amp;=(A^{-1}\mathbf{y})^{\mathsf T}A(A^{-1}\mathbf{y})\\&amp;=\mathbf{y}^{\mathsf T}A^{-1}AA^{-1}\mathbf{y}\\&amp;=\mathbf{y}^{\mathsf T}A^{-1}\mathbf{y}.\end{aligned}</div><p>使用的是逆矩阵的抵消，矩阵先后次序保持不变，不能把任意矩阵当普通数随意交换。</p></div>
+<div class="s8-step"><strong>第三步：把简化结果代回。</strong><p>得到所需公式。定理 2.18 的等号要求两个<strong>实际输入向量</strong> 𝐱、𝐯 线性相关，代回 𝐯=A⁻¹𝐲，便得到本条的等号条件。</p></div>
+<p class="s8-origin">证明来源：<strong>课件证明的详细展开</strong>，第 97 页。课件只给出换元提示，本页补全转置、逆矩阵抵消和等号条件的转换。</p>
+<h3>具体检查：等号时，𝐱 与 𝐲 不一定平行</h3>
+<p>取 A=diag(1,4)、𝐱=(1,1)ᵀ、𝐲=A𝐱=(1,4)ᵀ。它们不平行，但 A⁻¹𝐲=𝐱，所以应取等号。直接算：</p>
+<div class="formula">\begin{aligned}(\mathbf{x}^{\mathsf T}\mathbf{y})^2&amp;=(1+4)^2=25,\\\mathbf{x}^{\mathsf T}A\mathbf{x}&amp;=1+4=5,\\\mathbf{y}^{\mathsf T}A^{-1}\mathbf{y}&amp;=1+\frac{16}{4}=5.\end{aligned}</div>
+<p>左侧 25，右侧 5×5=25，结果和新的等号条件吻合。此例是教学补充，不是课件原例题。</p>
+</section>
+
+<section id="s8-spectrum">
+<h2><small>定理 2.20 · 课件第 98 页</small>最小、最大特征值：给二次型套上统一的上下界</h2>
+<h3>先看不需要换坐标的对角矩阵</h3>
+<p>取 A=diag(1,4)，二次型为 x₁²+4x₂²。每项的系数都在 1 与 4 之间，所以：</p>
+<div class="formula">x_1^2+x_2^2\le x_1^2+4x_2^2\le4(x_1^2+x_2^2).</div>
+<p>左侧把每个方向都按最轻的权重 1 估计，右侧都按最重的权重 4 估计。这个例子的最小、最大特征值正是 1 和 4。</p>
+<div class="callout"><b>定理 2.20 · 条件与两组结论</b>A 为 n 阶实对称正定矩阵，最小特征值为 m、最大为 M，所以 0 &lt; m ≤ M。对任意非零向量 𝐱：</div>
+<div class="formula">0&lt;m\|\mathbf{x}\|_2^2\le\mathbf{x}^{\mathsf T}A\mathbf{x}\le M\|\mathbf{x}\|_2^2.</div>
+<div class="formula">0&lt;\frac1M\|\mathbf{x}\|_2^2\le\mathbf{x}^{\mathsf T}A^{-1}\mathbf{x}\le\frac1m\|\mathbf{x}\|_2^2.</div>
+<p>𝐱=𝟎 时也有上下界，但全为 0，最左侧的“0 &lt;”不能保留。m、M 是两个<strong>正标量</strong>，不是矩阵元素的最小值与最大值。</p>
+<div class="s8-priority"><strong>重点掌握：</strong>结论、非零条件及 A⁻¹ 的下界是 1/M、上界是 1/m。<strong>建议学会：</strong>下面的正交对角化证明；它也解释了此前为什么用最小特征值控制 Taylor 二次项。</div>
+<details><summary>补充证明 · 一般对称矩阵怎样变成刚才的“逐项加权”？</summary>
+<p><strong>目标：</strong>把有交叉项的二次型，换到由特征向量构成的坐标轴上，使它成为一组平方项的和。实对称矩阵可以取到 n 个互相垂直、长度为 1 的特征向量，记为 <span class="math">\mathbf{q}_1,\ldots,\mathbf{q}_n</span>，对应特征值 λ₁,…,λₙ。</p>
+<p>将特征向量按列组成 n×n 矩阵 Q。它是正交矩阵，QᵀQ=QQᵀ=𝐈ₙ（𝐈ₙ 表示单位矩阵，正式公式用 <span class="math">\mathrm{I}_n</span>）。任何向量可写为这些新轴上的分量组合：</p>
+<div class="formula">\mathbf{x}=\sum_{i=1}^n z_i\mathbf{q}_i=Q\mathbf{z},\qquad\mathbf{z}=Q^{\mathsf T}\mathbf{x},\qquad A=Q\operatorname{diag}(\lambda_1,\ldots,\lambda_n)Q^{\mathsf T}.</div>
+<p>𝐳 是同一个向量在新坐标轴上的分量列；引入它是为了消去交叉项。二维时就是 𝐱=z₁𝐪₁+z₂𝐪₂。计算平方长度，交叉项含 𝐪₁ᵀ𝐪₂=0，自身项含 𝐪ᵢᵀ𝐪ᵢ=1，所以 ‖𝐱‖₂²=z₁²+z₂²；n 维同理。</p>
+<div class="formula">\|\mathbf{x}\|_2^2=\sum_i z_i^2,\qquad\mathbf{x}^{\mathsf T}A\mathbf{x}=\sum_i\lambda_i z_i^2.</div>
+<p>第二个等式也可逐项核对：A𝐪ᵢ=λᵢ𝐪ᵢ，混合项因特征向量正交而消失。现在每个 zᵢ² ≥ 0，且 m ≤ λᵢ ≤ M，故对每一项：</p>
+<div class="formula">m z_i^2\le\lambda_i z_i^2\le M z_i^2.</div>
+<p>逐项相加，再把平方和换回长度平方，第一组界就得到了。𝐱 ≠ 𝟎 让平方和 &gt; 0，再用 m &gt; 0 得到最左端严格正。</p>
+<p>A⁻¹ 作用在同一个特征向量上：</p>
+<div class="formula">A\mathbf{q}_i=\lambda_i\mathbf{q}_i\quad\Longrightarrow\quad A^{-1}\mathbf{q}_i=\frac1{\lambda_i}\mathbf{q}_i.</div>
+<p>因此它的特征值是原来的倒数。由于均为正数，取倒数会<strong>反转大小顺序</strong>：</p>
+<div class="formula">\frac1M\le\frac1{\lambda_i}\le\frac1m.</div>
+<p>对 A⁻¹ 重复逐项相加，就得到第二组界。例如 A 的特征值为 1、4，A⁻¹ 的特征值就是 1、1/4，最小的变成 1/4，而非 1。</p>
+<p class="s8-origin">证明来源：<strong>补充证明</strong>。课件第 98 页给出定理 2.20 两组界，没有证明；本页详细展开线性代数的正交对角化及逐项比较。</p></details>
+<h3>这些界什么时候能取等号？</h3>
+<p>对非零 𝐱，第一组下界取等号，当且仅当 𝐱 完全位于最小特征值 m 的特征子空间；上界取等号则对应最大特征值 M。若特征值重复，可以是该特征子空间中任意非零向量，不只限于某一根特征向量。</p>
+<p>逆矩阵那组要反过来：1/M 下界对应原 A 的 M 特征子空间；1/m 上界对应原 A 的 m 特征子空间。等号条件为本页补充说明，课件未列出。</p>
+<h3>与前面二阶充分条件的连接</h3>
+<p>如果某点 Hessian H 正定，取它的最小特征值 m &gt; 0，就有 <span class="math">\mathbf{h}^{\mathsf T}H\mathbf{h}\ge m\|\mathbf{h}\|_2^2</span>。它不只说二次项“为正”，还说它至少与位移平方同阶，因而有能力压过更高阶的小余项。这正是第六节定理 2.8 证明中那个 m 的来源。</p>
+</section>
+
+<section id="s8-product">
+<h2><small>定理 2.21 · 课件第 98 页</small>A 与 A⁻¹ 的二次型相乘，既不会太小，也有一个更紧的上界</h2>
+<p>定理 2.20 可以分别估计两个因子，但直接相乘会丢掉信息：它们使用的是同一个向量，不能各自独立选择最坏方向。定理 2.21 正是利用这一联系，给出更紧的乘积界。</p>
+<div class="callout"><b>定理 2.21 · 条件与结论</b>A 为 n 阶实对称正定矩阵，m、M 为最小、最大特征值。对每个非零 𝐱：</div>
+<div class="formula">(\mathbf{x}^{\mathsf T}\mathbf{x})^2\le(\mathbf{x}^{\mathsf T}A\mathbf{x})(\mathbf{x}^{\mathsf T}A^{-1}\mathbf{x})\le\frac{(m+M)^2}{4mM}(\mathbf{x}^{\mathsf T}\mathbf{x})^2.</div>
+<p>注意两侧的 <span class="math">(\mathbf{x}^{\mathsf T}\mathbf{x})^2=\|\mathbf{x}\|_2^4</span> 是长度的<strong>四次方</strong>。右侧上界常称为 Kantorovich 不等式；这个名称是补充说明，课件只写定理编号。</p>
+<p>由于非零向量的长度四次方 &gt; 0，可以两侧相除，得到更好读的形式。为节省书写，把这一无量纲比值记为 R(𝐱)：</p>
+<div class="formula">R(\mathbf{x})=\frac{(\mathbf{x}^{\mathsf T}A\mathbf{x})(\mathbf{x}^{\mathsf T}A^{-1}\mathbf{x})}{\|\mathbf{x}\|_2^4},\qquad 1\le R(\mathbf{x})\le\frac{(m+M)^2}{4mM}.</div>
+<p>R 是一个标量函数，不是矩阵。𝐱 乘任意非零比例，分子分母都乘这个比例的四次方，因此 R 只与方向有关。不能在 𝐱=𝟎 时定义这个比值。</p>
+<h3>一个能检查上下界的二维例子</h3>
+<p>A=diag(1,4)，所以 m=1、M=4，上界系数为 25/16。取 𝐱=(1,0)ᵀ，有 R=1。取 𝐱=(1,1)ᵀ，则：</p>
+<div class="formula">\mathbf{x}^{\mathsf T}A\mathbf{x}=5,\quad\mathbf{x}^{\mathsf T}A^{-1}\mathbf{x}=\frac54,\quad\|\mathbf{x}\|_2^4=(1+1)^2=4,\quad R=\frac{5\cdot(5/4)}4=\frac{25}{16}.</div>
+<p>它达到上界。若只用定理 2.20 逐因子估计，则 R ≤ M/m = 4，比 25/16 粗得多。</p>
+<div class="s8-priority"><strong>建议学会：</strong>条件、公式结构、比值形式及代入检查，知道它比逐项相乘更紧。<strong>可暂缓：</strong>上界证明的熟练复述与一般等号条件；先理解每步为什么引入权重即可。</div>
+<details><summary>补充证明 · 下界：定理 2.19 已经把它准备好了</summary>
+<p>在定理 2.19 中直接取第二个向量 𝐲=𝐱：</p>
+<div class="formula">(\mathbf{x}^{\mathsf T}\mathbf{x})^2\le(\mathbf{x}^{\mathsf T}A\mathbf{x})(\mathbf{x}^{\mathsf T}A^{-1}\mathbf{x}).</div>
+<p>这正是本条下界，没有另加步骤。等号要求 𝐱 与 A⁻¹𝐱 线性相关，对非零 𝐱 等价于 𝐱 属于 A 的某个特征子空间，即 A𝐱=λ𝐱。这里可以是<strong>任意</strong>特征值，不只最小或最大。</p>
+<p class="s8-origin">证明来源：<strong>补充证明</strong>。第 98 页列出结论但没有证明。</p></details>
+<details><summary>补充证明 · 上界：先把二次型变成“特征值的加权平均”</summary>
+<div class="s8-step"><strong>第一步：沿用上一条的特征坐标，并解释权重。</strong><p>设 𝐱=Q𝐳，‖𝐱‖₂²=Σzᵢ²。定义：</p><div class="formula">w_i=\frac{z_i^2}{\|\mathbf{x}\|_2^2},\qquad w_i\ge0,\qquad\sum_i w_i=1.</div><p>wᵢ 是“这个方向的平方分量占总长度平方的比例”。引入它，是为了让两个归一化二次型都成为标量的加权平均：</p><div class="formula">a=\frac{\mathbf{x}^{\mathsf T}A\mathbf{x}}{\|\mathbf{x}\|_2^2}=\sum_i w_i\lambda_i,\qquad b=\frac{\mathbf{x}^{\mathsf T}A^{-1}\mathbf{x}}{\|\mathbf{x}\|_2^2}=\sum_i\frac{w_i}{\lambda_i}.</div><p>a、b 是两个正<strong>标量</strong>；目标比值 R=ab。这里 b 不表示向量 𝐛。</p></div>
+<div class="s8-step"><strong>第二步：对每个特征值先建立一条一元不等式。</strong><p>因为 m ≤ λᵢ ≤ M，两个因子 λᵢ−m 与 M−λᵢ 都非负：</p><div class="formula">(\lambda_i-m)(M-\lambda_i)\ge0.</div><p>乘开并移项：</p><div class="formula">\lambda_i^2+mM\le(m+M)\lambda_i.</div><p>再除以正数 λᵢ，得到：</p><div class="formula">\lambda_i+\frac{mM}{\lambda_i}\le m+M.</div></div>
+<div class="s8-step"><strong>第三步：乘权重、相加，把逐项比较合成对 a、b 的约束。</strong><p>每式乘 wᵢ ≥ 0 后相加，左边两组和分别是 a 与 mMb；右边是 (m+M)Σwᵢ=m+M，所以：</p><div class="formula">a+mMb\le m+M.</div></div>
+<div class="s8-step"><strong>第四步：利用一个非负平方控制乘积。</strong><div class="formula">0\le(a-mMb)^2=(a+mMb)^2-4mMab.</div><p>移项后得到 4mMab ≤ (a+mMb)²。又因 0 &lt; a+mMb ≤ m+M，两边平方保序，于是：</p><div class="formula">4mMab\le(m+M)^2.</div><p>除以正数 4mM，得到 R=ab ≤ (m+M)²/(4mM)。再乘回 ‖𝐱‖₂⁴，即为原式上界。</p></div>
+<p class="s8-origin">证明来源：<strong>补充证明</strong>。课件第 98 页没有给出定理 2.21 证明。本页仅用正交对角化、非负权重与平方非负，逐步解释辅助量的作用。</p></details>
+<details><summary>可暂缓 · 上界等号与 m=M 的特殊情形</summary>
+<p>若 m=M，则 A=m𝐈ₙ（<span class="math">\mathrm{I}_n</span> 为单位矩阵），A⁻¹=(1/m)𝐈ₙ，两个比例抵消，对任意非零 𝐱 都有 R=1，上下界重合。</p>
+<p>若 m&lt;M，上界取等号要求前面两处估计同时取等号。第一处要求所有非零权重只落在 λ=m 或 λ=M 的方向；否则 (λ−m)(M−λ)&gt;0，会出现严格损失。第二处要求 a=mMb。</p>
+<p>把 m 特征子空间上的总权重记为 p，则 M 子空间上的权重为 1−p。代入 a=mMb：</p>
+<div class="formula">pm+(1-p)M=pM+(1-p)m\quad\Longrightarrow\quad p=\frac12.</div>
+<p>所以非零 𝐱 在最小与最大特征子空间上的投影长度平方必须各占一半，其余特征方向没有分量。二维 A=diag(1,4) 时，就是 x₁²=x₂²；这解释了前面的 (1,1)ᵀ 为什么达到上界。</p>
+<p class="s8-origin">等号讨论为<strong>补充说明</strong>；课件没有要求或列出这些等号条件。</p></details>
+<div class="lab"><h3 style="margin-top:0">转动同一个向量：哪个方向让乘积界最紧？</h3><p>固定 <span class="math">A=\operatorname{diag}(1,\kappa)</span>，κ ∈ [1,25]；选择单位向量 <span class="math">\mathbf{x}=(\cos\theta,\sin\theta)^{\mathsf T}</span>。此时 m=1、M=κ，κ 也恰好是 A 的 2-范数条件数 M/m。</p><label for="s8-kappa">特征值比例 κ（数值越大，两个方向的权重差越大）</label><input id="s8-kappa" type="range" min="1" max="25" step="0.25" value="4"><label for="s8-angle">向量方向 θ（角度）</label><input id="s8-angle" type="range" min="0" max="180" step="1" value="45"><div class="metrics" aria-live="polite"><div>κ<strong id="s8-kappa-value"></strong></div><div>θ<strong id="s8-angle-value"></strong></div><div>𝐱ᵀA𝐱<strong id="s8-energy"></strong></div><div>𝐱ᵀA⁻¹𝐱<strong id="s8-inverse-energy"></strong></div><div>乘积比值 R<strong id="s8-ratio"></strong></div><div>上界 (1+κ)²/(4κ)<strong id="s8-bound"></strong></div></div><svg id="s8-vector-plot" viewBox="0 0 640 350" role="img" aria-label="单位圆上的向量及两个特征方向，随角度旋转"></svg><div class="s8-legend"><span>各个角度下的实际 R</span><span class="warm">定理的统一上界</span></div><svg id="s8-ratio-plot" viewBox="0 0 640 350" role="img" aria-label="乘积比值 R 随角度变化的曲线，标注下界一与理论上界"></svg><p id="s8-status" role="status"></p><p class="caption">单位圆图的两个坐标使用相同比例；右侧数值按原二次型计算。κ=1 时矩阵为单位矩阵，所有方向 R=1。κ&gt;1 时，沿坐标轴达到下界，45°、135° 达到上界。</p></div>
+<h3>为什么后面的算法会关心这个系数？</h3>
+<p>若将 κ=M/m 代入，上界变为 (κ+1)²/(4κ)。它在 κ=1 时为 1，κ 大时变大，表示各方向权重差异越大，同一向量对应的两个二次型乘积可能偏离长度四次方越多。对正比值 R 取倒数：</p>
+<div class="formula">\frac{4mM}{(m+M)^2}\le\frac1{R(\mathbf{x})}\le1,\qquad1-\frac{4mM}{(m+M)^2}=\left(\frac{M-m}{M+m}\right)^2.</div>
+<p>后面最速下降的收敛估计会用到这种由 m、M 决定的系数。这里先理解它是怎样从不等式得到的，不提前把一个代数恒等式当成已经证明的算法收敛定理。</p>
+</section>
+
+<section id="s8-review">
+<h2><small>Review / 第二章最后一节</small>五条不等式怎样连成一条线？</h2>
+<div class="table-wrap"><table><thead><tr><th>课件定理</th><th>识别特征</th><th>怎么用 / 掌握深度</th></tr></thead><tbody><tr><td>2.17 · 96 页</td><td>普通内积与两向量长度</td><td>重点掌握公式与线性相关等号；建议理解配方证明</td></tr><tr><td>2.18 · 96 页</td><td>三个内积里都出现同一个正定 A</td><td>建议学会识别、代入与等号；配方思路不变</td></tr><tr><td>2.19 · 97 页</td><td>左边普通内积，右边 A 与 A⁻¹ 配对</td><td>建议学会从 2.18 换元，等号改看 𝐱 与 A⁻¹𝐲</td></tr><tr><td>2.20 · 98 页</td><td>用 m、M 夹住单个二次型</td><td>重点掌握两组界，逆矩阵的倒数顺序不能错</td></tr><tr><td>2.21 · 98 页</td><td>同一个向量的 A 与 A⁻¹ 二次型相乘</td><td>建议理解结论、会代入；完整上界证明可第二遍学习</td></tr></tbody></table></div>
+<p>逻辑关系是：2.17 用普通平方长度配方；2.18 改用正定二次型配方；2.19 换一个输入向量；2.20 改到特征坐标逐项比较；2.21 的下界直接用 2.19，上界用特征值范围进一步限制两个因子的联系。</p>
+<div class="quiz"><strong>1. Cauchy–Schwarz 的等号只能在同向时成立吗？</strong><div><button data-feedback="正确。反向也线性相关；有零向量时也取等号。平方或绝对值形式不要求内积为正。">反向、零向量也可以</button><button data-feedback="漏掉了反向与零向量。等号条件是线性相关，不是只允许同向。">只能同向</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>2. ‖𝐱‖₂² 和 𝐱ᵀ𝐱 的关系是什么？</strong><div><button data-feedback="正确。二者都等于各分量平方之和；‖𝐱‖₂ 本身才需要再开根。">二者相等</button><button data-feedback="平方根对应 ‖𝐱‖₂，不是 ‖𝐱‖₂²。这里不要多开一次根。">前者是后者的平方根</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>3. A 的特征值在 [m,M] 内且 m&gt;0，A⁻¹ 的特征值在哪？</strong><div><button data-feedback="正确。正数取倒数会反转顺序：1/M 最小，1/m 最大。">[1/M, 1/m]</button><button data-feedback="顺序反了。试取 m=1、M=4，逆矩阵最小特征值是 1/4。">[1/m, 1/M]</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>4. 定理 2.19 的等号，应检查哪两个向量线性相关？</strong><div><button data-feedback="正确，因为送入定理 2.18 的第二个向量已经换成 A⁻¹𝐲。">𝐱 与 A⁻¹𝐲</button><button data-feedback="那是定理 2.18 的原等号条件；换元后必须对实际输入向量重新判断。">𝐱 与 𝐲</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>5. 乘积界两端的 (𝐱ᵀ𝐱)² 是长度的几次方？</strong><div><button data-feedback="正确。𝐱ᵀ𝐱 已是长度平方，再平方就是四次方。">四次方</button><button data-feedback="少算了一次平方。先有 𝐱ᵀ𝐱=‖𝐱‖₂²，外面还要再平方。">二次方</button></div><p class="feedback" aria-live="polite"></p></div>
+<details><summary>建议动笔 · 不看例子，检验一次等号与一次严格不等号</summary><p>取 A=diag(1,4)、𝐱=(1,1)ᵀ。先令 𝐲=(1,4)ᵀ，检查定理 2.19 应取等号。再令 𝐲=(1,1)ᵀ：左侧是 (1+1)²=4；右侧是 (1+4)(1+1/4)=25/4=6.25，严格大于左侧。原因是 𝐱=(1,1)ᵀ 与 A⁻¹𝐲=(1,1/4)ᵀ 不平行。</p><p>随后用同一 𝐱 检查定理 2.21：R=(25/4)/4=25/16，达到上界。不要把定理 2.19 的等号与定理 2.21 的上界等号混为一谈。</p><p class="s8-origin">补充教学例；课件 §8 没有编号例题。</p></details>
+<details><summary>课件覆盖、证明来源与作业页说明</summary><div class="table-wrap"><table><thead><tr><th>课件项目</th><th>本页处理</th></tr></thead><tbody><tr><td>96：定理 2.17</td><td>原结论、等号条件，分量与范数写法；完整补充配方证明</td></tr><tr><td>96：定理 2.18</td><td>正定矩阵形式及等号；补充二维解释、配方证明与不定矩阵反例</td></tr><tr><td>97：定理 2.19</td><td>原结论及换元证明详细展开；明确转置排版修正与引用编号说明</td></tr><tr><td>98：定理 2.20</td><td>A、A⁻¹ 两组谱界完整保留；补充证明、逆序解释、等号子空间</td></tr><tr><td>98：定理 2.21</td><td>上下界完整保留；补充逐步证明、等号分析、数值例与交互</td></tr><tr><td>99：教材作业列表</td><td>原页列 2.1—2.5、2.9—2.15、2.19、2.20、2.20、2.21、2.27、2.28、2.29、2.30；其中 2.20 重复，原样记录，不猜测缺题</td></tr></tbody></table></div><p>课件第 99 页题号对应陈开周教材习题，不能直接按本课件同号定理理解。题目与顺序需查教材原页，不能单凭题号分配知识点或虚构题目。本次不自动生成这些作业的整套答案。</p></details>
+<p>至此，当前第二章课件中实际展开的 §1—§8 已全部生成。下一阶段可先复习“梯度与 Taylor → 正定二次函数 → 最优性与凸性 → 本节估计工具”，再进入算法；不必为背完所有补充证明而停住。</p>
+<div class="bottom-nav"><a href="#s8-start">↑ 第八节开头</a><a href="#s8-spectrum">重看最常用的特征值界 →</a></div>
+</section>
+
+<section id="roadmap"><h2><small>Next / 全章学习路线</small>后面每一块，将用这些基础解决什么？</h2><p>截至 2026-11-03，当前课件中实际展开的 §1—§8 均已生成。本次补齐第八节重要不等式，前七节教学原文保持不变。新增内容使用粗体向量、易辨识的英文字体与本地数学字库；可按下表返回各节复习。</p><div class="table-wrap"><table><thead><tr><th>内容</th><th>要解决的问题</th><th>课件位置 / 状态</th></tr></thead><tbody><tr><td>范数、集合与序列、等值面</td><td>怎样度量误差、描述极限、阅读函数几何</td><td>第 3—14 页 · 本次已展开</td></tr><tr><td>多元函数及其导数</td><td>可微性、梯度、方向导数、Hessian 与 Taylor 展开</td><td>第 15—39 页 · <a href="#s4-start">第四节已新增</a></td></tr><tr><td>二次函数</td><td>二次型、正定性、椭球等值面与解析解</td><td>第 40—50 页 · <a href="#s5-start">第五节已新增</a></td></tr><tr><td>无约束最优性条件</td><td>驻点、必要条件、充分条件与可行方向</td><td>第 51—62 页 · <a href="#s6-start">第六节已新增</a></td></tr><tr><td>凸集、凸函数与凸规划</td><td>为什么凸问题的局部最优就是全局最优</td><td>第 63—95 页 · <a href="#s7-start">第七节已新增</a></td></tr><tr><td>重要不等式</td><td>Cauchy–Schwarz、正定矩阵诱导不等式与谱界</td><td>第 96—98 页 · <a href="#s8-start">第八节已补齐</a></td></tr></tbody></table></div><p class="caption">课件第 2 页目录还列出了“下降迭代算法及其收敛性”，当前 99 页 PDF 中未见对应的独立展开部分。本教材暂不据此虚构课件内容。第 99 页列有教材作业题号，原题需以相应教材为准。</p><div class="bottom-nav"><a href="chapter01.html">← 第一章</a><a href="#norm">回到范数，开始学习 ↑</a></div></section>
+<footer>依据：<span class="source-local">第二章原始课件<small>（本地参考资料）</small></span>。本页为重写讲解，原课件保持不变。公式采用本地 KaTeX 0.16.11；图形采用原生 SVG。主题切换、公式复制、折叠证明与自测沿用公共脚本。当前详细内容：§1—§8。</footer>
+</main></div></body></html>

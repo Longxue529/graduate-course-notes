@@ -1,0 +1,13 @@
+/* New material only. KaTeX keeps its own internal mathematical font families. */
+section[id^="s8-"]{font-family:Cambria,Georgia,"Microsoft YaHei","PingFang SC",serif}
+section[id^="s8-"] button,section[id^="s8-"] select{font-family:inherit}
+section[id^="s8-"] .lab svg text{font-family:Cambria,Georgia,"Microsoft YaHei",serif;font-size:14px}
+.s8-priority{padding:17px 21px;border-left:3px solid var(--warm);background:var(--soft);margin:20px 0}
+.s8-origin{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.s8-toc{display:flex;flex-wrap:wrap;gap:9px 18px;margin:22px 0;font-size:15px}
+.s8-step{border-left:2px solid var(--line);padding-left:20px;margin:22px 0}
+section[id^="s8-"] .metrics strong{font-family:Cambria,Georgia,"Microsoft YaHei",serif;font-variant-numeric:tabular-nums}
+.s8-legend{font-size:14px;display:flex;gap:12px 25px;flex-wrap:wrap}
+.s8-legend span::before{content:"";display:inline-block;width:22px;border-top:3px solid var(--accent);margin-right:8px;vertical-align:middle}
+.s8-legend .warm::before{border-color:var(--warm);border-top-style:dashed}
+@media(max-width:680px){.s8-step{padding-left:12px}section[id^="s8-"] .lab{padding:15px}}

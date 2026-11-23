@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第09讲 · 网络衰减与功率基准</title><link rel="stylesheet" href="../assets/vendor/katex/katex.min.css"><link rel="stylesheet" href="../assets/css/course.css"><script defer src="../assets/vendor/katex/katex.min.js"></script><script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script><script defer src="../assets/js/course.js"></script><link rel="stylesheet" href="../../../portal/reader.css"></head><body><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">高等微波网络</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回高等微波网络章节目录">← 课程目录</a><header><a class="brand" href="../index.html">μ / 微波网络 <small>交互式教材</small></a><span>09 / 网络衰减与功率基准</span><button id="theme">切换主题</button></header><div class="reading-progress" id="progress"></div><div class="layout"><nav aria-label="本讲目录"><p class="eyebrow">LECTURE 09</p><h3>网络衰减与功率基准</h3><a href="#start">目标与约定</a><a href="#definition">1. 衰减首先是一个有基准的功率比</a><a href="#matched">2. 匹配系统：从波方程推导工作衰减</a><a href="#insertion">3. 失配系统：把源与负载的反馈一起求解</a><a href="#negative">4. 负插入衰减与“入射功率变大”的佯谬</a><a href="#normalization">5. 归一化与工程应用：读懂测试条件</a><a href="#sources">总结与来源</a><a href="../index.html">← 课程地图</a></nav><main><section id="start" class="hero"><p class="eyebrow">高等微波网络 / 第 09 讲</p><h1>网络衰减：功率基准、失配与工程结果</h1><p class="lead">同一个滤波器，接在不同源和负载之间，可以表现出不同的系统衰减。用同一个功率账本区分反射、耗散和匹配改善。</p><div class="objectives"><h3>学习目标</h3><p>明确工作与插入衰减的功率基准；从源负载波方程推导完整表达；解释负插损、循环功率和重归一化；分析谐波滤波器的系统失配。</p></div><p class="source">主要依据：<span class="source-local">09.网络衰减ok.pdf<small>（本地参考资料）</small></span>。核心内容保持课件顺序；基础推导与带数值例题标注为教学补充。</p><div class="callout"><strong>本讲统一约定</strong><p>时间因子 exp(+jωt)，RMS 相量，所有端口电流流入网络；ABCD 使用 [V₁,I₁]ᵀ = A[V₂,−I₂]ᵀ。除特别说明，参考阻抗为正实数，波变量单位 √W，净输入功率为 |a|²−|b|²；转置 T 与共轭转置 † 不混用。课件使用峰值相量时的 1/2 因子已换算。</p></div></section><section id="definition"><h2>1. 衰减首先是一个有基准的功率比</h2>
+<p class="source">课件 pp.3–5；基础回顾：RMS 功率、幅度与功率的 dB 换算。</p>
+<p>滤波器在网络分析仪上测出“50 dB 衰减”，接入发射机却只减少几 dB，未必是滤波器失效。仪器与实际系统可能使用不同的源阻抗、负载阻抗和功率基准。本讲始终先定义两个功率，再计算它们的比。</p>
+<p>保持源模型、负载、连接参考面与频率不变。插入前负载吸收功率记为 P₀，插入二端口后记为 Pᴸ，定义</p>
+\[L_i=10\log_{10}\frac{P_0}{P_L}\quad(\mathrm{dB}).\]
+<p>这里“衰减”取正表示负载功率减少，取负表示插入网络后功率增加。负插入衰减并不自动说明网络有源，因为插入前的直连系统可能严重失配。</p>
+<div class="recap"><span class="tag">课件术语与常用增益的对应</span><p>课件把源、负载都对选定参考阻抗匹配时的插入衰减称为“工作衰减” Lₐ。其他教材中的“工作功率增益”可能以网络净输入功率为基准，不能只凭名称互换。本文另定义换能功率增益 Gᴛ=Pᴸ/Pavs，其中 Pavs 是源资用功率，并始终写出基准。</p></div>
+<figure><svg viewBox="0 0 720 200" role="img" aria-label="插入前保持相同源负载，插入后加入二端口网络"><g fill="none" stroke="#176e9b" stroke-width="2"><rect x="30" y="25" width="110" height="50" rx="8"/><path d="M140 50H580"/><rect x="580" y="25" width="110" height="50" rx="8"/><rect x="30" y="120" width="110" height="50" rx="8"/><path d="M140 145H280M440 145H580"/><rect x="280" y="120" width="160" height="50" rx="8"/><rect x="580" y="120" width="110" height="50" rx="8"/></g><g text-anchor="middle"><text x="85" y="57">相同源</text><text x="635" y="57">负载 P₀</text><text x="85" y="152">相同源</text><text x="360" y="152">二端口 S</text><text x="635" y="152">负载 Pᴸ</text><text x="360" y="32">插入前：指定的直连基准</text></g></svg><figcaption>改变归一化只改变参数表示；若改变了直连基准，所比较的衰减也会改变。</figcaption></figure>
+<p>功率比用 10log₁₀；只有当功率与同一规范下的幅度模平方成正比时，才可以换成 20log₁₀。不同阻抗的电压幅度直接相除，通常不能当作功率比。</p>
+<!-- figure-atlas:definition:begin --><div class="courseware-atlas"><h3>课件图解 · 对照本节阅读</h3><p class="source">本节选取的关键图例；原图符号和适用条件请结合各图下方说明。</p><figure class="courseware-figure atlas-figure" id="plate-09-04" data-source-page="4"><div class="figure-heading"><span class="tag">课件原图 · p.4</span><strong>带源、二端口与负载的功率比较基准</strong></div><span class="source-local"><img src="../assets/images/courseware/atlas/ch09-p04.png" width="1440" height="924" alt="带源、二端口与负载的功率比较基准，课件第4页" loading="lazy" decoding="async"><small>（本地参考资料）</small></span><figcaption>来源：<span class="source-local">09.网络衰减ok.pdf，第 4 页<small>（本地参考资料）</small></span> · <span class="source-local">查看大图 ↗<small>（本地参考资料）</small></span></figcaption><p class="figure-reading"><strong>读图提示</strong>　衰减首先比较同一固定源负载下插入网络前后的负载功率。图中的物理系统不能仅用单个 |S₂₁| 就概括所有失配条件。</p></figure></div><!-- figure-atlas:definition:end --></section><section id="matched"><h2>2. 匹配系统：从波方程推导工作衰减</h2>
+<p class="source">课件 pp.7–14。两端使用相同正实参考阻抗 R，源与负载均匹配。</p>
+<h3>2.1 源不是被动负载：必须有独立激励项</h3>
+<p>源产生的独立入射波幅记 E，单位 √W；源的反射系数为 Γg，负载反射系数为 Γᴸ。方向关系为</p>
+\[a_1=E+\Gamma_gb_1,\qquad a_2=\Gamma_Lb_2.\]
+<p>当 Γg=Γᴸ=0，a₁=E、a₂=0。直连时 b₂=E，全部入射功率进入负载，所以 P₀=|E|²。插入二端口后，由 b₂=S₂₁a₁+S₂₂a₂ 得 b₂=S₂₁E，故 Pᴸ=|S₂₁|²|E|²。</p>
+\[\boxed{L_a=10\log_{10}\frac1{|S_{21}|^2}=-20\log_{10}|S_{21}|}.\]
+<p>本文波变量是 RMS 归一化，因此功率没有额外 1/2；课件采用峰值波幅时两个功率都带 1/2，取比后仍得到同一个衰减式。</p>
+<h3>2.2 反射损耗与实际耗散的区分</h3>
+<p>在端口 2 匹配条件下，源端入射功率为 |E|²，反射功率为 |S₁₁|²|E|²，网络净输入功率为 (1−|S₁₁|²)|E|²。于是把同一功率比乘除 1−|S₁₁|²：</p>
+\[L_a=10\log_{10}\frac1{1-|S_{11}|^2}
++10\log_{10}\frac{1-|S_{11}|^2}{|S_{21}|^2}.\]
+<p>第一项对应反射导致未进入网络的功率；第二项比较净进入网络与最终到负载的功率。在仅有这两个观测功率端口的无耗网络中，|S₁₁|²+|S₂₁|²=1，第二项为零。若有隐藏端口或辐射，第二项还可能包含功率泄漏，不能全部解释为导体发热。完全反射等退化情况会出现无穷或 0/0，应回到功率定义取极限。</p>
+<h3>完整计算例：相同的 3 dB 不一定有相同温升</h3>
+<p>教学自设：一件无耗器件有 |S₁₁|²=0.5、|S₂₁|²=0.5，Lₐ=3.010 dB，衰减全来自反射。另一件匹配衰减器 S₁₁=0、|S₂₁|²=0.5，同样 Lₐ=3.010 dB，但输入功率的一半耗散在器件内部。在 10 W 入射下，两者到负载均为 5 W，后者需要处理 5 W 热量；前者需要源或隔离器处理返回的 5 W。</p>
+</section><section id="insertion"><h2>3. 失配系统：把源与负载的反馈一起求解</h2>
+<p class="source">课件 pp.16–20，衔接第 08 讲的节点方程。</p>
+<h3>3.1 插入前的功率基准也受多次反射影响</h3>
+<p>两端直接连接时，a₁=b₂、b₁=a₂；负载关系 a₂=Γᴸb₂ 代入源关系：</p>
+\[b_{2,0}=E+\Gamma_g\Gamma_Lb_{2,0}
+\quad\Longrightarrow\quad b_{2,0}=\frac{E}{1-\Gamma_g\Gamma_L}.\]
+\[P_0=(1-|\Gamma_L|^2)\frac{|E|^2}{|1-\Gamma_g\Gamma_L|^2}.\]
+<p>若两端参考面之间本来含有一段线，其传播相位必须计入直连基准，不能在移除器件时无意改变总连接长度。上式假定“直连”在已定义的参考面处为理想零长度连接。</p>
+<h3>3.2 插入后的四条方程与消元</h3>
+\[b_1=S_{11}a_1+S_{12}a_2,\quad b_2=S_{21}a_1+S_{22}a_2,\quad a_1=E+\Gamma_gb_1,\quad a_2=\Gamma_Lb_2.\]
+<p>先代入负载条件，得到 b₂=S₂₁a₁/(1−S₂₂Γᴸ)。再用 b₁=Γin a₁、a₁=E/(1−ΓgΓin)，其中 Γin=S₁₁+S₁₂S₂₁Γᴸ/(1−S₂₂Γᴸ)。合并分母：</p>
+\[\Delta=(1-S_{11}\Gamma_g)(1-S_{22}\Gamma_L)-S_{12}S_{21}\Gamma_g\Gamma_L,\qquad b_2=\frac{S_{21}E}{\Delta}.\]
+\[P_L=(1-|\Gamma_L|^2)\frac{|S_{21}|^2|E|^2}{|\Delta|^2}.\]
+<p>由 P₀/Pᴸ，独立源幅度和负载吸收因子同时约去：</p>
+\[\boxed{L_i=20\log_{10}\left|\frac{\Delta}{S_{21}(1-\Gamma_g\Gamma_L)}\right|}
+=L_a+20\log_{10}\left|\frac{\Delta}{1-\Gamma_g\Gamma_L}\right|.\]
+<p>这是课件的 Lᵢ=Lₐ+ΔLₐ。修正项可以正也可以负，因为它包含整个系统的相干反射。Γg=Γᴸ=0 时 Δ=1，公式回到 Lᵢ=Lₐ，是最直接的极限检查。若负载完全不吸收功率、S₂₁=0 或分母奇异，必须回到原始功率与边界条件，不能把约分后的式子用于 0/0。</p>
+<h3>3.3 与源资用功率核对</h3>
+<p>以同一个实参考阻抗 R，戴维宁开路电压 Vg、源阻抗 Zg 满足 Re Zg&gt;0。由电压电流关系可得 E=Vg√R/(Zg+R)、Γg=(Zg−R)/(Zg+R)，从而</p>
+\[P_{\mathrm{avs}}=\frac{|V_g|^2}{4\Re Z_g}=\frac{|E|^2}{1-|\Gamma_g|^2},\qquad
+G_T=\frac{P_L}{P_{\mathrm{avs}}}=\frac{(1-|\Gamma_g|^2)(1-|\Gamma_L|^2)|S_{21}|^2}{|\Delta|^2}.\]
+<p>无源器件与无源终端应满足 Gᴛ≤1，但 Lᵢ 不一定非负。一个检查“有没有创造能量”，另一个检查“比直连改善了多少”，两者基准不同。</p>
+<h3>带数值例：完整反馈与直接计算</h3>
+<p>教学自设：S₁₁=0.1、S₂₂=0.2、S₁₂=S₂₁=0.6，Γg=0.2、Γᴸ=0.5、E=1√W。第 08 讲已求出 Δ=0.846、b₂=0.709220。于是 Pᴸ=0.75×0.709220²=0.377244 W；P₀=0.75/0.9²=0.925926 W。</p>
+\[L_i=10\log_{10}(0.925926/0.377244)\approx3.8996\,\mathrm{dB},\qquad L_a=-20\log_{10}0.6\approx4.4370\,\mathrm{dB}.\]
+<p>源资用功率为 1/(1−0.2²)=1.041667 W，Gᴛ≈0.36215，低于 1。以功率直接求比和以 S 参数公式计算一致。</p>
+<!-- figure-atlas:insertion:begin --><div class="courseware-atlas"><h3>课件图解 · 对照本节阅读</h3><p class="source">本节选取的关键图例；原图符号和适用条件请结合各图下方说明。</p><figure class="courseware-figure atlas-figure" id="plate-09-16" data-source-page="16"><div class="figure-heading"><span class="tag">课件原图 · p.16</span><strong>失配系统插入前的多次往返</strong></div><span class="source-local"><img src="../assets/images/courseware/atlas/ch09-p16.png" width="1440" height="924" alt="失配系统插入前的多次往返，课件第16页" loading="lazy" decoding="async"><small>（本地参考资料）</small></span><figcaption>来源：<span class="source-local">09.网络衰减ok.pdf，第 16 页<small>（本地参考资料）</small></span> · <span class="source-local">查看大图 ↗<small>（本地参考资料）</small></span></figcaption><p class="figure-reading"><strong>读图提示</strong>　Γg 与 ΓL 同时非零时，直连本身就有重复反射，基准功率含分母 |1−ΓgΓL|²，不能继续用匹配时的 |E|² 代替。</p></figure></div><!-- figure-atlas:insertion:end --></section><section id="negative"><h2>4. 负插入衰减与“入射功率变大”的佯谬</h2>
+<p class="source">课件 pp.22–33。</p>
+<h3>4.1 匹配不是要求器件自身 S₁₁=0</h3>
+<p>令源匹配 Γg=0，负载失配。要求加载后 Γin=0，而非裸器件 S₁₁=0：</p>
+\[S_{11}+\frac{S_{12}S_{21}\Gamma_L}{1-S_{22}\Gamma_L}=0.\]
+<p>对无耗二端口，酉性可将此条件化为 S₂₂=Γᴸ*。一种推导是从加载后反射为零出发，能量守恒给 Pᴸ=|E|²；另一方面 |S₂₁|²=1−|S₂₂|²，代入负载功率式，要求</p>
+\[(1-|\Gamma_L|^2)(1-|S_{22}|^2)=|1-S_{22}\Gamma_L|^2.\]
+<p>展开右边并移项，得到</p>
+\[|S_{22}-\Gamma_L^*|^2=0,\qquad S_{22}=\Gamma_L^*.\]
+<p>这也可视作从网络右端向负载做共轭匹配。没有损耗的条件至关重要；有耗网络即使匹配，负载也未必获得全部源资用功率。</p>
+<h3>4.2 用一个能量账本解开佯谬</h3>
+<p>教学自设：Γᴸ=0.6，E=1√W，选无耗互易网络</p>
+\[\mathbf S=\begin{bmatrix}-0.6&0.8\\0.8&0.6\end{bmatrix},\qquad
+\mathbf S^T\mathbf S=\mathbf I.\]
+<p>直接连接时负载吸收 P₀=1−0.6²=0.64 W。插入后 b₂=0.8/(1−0.6×0.6)=1.25，a₂=0.75；b₁=−0.6+0.8×0.75=0，源端没有反射。</p>
+<table><tr><th>量</th><th>直连</th><th>插入后</th></tr><tr><td>到负载的入射功率</td><td>1 W</td><td>1.5625 W</td></tr><tr><td>负载返回的功率</td><td>0.36 W</td><td>0.5625 W</td></tr><tr><td>负载净吸收</td><td>0.64 W</td><td>1 W</td></tr><tr><td>源端返回功率</td><td>0.36 W</td><td>0 W</td></tr></table>
+<p>负载处单向入射功率大于源净提供的 1 W，是因为该参考面上存在循环往返的波。能量守恒检查净功率差：1.5625−0.5625=1 W。不能把同一能量的重复通过计为多次产生。</p>
+\[L_i=10\log_{10}(0.64/1)=-1.9382\,\mathrm{dB},\qquad G_T=1.\]
+<p>负插入衰减量化了失配改善，不是功率放大。这与第 01 讲相干联合激励时“单个波幅超过 1”的现象同样提醒我们：必须明确完整功率边界。</p>
+<!-- figure-atlas:negative:begin --><div class="courseware-atlas"><h3>课件图解 · 对照本节阅读</h3><p class="source">本节选取的关键图例；原图符号和适用条件请结合各图下方说明。</p><figure class="courseware-figure atlas-figure" id="plate-09-22" data-source-page="22"><div class="figure-heading"><span class="tag">课件原图 · p.22</span><strong>无耗匹配网络连接失配负载</strong></div><span class="source-local"><img src="../assets/images/courseware/atlas/ch09-p22.png" width="1440" height="924" alt="无耗匹配网络连接失配负载，课件第22页" loading="lazy" decoding="async"><small>（本地参考资料）</small></span><figcaption>来源：<span class="source-local">09.网络衰减ok.pdf，第 22 页<small>（本地参考资料）</small></span> · <span class="source-local">查看大图 ↗<small>（本地参考资料）</small></span></figcaption><p class="figure-reading"><strong>读图提示</strong>　网络输入无反射不要求负载自身 ΓL 为零。无耗网络可以通过阻抗变换改善匹配，使负载功率高于直连基准。</p></figure><figure class="courseware-figure atlas-figure" id="plate-09-33" data-source-page="33"><div class="figure-heading"><span class="tag">课件原图 · p.33</span><strong>插入前后入射、反射与负载功率账本</strong></div><span class="source-local"><img src="../assets/images/courseware/atlas/ch09-p33.png" width="1440" height="924" alt="插入前后入射、反射与负载功率账本，课件第33页" loading="lazy" decoding="async"><small>（本地参考资料）</small></span><figcaption>来源：<span class="source-local">09.网络衰减ok.pdf，第 33 页<small>（本地参考资料）</small></span> · <span class="source-local">查看大图 ↗<small>（本地参考资料）</small></span></figcaption><p class="figure-reading"><strong>读图提示</strong>　逐行比较同一源模型下的前向波功率、返回功率和负载净功率。两条单向功率可同时增大，只有差值代表净流入负载；原图1/2为峰值约定。</p></figure></div><!-- figure-atlas:negative:end --></section><section id="normalization"><h2>5. 归一化与工程应用：读懂测试条件</h2>
+<p class="source">课件 p.34、pp.36–40。</p>
+<h3>5.1 改参考阻抗不会改变已存在的物理功率</h3>
+<p>课件 p.34 提出对源、负载分别归一化的表示。若源、负载是正实电阻，可以选各端口参考阻抗等于它们，使外部终端的波反射系数为零。但两个端口的参考阻抗通常不同，此时“移除网络后直接连接”的 S 矩阵一般<strong>不是单位透射</strong>。因此重归一化后裸网络的 −20log|S₂₁′| 与原来定义的插入衰减不能不加条件地数值等同。</p>
+<p>始终保留原直连基准的换能增益 Gᴛ₀：</p>
+\[L_i=10\log_{10}\frac{G_{T0}}{G_T}
+=-10\log_{10}G_T+10\log_{10}G_{T0}.\]
+<p>例：50 Ω 源直连 200 Ω 负载，Gᴛ₀=4×50×200/250²=0.64。理想匹配器插入后 Gᴛ=1，其新参考下的匹配传输功率为 1；Lᵢ仍是 −1.9382 dB，而不是 0 dB。差异来自保留了同一个物理直连基准。对于复参考阻抗，须采用第 04 讲明确定义的功率波，电压反射与功率反射更不能混为一谈。</p>
+<h3>5.2 为什么发射机谐波抑制度可能远低于 VNA 曲线？</h3>
+<p>VNA 的测试端口通常在扫频范围内接近参考阻抗，测得 Lₐ≈−20log|S₂₁|。发射机输出网络却可能只在基波处匹配；谐波处 Γg 可接近单位圆。若负载匹配 Γᴸ=0：</p>
+\[L_i=L_a+20\log_{10}|1-S_{11}\Gamma_g|.\]
+<p>反射式低通滤波器在阻带内常有 |S₁₁|≈1。如果源端反射相位使 S₁₁Γg 接近 1，修正项为很大的负数，就能抵消很大部分仪器测得的衰减。</p>
+<p>教学自设数值：令 |S₂₁|=10⁻²·⁵，Lₐ=50 dB；采用实数 S₁₁=√(1−10⁻⁵)，Γg≈0.995538，令它们相位同向，则 |1−S₁₁Γg|≈0.0044668，修正项约 −47 dB，Lᵢ约为 3 dB。这是理想线性频点模型，不是对具体发射机故障的诊断。</p>
+<p>工程上应测量或建模谐波处的源阻抗，包含互连线的相位，并核查线性范围、功率容量、温升和旁路耦合。吸收式滤波器通过耗散降低相关反射反馈，可以改善系统一致性，但代价是热耗散；不能只因为名称中有“吸收”就假定任何频率都匹配。高通/低通或带通/低通级联时，也应使用第 07、08 讲的反馈公式，不能把孤立器件的 dB 曲线逐点直接相加。</p>
+<details><summary>概念自测：无源网络的插入衰减可以为负吗？</summary><p>可以，若直连时失配，插入无源匹配器可能提高负载功率。应同时检查相对于源资用功率的 Gᴛ≤1。</p></details>
+<details><summary>计算自测：匹配系统中 |S₂₁|=0.1，工作衰减是多少？</summary><p>功率比为 0.01，Lₐ=−20log₁₀0.1=20 dB。若用 10log 幅度会错误地得到 10 dB。</p></details>
+<details><summary>工程自测：换一根线后阻带抑制波动，首先查什么？</summary><p>查该频率的源负载反射与线长造成的往返相位，比较完整反馈分母；同时排查实际线损、校准和旁路路径。单独的 S₂₁ 幅度不足以预测系统结果。</p></details>
+</section><section id="sources"><h2>本讲总结与课件对应</h2><p>先写功率基准，再求复幅响应，最后取功率比。工作衰减来自匹配测试条件，插入衰减保留实际源、负载与直连基准；循环的单向功率不能代替跨边界的净功率。</p><table><tr><th>原课件</th><th>正文覆盖</th></tr><tr><td>pp.3–5</td><td>衰减定义、匹配与实际系统的术语</td></tr><tr><td>pp.7–14</td><td>源负载模型、工作衰减及反射/耗散分解</td></tr><tr><td>pp.16–20</td><td>插入前后波方程与一般插入衰减</td></tr><tr><td>pp.22–33</td><td>匹配条件、负插损、循环功率和能量核算</td></tr><tr><td>p.34</td><td>重归一化表示与直连基准澄清</td></tr><tr><td>pp.36–40</td><td>谐波滤波、实际源失配、吸收式滤波与级联</td></tr></table><p class="source">课件部分页标题误写“三、工作衰减”，按其实际内容归入“插入衰减”。所有 1/2 功率因子已从峰值波幅换为 RMS。课件 p.34 的“等价”限定为物理功率的一致表达，不能抹掉插入前基准。</p><div class="flow"><a href="chapter-08.html">← 第 08 讲</a><a href="chapter-10.html">第 10 讲 →</a></div></section><footer>高等微波网络 · 第 09 讲 · 离线教材</footer></main><aside><p class="eyebrow">阅读手边卡</p><h3>先检查条件</h3><p>端口方向和顺序<br>波变量归一化<br>矩阵维度与乘法次序<br>参考面与终端条件</p><hr><p>无耗 ≠ 无源<br>互易 ≠ 端口交换对称<br>转置 ≠ 共轭转置</p><span class="source-local">打开原课件 ↗<small>（本地参考资料）</small></span></aside></div></body></html>

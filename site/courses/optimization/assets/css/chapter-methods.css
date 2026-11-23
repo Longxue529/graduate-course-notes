@@ -1,0 +1,19 @@
+body{font-family:Cambria,Georgia,"Microsoft YaHei","PingFang SC",serif}
+button,select,input,textarea{font-family:inherit}
+.priority{border-left:3px solid var(--warm);background:var(--soft);padding:17px 22px;margin:22px 0}
+.origin{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.unit-nav{display:flex;gap:9px 18px;flex-wrap:wrap;margin:20px 0;font-size:15px}
+.board-step{border-left:2px solid var(--line);padding-left:20px;margin:22px 0}
+.algorithm{background:var(--soft);padding:18px 24px;border:1px solid var(--line);border-radius:6px}
+.algorithm li{margin:9px 0}
+.lab svg text{font-family:Cambria,Georgia,"Microsoft YaHei",serif;font-size:14px}
+.lab .metrics strong{font-family:Cambria,Georgia,"Microsoft YaHei",serif;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px 25px;flex-wrap:wrap;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:23px;border-top:3px solid var(--accent);vertical-align:middle;margin-right:8px}
+.legend .warm::before{border-color:var(--warm);border-top-style:dashed}
+.iteration-table td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.symbol-table td:first-child{min-width:110px}
+.caution{border-color:var(--warm)}
+aside{max-height:calc(100vh - 120px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:680px){aside{max-height:none;overflow:visible}.board-step{padding-left:12px}.lab{padding:16px}.algorithm{padding:13px 16px}}
+@media print{aside,header,.lab input,.lab select,.formula button{display:none}.layout{display:block;max-width:none;padding:0}body{background:white;color:black}details{break-inside:avoid}.formula{overflow:visible}}

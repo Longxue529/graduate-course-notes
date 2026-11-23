@@ -1,0 +1,26 @@
+/* RMS power waves; exp(+j omega t); SI internally. Pure functions are shared by tests. */
+(function(root){
+const C=299792458;
+function wave(fGHz,lengthMm,dMm,m){const f=fGHz*1e9,a=.02286,fc=C*m/(2*a),k=2*Math.PI*f/C,kc=m*Math.PI/a;const propagating=f>fc;const q=Math.sqrt(Math.abs(k*k-kc*kc));return{fc:fc/1e9,propagating,beta:propagating?q:null,alpha:propagating?null:q,lambda:propagating?2*Math.PI/q*1000:null,theta:propagating?q*(lengthMm+dMm)/1000*180/Math.PI:null};}
+function matrix(kind){const a=kind==='2'?[[0,0],[1,0]]:kind==='both'?[[1,0],[1,0]]:kind==='quad'?[[1,0],[0,1]]:[[1,0],[0,0]];const b=[[.6*a[0][0]-.8*a[1][1],.6*a[0][1]+.8*a[1][0]],[.6*a[1][0]-.8*a[0][1],.6*a[1][1]+.8*a[0][0]]];const power=v=>v.reduce((s,z)=>s+z[0]**2+z[1]**2,0);return{a,b,pin:power(a),pout:power(b)};}
+root.CourseModels={wave,matrix};if(typeof module!=='undefined')module.exports=root.CourseModels;
+if(typeof document==='undefined')return;
+const $=id=>document.getElementById(id);const fmt=n=>n.toFixed(2);const metric=(label,value)=>`<div class="metric">${label}<b>${value}</b></div>`;
+try{if(localStorage.getItem('microwave-theme')==='dark')document.body.classList.add('dark');}catch(e){}
+$('theme')?.addEventListener('click',()=>{document.body.classList.toggle('dark');try{localStorage.setItem('microwave-theme',document.body.classList.contains('dark')?'dark':'light');}catch(e){}});
+if(root.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:true,strict:'warn'});
+function updateMatrix(){const k=$('excitation').value,r=matrix(k);const z=v=>`${fmt(v[0])}${v[1]<0?' − ':' + '}${fmt(Math.abs(v[1]))}j`;$('matrix-result').innerHTML=metric('b₁ / √W',z(r.b[0]))+metric('b₂ / √W',z(r.b[1]))+metric('入射 / 出射功率',`${fmt(r.pin)} / ${fmt(r.pout)} W`);$('matrix-explain').textContent=k==='1'?'端口 2 无入射波。此时输出直接读出 S 的第一列，输出功率为 0.36 + 0.64 = 1 W。':k==='2'?'端口 1 无入射波。此时输出读出第二列，而不是第二行。':k==='both'?'两个端口的出射波均为 0.6 + 0.8j。每侧输出 1 W，总输出 2 W，等于总输入。':'端口 1 输出 −0.2，端口 2 输出 1.4j。功率为 0.04 + 1.96 = 2 W；一侧波幅大于 1 不意味着网络有源。';}
+if($('excitation')){$('excitation').addEventListener('change',updateMatrix);updateMatrix();}
+function updateWave(){const f=+$('freq').value,l=+$('length').value,d=+$('distance').value,m=+$('mode').value,r=wave(f,l,d,m);$('f-label').textContent=f.toFixed(1);$('l-label').textContent=l;$('d-label').textContent=d;
+const path=Array.from({length:201},(_,i)=>{let x=i/200;return`${i?'L':'M'}${60+x*580},${105-65*Math.sin(m*Math.PI*x)}`;}).join(' ');
+$('mode-svg').innerHTML=`<rect x="1" y="1" width="698" height="218" rx="9" fill="#f3f7fa"/><path d="M60 30V180M640 30V180" stroke="#7a8fa3" stroke-width="6"/><path d="M60 105H640" stroke="#aebdca" stroke-dasharray="5 5"/><path d="${path}" fill="none" stroke="#117f91" stroke-width="3"/><text x="60" y="205">x = 0</text><text x="580" y="205">x = a</text><text x="285" y="25">Eᵧ / E₀ · TE${m}0</text><text x="17" y="45">+1</text><text x="20" y="175">−1</text>`;
+$('wave-result').innerHTML=metric('截止频率',`${r.fc.toFixed(3)} GHz`)+metric('当前状态',r.propagating?'传播':'截止 / 倏逝')+(r.propagating?metric('波导波长',`${r.lambda.toFixed(2)} mm`)+metric('β',`${r.beta.toFixed(2)} rad/m`)+metric('S₂₁ 相位（解缠）',`${(-r.theta).toFixed(2)}°`)+metric('|S₂₁| / |S₁₁|','1 / 0'):metric('衰减常数 α',`${r.alpha.toFixed(2)} m⁻¹`));
+$('reference-svg').innerHTML=`<rect width="700" height="120" rx="9" fill="#f3f7fa"/><path d="M90 65H610" stroke="#176e9b" stroke-width="3"/><path d="M${280-3*d} 25V90M280 25V90M610 25V90" stroke="#798b9c" stroke-dasharray="4 4"/><text x="${Math.max(20,210-3*d)}" y="22">${d===0?"新/旧参考面 1 重合":"新参考面 1"}</text>${d===0?"":'<text x="230" y="45">器件端口 1</text>'}<text x="555" y="22">端口 2</text><text x="135" y="105">d₁ = ${d} mm</text><text x="370" y="105">ℓ = ${l} mm</text><text x="320" y="55">轴向 +z →（示意，不按比例）</text>`;
+$('wave-explain').textContent=r.propagating?`均匀段以本模式匹配，传输幅度保持 1。总传播长度为 ${l+d} mm，相移随频率和参考面一起改变。场剖面的正负表示方向相反，并不是负功率。`:'此模式没有实数传播波长，不显示传播功率波 S 参数。图中横向场型仍是该模态形状，但沿轴向须使用指数衰减/增长解，并结合边界条件。';}
+if($('freq')){for(const id of ['freq','length','distance','mode'])$(id).addEventListener('input',updateWave);updateWave();}
+if($('catalog')&&root.COURSE){$('catalog').innerHTML=COURSE.map(c=>`<article class="card ${c.ready?'ready':''}"><span class="eyebrow">LECTURE ${c.id} · ${c.pages} 页</span><h3>${c.title}</h3><p>${c.goal}</p><span class="status">${c.ready?'教学正文 · 已可阅读':'已完成结构分析 · 教材待编写'}</span><a href="${c.ready?'chapters/chapter-'+c.id+'.html':'courseware/'+encodeURIComponent(c.file)}">${c.ready?'开始学习 →':'阅读原课件 ↗'}</a></article>`).join('');}
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
+function activeSection(){let chosen=links[0];for(const a of links){const section=document.querySelector(a.hash);if(section&&section.getBoundingClientRect().top<=155)chosen=a;}links.forEach(a=>a.classList.toggle('active',a===chosen));}
+addEventListener('scroll',activeSection,{passive:true});activeSection();
+function progress(){const el=$('progress');if(el){const max=document.documentElement.scrollHeight-innerHeight;el.style.width=(max>0?100*scrollY/max:100)+'%';}}addEventListener('scroll',progress,{passive:true});progress();
+})(typeof window==='undefined'?globalThis:window);

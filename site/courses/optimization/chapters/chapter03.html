@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第3章 · 下降迭代与一维搜索 | 工程优化方法</title><link rel="stylesheet" href="../assets/vendor/katex.min.css"><link rel="stylesheet" href="../assets/css/textbook.css"><link rel="stylesheet" href="../assets/css/chapter-methods.css"><script defer src="../assets/vendor/katex.min.js"></script><script defer src="../assets/js/textbook.js"></script><script defer src="../assets/js/optimization-methods.js"></script><script defer src="../assets/js/chapter03.js"></script><link rel="stylesheet" href="../../../portal/reader.css"></head><body><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header><div><strong>工程优化方法</strong><span>交互式教材 / 第3章</span></div><button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button></header>
+<div class="layout"><aside><div class="label">Chapter 03</div><nav aria-label="章节目录"><a href="#start">导读与学习顺序</a><a href="#framework">3.1 下降迭代框架</a><a href="#stop">3.2 终止准则</a><a href="#line">3.3 线搜索与正交</a><a href="#search">3.4 常见搜索速查</a><a href="#cubic">3.5 两点三次法 · 补充</a><a href="#cubic-lab">三次插值交互</a><a href="#rates">3.6 收敛速度</a><a href="#review">自测与覆盖</a></nav><p>向量加粗；公式可复制。<br>证明与学习优先级分别标注。<br>2026-11-22 生成</p><a href="../index.html">← 课程目录</a><a href="chapter03.html">第三章 · 迭代与搜索</a><a href="chapter04.html">第四章 · 无约束算法</a></aside><main>
+<section id="start"><div class="eyebrow">Chapter 03 / 简明主线 + 两点三次法专题</div><h1>下降迭代与一维搜索</h1><p class="lead">把一次多元优化迭代拆成两个决定：先选往哪走，再选走多远。</p>
+<p>本章按你的要求简要讲解。原课件第三章 PDF 共 26 页，主体是下降迭代、精确线搜索性质和收敛速度；常见搜索方法及两点三次插值是本页明确标出的补充。课件里的“§7.1—§7.3”“定理19”等沿用旧讲义编号，本页用第三章目录组织，不擅自把原定理重新编号。</p>
+<div class="priority"><strong>重点掌握：</strong>迭代式、下降方向、精确与非精确搜索区别、线搜索后的正交性、三类收敛速度；两点三次法的四条插值信息与操作流程。<br><strong>建议学会：</strong>两点三次模型的构造、候选极小点筛选；三点二次与两点三次的比较。<br><strong>可暂缓：</strong>完整插值公式的背诵、超线性序列的一般性理论。</div>
+<p class="source">考试依据：老师复习单第 1 页列出下降迭代、终止准则、线性/超线性/二阶收敛和一维搜索方法；2022 上第二题比较二次/三次插值，2022 下第一题涉及三点二次与 0.618，2023 上第一题比较精确/非精确搜索。试卷不自动等同于本年度范围。</p>
+<nav class="unit-nav"><a href="#framework">迭代框架</a><a href="#stop">终止准则</a><a href="#line">线搜索与正交</a><a href="#search">常见方法速查</a><a href="#cubic">两点三次法</a><a href="#cubic-lab">插值演示</a><a href="#rates">收敛速度</a><a href="#review">自测与覆盖</a></nav></section>
+
+<section id="framework"><h2><small>3.1 / 原课件第 4—10、18 页</small>方向与步长分工</h2>
+<p>在 (1,1) 处最小化 f=x₁²+2x₂²，梯度为 (2,4)ᵀ。取方向 𝐝=(−2,−4)ᵀ，走 α=0.1 后到 (0.8,0.6)；函数值从 3 降为 1.36。方向给出各坐标变化的比例，步长控制整体移动量：</p>
+<div class="formula">\mathbf{x}_{k+1}=\mathbf{x}_k+\alpha_k\mathbf{d}_k,\quad\mathbf{g}_k=\boldsymbol{\nabla}f(\mathbf{x}_k),\quad\alpha_k&gt;0.</div>
+<p>𝐱ₖ、𝐠ₖ、𝐝ₖ 都是 n 维列向量，αₖ 是标量。本文用下标 k 表示第 k 次，避免与乘方混淆；课件的 xᵏ 与此相同。若：</p>
+<div class="formula">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k&lt;0,</div>
+<p>则 α 足够小时一定下降，因为 f(𝐱ₖ+α𝐝ₖ)−f(𝐱ₖ)=α𝐠ₖᵀ𝐝ₖ+o(α)，负的一次项在小步时占主导。它不保证任意大步都下降。方向导数为零，也不能据此排除更高阶变化。</p>
+<ol class="algorithm"><li>选初始点与精度，计算函数和梯度。</li><li>检查终止条件；未满足时选下降方向。</li><li>沿该方向搜索一个合适的正步长。</li><li>更新点，再算梯度，重复上述过程。</li></ol>
+<p>课件第 6 页用 Rosenbrock 函数 <span class="math">f(x_1,x_2)=100(x_2-x_1^2)^2+(1-x_1)^2</span> 展示从 (−1,1) 向 (1,1) 搜索的过程，起点值为 4，最优值为 0。该页表格是路径示意，未完整指定生成算法，不把这些近似点冒充某种算法的可重复迭代输出。</p>
+<p class="origin">来源：课件原有框架的简化解释。课件第 9 页“任何方向都不能下降”若仅指一阶方向导数非负，不能推出局部极小；本页以实际邻域比较与一阶判据作区分。</p></section>
+
+<section id="stop"><h2><small>3.2 / 原课件第 11—17 页</small>步子很小，不一定接近最优点</h2>
+<p>课件依次列出点位移小、函数变化小、相对变化小、梯度小。它们观察的对象不同：</p>
+<div class="formula">\|\mathbf{x}_{k+1}-\mathbf{x}_k\|_2\le\varepsilon_x,\qquad |f_{k+1}-f_k|\le\varepsilon_f,\qquad \|\mathbf{g}_k\|_2\le\varepsilon_g.</div>
+<p>位移小可能只是 α 选得过小；函数变化小可能是地形平缓；梯度小只说明近似驻留，仍需注意鞍点。课件第 13—14 页两幅图正是在提醒前两条不能各自充当最优性证明。</p>
+<p>当数值尺度很大时，相对变化更有意义。课件第 15—16 页用 |fₖ|、‖𝐱ₖ‖ 作分母，并要求它们远离零。一个无需分情况除零的常用补充写法是：</p>
+<div class="formula">\frac{|f_{k+1}-f_k|}{\max\{1,|f_k|\}}\le\varepsilon_f,\qquad\frac{\|\mathbf{x}_{k+1}-\mathbf{x}_k\|_2}{\max\{1,\|\mathbf{x}_k\|_2\}}\le\varepsilon_x.</div>
+<p>实际程序将梯度残差、停滞判断、迭代次数上限一起记录：达到次数上限应报告“未达到精度”，不冒充成功。课件示例容差为 εₓ、εf≈10⁻⁵，εg≈10⁻⁴；这些是参考取值，不适合所有量纲与问题尺度。</p>
+<p class="origin">来源：课件准则的解释；max{1,·} 形式及程序状态区分为补充。</p></section>
+
+<section id="line"><h2><small>3.3 / 原课件第 19—22 页 · 定理19</small>把多元函数变成只含步长的函数</h2>
+<p>固定当前点和方向，令：</p><div class="formula">\varphi(\alpha)=f(\mathbf{x}_k+\alpha\mathbf{d}_k).</div>
+<p>φ 是一元函数。比如 f=x₁²+2x₂²，起点 (1,1)，方向 (−2,−4)，代入得到 φ(α)=(1−2α)²+2(1−4α)²。多元变量不再独立变化，剩下的未知数只有 α。</p>
+<p><strong>精确搜索</strong>求这条线或正向射线上的极小值；<strong>非精确搜索</strong>只要求达到足够下降等可计算条件。精确并不表示机器上一定能算到无限精度，也不表示找到了整个多元问题的最优点。</p>
+<div class="callout"><b>定理19 · 精确搜索后的正交性</b>f 连续可微，若搜索得到的是 φ 的内部极小点 α*，则新梯度与本次搜索方向正交：</div>
+<div class="formula">\boldsymbol{\nabla}f(\mathbf{x}_{k+1})^{\mathsf T}\mathbf{d}_k=0.</div>
+<details><summary>建议学会 · 把课件第 21 页的证明展开</summary><p>二维时沿线坐标分别为 xₖ,₁+αdₖ,₁、xₖ,₂+αdₖ,₂，对 α 求导分别得 dₖ,₁、dₖ,₂。因此：</p><div class="formula">\varphi'(\alpha)=\frac{\partial f}{\partial x_1}(\mathbf{x}_k+\alpha\mathbf{d}_k)d_{k,1}+\frac{\partial f}{\partial x_2}(\mathbf{x}_k+\alpha\mathbf{d}_k)d_{k,2}.</div><p>n 维把相同的乘积对所有坐标相加，就得到梯度内积。内部一元极小点满足 φ′(α*)=0，代入新点，结论成立。若只在截断区间端点取得最小值，或使用非精确搜索，就不能直接写成等于零。</p><p class="origin">证明来源：课件第 21 页原有证明的详细展开。第 20 页原来对 α∈ℝ 搜索；实际下降算法常限 α≥0，需保留“内部极小点”条件。</p></details>
+<h3>非精确搜索最常用的三组条件（补充）</h3>
+<p>记 φ′(0)=𝐠ₖᵀ𝐝ₖ&lt;0。Armijo 要求下降至少达到起始斜率预测的一定比例；Wolfe 再限制终点斜率，防止步长过小。</p>
+<div class="formula">\text{Armijo：}\quad\varphi(\alpha)\le\varphi(0)+c_1\alpha\varphi'(0),\quad0&lt;c_1&lt;1.</div>
+<div class="formula">\text{Wolfe 曲率条件：}\quad\varphi'(\alpha)\ge c_2\varphi'(0),\quad0&lt;c_1&lt;c_2&lt;1.</div>
+<div class="formula">\text{强 Wolfe：}\quad|\varphi'(\alpha)|\le c_2|\varphi'(0)|\quad\text{并满足 Armijo}.</div>
+<p>Goldstein 使用一上一下两条函数值直线，令 0&lt;c&lt;1/2：</p><div class="formula">\varphi(0)+(1-c)\alpha\varphi'(0)\le\varphi(\alpha)\le\varphi(0)+c\alpha\varphi'(0).</div>
+<p>因为 φ′(0) 为负，系数较大的 1−c 对应较低的线。不能按正数直觉把两端顺序写反。Armijo 回溯每次缩短步长，可找到足够下降；要满足 Wolfe 的曲率条件，通常还需扩大、夹逼或插值，不能只把回溯当完整 Wolfe 搜索。</p>
+<p class="origin">这些准则为补充，原第三章未展开；第四章第 43 页直接用到 Goldstein。</p></section>
+
+<section id="search"><h2><small>3.4 / 一维搜索补充速查</small>先找区间，再缩区间或拟合曲线</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>需要信息与操作</th><th>条件和常见错误</th></tr></thead><tbody><tr><td>成功—失败法（进退法）</td><td>从 a 出发试 a+h；若下降，逐渐放大 h，直到函数回升，用三点形成夹住谷底的区间；若上升，试反向</td><td>找区间，不是直接求最优步长；限制扩大次数。若两侧都较高，起点已可作为三点中的低点</td></tr><tr><td>0.618 / 黄金分割</td><td>单峰区间 [a,b] 中取 u=a+0.382(b−a)、v=a+0.618(b−a)，比较函数值，复用一个旧点</td><td>φ(u)&gt;φ(v) 时保留 [u,b]；反之保留 [a,v]；严格单峰假设下等值可取 [u,v]</td></tr><tr><td>导数二分</td><td>在凸一元函数且 φ′(a)&lt;0&lt;φ′(b) 时求中点，导数负则舍左半，正则舍右半</td><td>求导数零点；只有函数值时不能直接照用此版本</td></tr><tr><td>一元 Newton</td><td>α新=α−φ′(α)/φ″(α)</td><td>需二阶导，φ″ 近零或为负时要保护；局部方法，不保证每步下降</td></tr><tr><td>三点二次插值</td><td>三个位置的函数值，拟合抛物线，取其极小点</td><td>不需要导数；必须筛掉向下开口或区间外的候选</td></tr><tr><td>两点三次插值</td><td>两个位置各有函数值与一阶导，共四条信息，拟合三次多项式</td><td>三次曲线可能有极大与极小；只取有效极小候选，异常时回退夹逼方法</td></tr></tbody></table></div>
+<p>三点二次法的一个可核对公式：设 a&lt;b&lt;c，函数值分别为 φ(a)、φ(b)、φ(c)，则抛物线顶点候选为：</p>
+<div class="formula">\widehat\alpha=b-\frac12\frac{(b-a)^2[\varphi(b)-\varphi(c)]-(b-c)^2[\varphi(b)-\varphi(a)]}{(b-a)[\varphi(b)-\varphi(c)]-(b-c)[\varphi(b)-\varphi(a)]}.</div>
+<p>分母接近零时不用此式。例 φ(α)=(α−2)²，在 a=0、b=1、c=4 处的值为 4、1、4，插值抛物线就是原函数，候选为 2。一般函数则只是近似。</p>
+<p class="origin">本节为补充教学内容，以复习重点和一维搜索真题主题为依据；不冒充第三章原有的定理或原例。</p></section>
+
+<section id="cubic"><h2><small>3.5 / 按要求补充：两点三次插值法</small>为什么两个点可以确定三次多项式？</h2>
+<p>普通三次多项式有四个系数，只给两个函数值当然不够。两点三次法在每个点还测一次斜率，所以是<strong>两个位置、四条数据</strong>。设 a&lt;b：</p>
+<div class="formula">f_a=\varphi(a),\quad f_b=\varphi(b),\quad g_a=\varphi'(a),\quad g_b=\varphi'(b).</div>
+<p>fₐ、fb、gₐ、gb 都是标量。为让式子更容易求解，把区间长度记为 h=b−a&gt;0，用 t=(α−a)/h 将区间变成 [0,1]。拟合模型：</p>
+<div class="formula">p(t)=c_0+c_1t+c_2t^2+c_3t^3,\qquad\alpha=a+ht.</div>
+<div class="board-step"><strong>第一步：把两端的值和导数写成四条等式。</strong><div class="formula">p(0)=f_a,\quad p(1)=f_b,\quad p'(0)=hg_a,\quad p'(1)=hg_b.</div><p>这里 p′ 是对 t 求导。α=a+ht，所以 dφ(a+ht)/dt=φ′(a+ht)·h；这就是导数条件多乘一个 h 的原因。</p></div>
+<div class="board-step"><strong>第二步：先求简单的两个系数，再解剩余两个。</strong><div class="formula">c_0=f_a,\quad c_1=hg_a,\quad c_2+c_3=f_b-f_a-hg_a,\quad2c_2+3c_3=h(g_b-g_a).</div><p>后两式是把 t=1 代入值条件和导数条件。用第四式减去第三式的两倍，就消掉 c₂，得到 c₃，再代回求 c₂：</p><div class="formula">\begin{aligned}c_2&amp;=3(f_b-f_a)-h(2g_a+g_b),\\c_3&amp;=2(f_a-f_b)+h(g_a+g_b).\end{aligned}</div></div>
+<div class="board-step"><strong>第三步：求模型驻点，但只保留极小候选。</strong><div class="formula">p'(t)=c_1+2c_2t+3c_3t^2=0,\qquad p''(t)=2c_2+6c_3t.</div><p>解这个二次方程。只取 0&lt;t&lt;1 且 p″(t)&gt;0 的根，再换回 α=a+ht。c₃=0 时模型退化为二次函数，改解线性方程；不能硬除以零。三次模型若有区间外根、无实根或没有有效极小根，应保留原区间，使用二分等保护步骤。</p></div>
+<details><summary>建议学会 · 教材常见的直接公式与使用条件</summary><p>在 a&lt;b、gₐ&lt;0&lt;gb 的导数夹逼情形，定义：</p><div class="formula">z=\frac{3(f_a-f_b)}{b-a}+g_a+g_b,\quad w=\sqrt{z^2-g_ag_b}.</div><div class="formula">\widehat\alpha=b-(b-a)\frac{g_b+w-z}{g_b-g_a+2w}.</div><p>这是把上面的模型导数方程求根并选择相应极小根后的写法。先算判别式和分母，再检查区间和模型曲率；没有符号夹逼时，不能机械套同一分支。归一化系数法更方便检查这些异常，数值实现也可采用它。</p></details>
+<h3>手算一次：原函数本身恰好是三次</h3>
+<p>令 φ(α)=(α−1)²+0.1α³，在 [0,2] 内搜索。两端信息：</p>
+<div class="formula">f_a=1,\quad f_b=1.8,\quad g_a=-2,\quad g_b=3.2,\quad h=2.</div>
+<p>代入系数公式得到 p(t)=1−4t+4t²+0.8t³。因此：</p>
+<div class="formula">-4+8t+2.4t^2=0\quad\Longrightarrow\quad t\approx0.44151844,\quad\widehat\alpha=2t\approx0.88303688.</div>
+<p>p″(t)=8+4.8t&gt;0，候选在区间内；再核对原导数 φ′(α)=2α−2+0.3α²，在候选处约为零。这个例子一步准确，是因为原函数在该区间本身就是三次；对一般函数仍需重新算真实 φ、φ′ 并更新区间。</p>
+<ol class="algorithm"><li>维护有效区间，最好有 φ′(a)&lt;0&lt;φ′(b)，并缓存两端的值与导数。</li><li>构造三次模型，求有效内部极小候选。</li><li>候选太靠近端点、分母过小或模型不可靠时，取区间中点等保护候选。</li><li>计算候选的真实函数值与导数；若函数在区间内凸，则导数负更新左端，导数正更新右端。</li><li>用区间长度、导数残差或目标线搜索准则终止；非凸线搜索需要更完整的区间维护，不能只看一条导数符号。</li></ol>
+<p class="origin">来源：本节全部为<strong>补充推导与教学例</strong>。原第三章没有两点三次法公式；教学重点按你的明确要求增加。</p></section>
+
+<section id="cubic-lab"><h2><small>Interactive / 检查模型，而不是盲信模型</small>同样四条信息，三次原函数与四次原函数有什么不同？</h2>
+<div class="lab"><label for="cubic-kind">选择区间内严格凸的一元函数</label><select id="cubic-kind"><option value="cubic">(α−1)² + 0.1α³</option><option value="quartic">(α−1)² + 0.1α⁴</option></select><label for="cubic-end">右端点 b（左端固定 a=0）</label><input id="cubic-end" type="range" min="1.2" max="3" step="0.05" value="2"><div class="metrics" aria-live="polite"><div>b<strong id="cubic-b"></strong></div><div>候选 α<strong id="cubic-candidate"></strong></div><div>真实 φ′(候选)<strong id="cubic-residual"></strong></div><div>模型 p″(t)<strong id="cubic-curvature"></strong></div></div><div class="legend"><span>真实函数</span><span class="warm">两端匹配的三次模型</span></div><svg id="cubic-plot" viewBox="0 0 640 360" role="img" aria-label="原函数与两点三次模型，标注候选点"></svg><p id="cubic-status" role="status"></p><p class="caption">这是一次插值提案的演示，不把模型驻点直接报告为一般原函数的最优点。保护条件触发时会明确显示中点回退。</p></div></section>
+
+<section id="rates"><h2><small>3.6 / 原课件第 23—26 页</small>收敛快慢与“二次终止性”分开记</h2>
+<p>先假定迭代已收敛到 𝐱*，记误差 eₖ=‖𝐱ₖ−𝐱*‖₂。以下比较只要求从某一足够晚的迭代开始成立，前几步不一定遵守。</p>
+<div class="table-wrap"><table><thead><tr><th>说法</th><th>数学含义</th><th>一元误差示例</th></tr></thead><tbody><tr><td>线性</td><td>eₖ₊₁ ≤ ρeₖ，固定 0&lt;ρ&lt;1</td><td>10⁻¹、5×10⁻²、2.5×10⁻²……每次最多保留固定比例</td></tr><tr><td>超线性</td><td>eₖ₊₁/eₖ → 0（非有限终止情形）</td><td>比例越来越小，例如 eₖ=1/k!，相邻比值为 1/(k+1)</td></tr><tr><td>二阶</td><td>eₖ₊₁ ≤ C eₖ²，C&gt;0</td><td>C=1 时，10⁻¹、10⁻²、10⁻⁴、10⁻⁸……</td></tr></tbody></table></div>
+<p>课件第 24 页给出更一般的 eₖ₊₁ ≤ C eₖᵖ，p&gt;1，称 p 阶，并把这些情形归入超线性。它们确实超线性，但一般超线性不一定存在某个固定 p&gt;1；例如 1/k! 就说明比值趋零比“固定高阶估计”更宽。二阶属于超线性，不宜把“超线性”当成只介于线性与二阶之间的互斥类别。</p>
+<div class="callout"><b>二阶收敛 ≠ 二次终止性</b>课件第 25—26 页的“二次收敛性”指：算法用于正定二次函数、在精确计算等条件下能有限步到达解。为避免歧义，本页称为<strong>二次终止性</strong>。它描述适用函数和有限步性质；二阶收敛描述误差缩小规律。二者不能互相推出。</div>
+<p class="origin">来源：第 23—26 页定义与说明的准确化解释；一般超线性比值定义、阶层关系及反例为补充。精确正交和有限终止通常不应照搬到浮点计算和非精确线搜索中。</p></section>
+
+<section id="review"><h2><small>Review / 第三章简明复习</small>进入第四章前，会这四件事就够了</h2><ol><li>能把 𝐱ₖ+α𝐝ₖ 逐坐标代入 f，写出 φ(α)。</li><li>能用 𝐠ᵀ𝐝&lt;0 判断下降，说明为什么还要选步长。</li><li>知道精确内部线搜索给新梯度与旧方向正交。</li><li>能比较三点二次与两点三次的信息量，并分清二阶收敛和二次终止性。</li></ol>
+<div class="quiz"><strong>两点三次法需要几条插值信息？</strong><div><button data-feedback="正确。两个函数值和两个一阶导数，总计四个标量条件，决定四个系数。">四条</button><button data-feedback="两个位置不等于只有两个数据；每个位置还需要斜率。">两条</button></div><p class="feedback" aria-live="polite"></p></div>
+<div class="quiz"><strong>非精确搜索后，新梯度与旧方向一定正交吗？</strong><div><button data-feedback="正确。正交式来自内部精确极小点的一元导数等于零，非精确准则通常只给不等式。">不一定</button><button data-feedback="这需要精确搜索到内部极小点；仅有足够下降并不能保证导数为零。">一定</button></div><p class="feedback" aria-live="polite"></p></div>
+<details><summary>课件覆盖与补充范围</summary><p>原课件第 3—10 页：问题、Rosenbrock 示意、下降序列；11—18 页：四类终止条件和算法；19—22 页：精确线搜索与定理19及其证明；23—26 页：线性、高阶与二次终止性。全部保留核心定义、结论和原教学例。封面、资料下载页不纳入教学内容。</p><p>本页的进退法、0.618、导数二分、一元 Newton、三点二次、Armijo/Wolfe/Goldstein 和两点三次法均为补充。没有把这些补充标为原课件已有证明；普通主线保持简短，两点三次专题适当展开。</p></details><div class="bottom-nav"><a href="chapter02.html">← 第二章</a><a href="chapter04.html">第四章 · 重点算法 →</a></div></section>
+
+<footer>依据：<span class="source-local">第3章原课件<small>（本地参考资料）</small></span>。原 PDF 保持不变；教学补充和课件修正均在相应位置注明。公式使用本地 KaTeX 0.16.11，图形使用原生 SVG；无需联网资源。</footer>
+</main></div></body></html>
