@@ -1,0 +1,74 @@
+body.linear-programming {
+  font-family: Cambria, Georgia, "Microsoft YaHei", "PingFang SC", serif;
+}
+
+.linear-programming .formula {
+  padding: 29px 12px 10px;
+}
+
+.linear-programming .katex-display > .katex {
+  min-width: max-content;
+}
+
+.lp-lab {
+  max-width: 620px;
+}
+
+.lp-lab .lp-grid {
+  fill: none;
+  stroke: var(--line);
+}
+
+.lp-lab .lp-region {
+  fill: var(--soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.lp-lab .lp-bounds {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+}
+
+.lp-lab .lp-axes {
+  fill: none;
+  stroke: currentColor;
+}
+
+.lp-lab .lp-level {
+  fill: none;
+  stroke: var(--warm);
+  stroke-width: 2.5;
+}
+
+.lp-lab .lp-optimum {
+  fill: var(--warm);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+
+.lp-lab .lp-labels text {
+  font: 15px Cambria, Georgia, serif;
+}
+
+.lp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+
+.lp-controls input[type="range"] {
+  flex: 1 1 110px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+#lp-status {
+  min-height: 2em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

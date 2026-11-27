@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>线性规划：建模、图解与基本可行解 | 工程优化方法</title>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/textbook.css">
+  <link rel="stylesheet" href="../assets/css/chapter-methods.css">
+  <link rel="stylesheet" href="../assets/css/chapter05.css">
+  <script defer src="../assets/vendor/katex.min.js"></script>
+  <script defer src="../assets/js/textbook.js"></script>
+  <script defer src="../assets/js/chapter05.js"></script>
+<link rel="stylesheet" href="../../../portal/reader.css"></head>
+<body class="linear-programming"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header>
+  <div><strong>工程优化方法</strong><span>交互式教材 / 线性规划</span></div>
+  <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
+</header>
+<div class="layout">
+<aside>
+  <div class="label">线性规划</div>
+  <nav aria-label="章节目录">
+    <a href="#start">导读与复习重点</a>
+    <a href="#model">建模 · 饮食与最大误差</a>
+    <a href="#standard">标准型 · 四种转换</a>
+    <a href="#graph">二维图解 · 例 1—5</a>
+    <a href="#geometry">极点与无界方向 · 定理 3.1—3.2</a>
+    <a href="#basis">基、基本解与退化</a>
+    <a href="#theorems">基本性质 · 定理 3.3—3.6</a>
+    <a href="#review">自测与课件作业</a>
+  </nav>
+  <p><a href="../index.html">← 课程目录</a></p>
+</aside>
+<main>
+<section id="start">
+  <h1>线性规划：建模、图解与基本可行解</h1>
+  <p class="lead">把实际要求写成线性约束，在平面上找出最优点，再用线性代数解释为什么可以从顶点找解。</p>
+  <p>对应《线性规划（工程优化）》PDF 第 9—57 页。原课件封面编号为第四章，本教材将它排在无约束最优化之后。第 58 页进入 §4 单纯形法。</p>
+  <div class="priority">
+    <p><strong>重点掌握</strong>　列变量与约束，含绝对值的最大值建模，化标准型，二维图解并判断多解、无界与不可行。能手算基本可行解，能写出定理 3.4 的加权平均证明。</p>
+    <p><strong>建议学会</strong>　正分量对应列的线性无关判据，退化如何发生，基本可行解与顶点的双向证明，以及怎样逐次消去正分量得到基本可行解。</p>
+    <p><strong>可暂缓</strong>　定理 3.1 的一般证明和极射线的完整理论。先能在图上辨认顶点与一直可走的方向。</p>
+  </div>
+  <p class="source">复习依据：老师复习单第 1 页列出标准型。运输建模见 2022 上第一题，无穷范数建模见 2022 下第六题，顶点最优证明见 2023 上第三题，图解题见 2023 下第八、十题。</p>
+  <nav class="unit-nav" aria-label="学习顺序"><a href="#model">建模</a><a href="#standard">化标准型</a><a href="#graph">看图找解</a><a href="#basis">手算基本可行解</a><a href="#theorems">理解定理</a><a href="#review">做题</a></nav>
+</section>
+
+<section id="model">
+  <h2><small>§1 · PDF 第 9—16 页</small>先写每种选择会发生什么，再写要优化什么</h2>
+  <p>线性规划的变量可以连续取值。目标和约束中的变量只乘固定系数再相加，例如 <span class="math">2x_1+3x_2</span>。给第 1 个变量增加 1，表达式就增加 2，这个增量与当下的取值无关。平方或两个变量相乘会改变这种性质。</p>
+  <h3>原例 1　饮食问题</h3>
+  <p>假设只采购两种食物。每份价格分别为 3、5 元，每份提供某种营养素 2、4 单位，每天至少需要 8 单位。若买 <span class="math">x_1,x_2</span> 份，总花费是 <span class="math">3x_1+5x_2</span>，总营养量是 <span class="math">2x_1+4x_2</span>。所以目标取最小，营养限制写 <span class="math">2x_1+4x_2\ge 8</span>，两种采购量都非负。</p>
+  <p>推广到 n 种食物和 m 种营养素。第 i 种营养素来自各食物的贡献为 <span class="math">a_{i1}x_1+\cdots+a_{in}x_n</span>，其中 <span class="math">a_{ij}</span> 表示每份第 j 种食物提供的第 i 种营养量。把这些系数按 i 行 j 列排成 <span class="math">A\in\mathbb R^{m\times n}</span>。<span class="math">\mathbf{c},\mathbf{x}\in\mathbb R^n</span> 分别排放单价、采购量，<span class="math">\mathbf{b}\in\mathbb R^m</span> 排放最低需求量。</p>
+  <div class="formula">\min_{\mathbf{x}}\ \mathbf{c}^{\mathsf T}\mathbf{x}
+  \qquad\text{满足}\qquad A\mathbf{x}\ge\mathbf{b},\quad \mathbf{x}\ge\mathbf{0}.</div>
+  <p>向量不等式逐分量比较，每一种营养都得达标。运输题也可以照这个顺序列式，先定义“从哪儿到哪儿的运量”，再逐行写供给、逐列写需求，最后加总运费。</p>
+  <h3>原例 2　Chebyshev 近似</h3>
+  <p>方程可能互相冲突。例如用一个数 x 同时逼近 1 和 3，残差为 <span class="math">1-x</span>、<span class="math">3-x</span>。若分别看正负，大小相同的两种偏差应付出同样代价，因此比较绝对值。引入 <span class="math">t\ge0</span> 表示允许的最大绝对偏差。要求两个残差都落在 <span class="math">[-t,t]</span> 里，即要求 <span class="math">x\in[1-t,1+t]</span> 且 <span class="math">x\in[3-t,3+t]</span>。两个区间恰好碰到时 <span class="math">1+t=3-t</span>，得到 <span class="math">t=1,x=2</span>。</p>
+  <p>一般地，第 i 行残差 <span class="math">r_i=b_i-\mathbf{a}_i^{\mathsf T}\mathbf{x}</span>，其中 <span class="math">\mathbf{a}_i^{\mathsf T}</span> 是 A 的第 i 行。每行写两条线性约束，一条把残差压在 t 以下，一条把残差限制在 −t 以上。</p>
+  <div class="formula">\min_{\mathbf{x},t}\ t\qquad
+  \text{满足}\qquad -t\le b_i-\mathbf{a}_i^{\mathsf T}\mathbf{x}\le t\quad(i=1,\dots,m),\qquad t\ge0.</div>
+  <p>对固定的 <span class="math">\mathbf{x}</span>，任何可行 t 都至少等于 <span class="math">\max_i|r_i|</span>，恰取这个最大值也满足每一行。所以把 t 最小化就等价于把最大绝对残差最小化。原方程没有给 x 的分量规定符号，建模时保留自由取值。2022 下第六题里的 <span class="math">\|\mathbf{x}\|_\infty=\max_j|x_j|</span> 同理，把约束换成 <span class="math">-t\le x_j\le t</span>，并保留 <span class="math">A\mathbf{x}=\mathbf{b}</span>。</p>
+</section>
+
+<section id="standard">
+  <h2><small>§1 · PDF 第 17—26 页</small>化为等式约束、非负变量和最小化目标</h2>
+  <p>第 3 节要用解线性方程组的方法研究可行点，所以先把题目写成同一种格式。引入新变量以后，应能从新问题的任何可行解恢复原问题的可行解，原问题的任何可行解也应能补成新问题的可行解。</p>
+  <div class="formula">\min\ \mathbf{c}^{\mathsf T}\mathbf{x}\qquad
+  \text{满足}\qquad A\mathbf{x}=\mathbf{b},\quad\mathbf{x}\ge\mathbf{0}.</div>
+  <p>课件另约定 <span class="math">\mathbf{b}\ge\mathbf{0}</span>。若某个等式右端为负，就把整行乘 −1。若对不等式整行乘 −1，记得翻转不等号。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>遇到的形式</th><th>怎样改</th><th>两边为何等价</th></tr></thead>
+    <tbody>
+      <tr><td>最大化 z</td><td>最小化 −z</td><td>z 越大，−z 越小。同一个点最优，两个最优值互为相反数。第 22 页的最优值等式漏写了负号。</td></tr>
+      <tr><td><span class="math">x_1+2x_2\le8</span></td><td><span class="math">x_1+2x_2+s=8,\ s\ge0</span></td><td><span class="math">s=8-(x_1+2x_2)</span> 是未用的量。取到等式时 s 为零。</td></tr>
+      <tr><td><span class="math">x_1- x_2\ge2</span></td><td><span class="math">x_1-x_2-r=2,\ r\ge0</span></td><td><span class="math">r=x_1-x_2-2</span> 是超出最低要求的量。减去这部分才回到 2。</td></tr>
+      <tr><td><span class="math">x_j</span> 自由或非正</td><td>自由用 <span class="math">x_j=u-v,\ u,v\ge0</span>；非正用 <span class="math">x_j=-u,\ u\ge0</span></td><td>例如 3 可写成 3−0，−3 可写成 0−3。目标与每条约束都要代入新写法。</td></tr>
+    </tbody>
+  </table></div>
+  <h3>原例 3　同时处理三种约束和自由变量</h3>
+  <div class="formula">\begin{aligned}
+  \min\quad &-x_1+2x_2-3x_3\\
+  \text{满足}\quad &x_1+x_2+x_3\le 7,\quad x_1-x_2+x_3\ge2,\\
+  &-3x_1+x_2+2x_3=5,\quad x_1,x_2\ge0,\quad x_3\text{ 自由}.
+  \end{aligned}</div>
+  <p>同一个 <span class="math">x_3=u-v</span> 要代到四处。第一行中旧左端最多是 7，加非负松弛量 <span class="math">s_1</span>；第二行中旧左端至少是 2，减非负剩余量 <span class="math">s_2</span>。第三行已经是等式。最后把 <span class="math">-3(u-v)</span> 展成 <span class="math">-3u+3v</span>。</p>
+  <div class="formula">\begin{aligned}
+  \min\quad &-x_1+2x_2-3u+3v\\
+  \text{满足}\quad &x_1+x_2+u-v+s_1=7,\\
+  &x_1-x_2+u-v-s_2=2,\\
+  &-3x_1+x_2+2u-2v=5,\\
+  &x_1,x_2,u,v,s_1,s_2\ge0.
+  \end{aligned}</div>
+  <p>试代 <span class="math">(x_1,x_2,x_3)=(0,1,2)</span>，三条旧左端依次为 3、1、5，第二行达不到 2。代入转换式会迫使 <span class="math">s_2=1-2=-1</span>，同样被排除。引入的松弛量、剩余量只记账，在原目标的系数为 0。</p>
+  <h3>原例 4　最大化与四个“≤”</h3>
+  <p>从下面图解例 1 的题面出发，目标改为 <span class="math">\min(-2x_1-3x_2)</span>，四条等式为：</p>
+  <div class="formula">\begin{aligned}
+  2x_1+2x_2+s_1&=12,& x_1+2x_2+s_2&=8,\\
+  4x_2+s_3&=12,&4x_1+s_4&=16,
+  \end{aligned}
+  \qquad x_1,x_2,s_1,\dots,s_4\ge0.</div>
+  <p class="origin">第 26 页第二个等式的右端印作 18，按原不等式应为 8。图解得到的 <span class="math">(4,2)</span> 补出松弛量 <span class="math">(0,0,4,0)</span>，最小值为 −14，原最大值为 14。</p>
+</section>
+
+<section id="graph">
+  <h2><small>§2 · PDF 第 27—36 页</small>把约束叠在同一张图上，平移目标等值线</h2>
+  <h3>原例 1　唯一最优的有界问题</h3>
+  <div class="formula">\begin{aligned}
+  \max\quad &z=2x_1+3x_2\\
+  \text{满足}\quad &2x_1+2x_2\le12,\quad x_1+2x_2\le8,\quad
+  4x_1\le16,\quad4x_2\le12,\quad x_1,x_2\ge0.
+  \end{aligned}</div>
+  <ol>
+    <li>每次先画等号对应的直线。例如 <span class="math">x_1+2x_2=8</span> 过 <span class="math">(8,0),(0,4)</span>。用原点试代，<span class="math">0\le8</span>，选含原点的一侧。若测试点就在直线上，要换一个点。</li>
+    <li>只保留同时满足所有约束的点。比如 <span class="math">x_1=4</span> 与 <span class="math">x_1+2x_2=8</span> 交于 <span class="math">(4,2)</span>，仍要检查其余约束；<span class="math">(4,3)</span> 就过不了第二条约束。</li>
+    <li>把 <span class="math">2x_1+3x_2=z</span> 当作一族平行直线。它的截距是 <span class="math">z/2,z/3</span>，z 增大时两截距都增大。找到最后还有公共点的位置，再代坐标核对。</li>
+  </ol>
+  <figure class="lab lp-lab">
+    <svg viewBox="0 0 420 304" role="img" aria-labelledby="lp-plot-title lp-plot-description">
+      <title id="lp-plot-title">图解例 1 的可行五边形与目标等值线</title>
+      <desc id="lp-plot-description">阴影五边形的顶点依次是 (0,0)、(4,0)、(4,2)、(2,3)、(0,3)。最大值 14 的等值线经过 (4,2)。</desc>
+      <defs><clipPath id="lp-plot-area"><rect x="48" y="22" width="350" height="235"/></clipPath></defs>
+      <g class="lp-grid"><path d="M98 22V257 M148 22V257 M198 22V257 M248 22V257 M298 22V257 M348 22V257 M398 22V257 M48 207H398 M48 157H398 M48 107H398 M48 57H398"/></g>
+      <polygon class="lp-region" points="48,257 248,257 248,157 148,107 48,107"/>
+      <g class="lp-bounds" clip-path="url(#lp-plot-area)"><path d="M48 -43L348 257 M48 57L448 257 M248 22V257 M48 107H398"/></g>
+      <g class="lp-axes"><path d="M48 22V257H398"/></g>
+      <path id="lp-level" class="lp-level" d="M48 23.667L398 257" clip-path="url(#lp-plot-area)"/>
+      <circle class="lp-optimum" cx="248" cy="157" r="5"/>
+      <g class="lp-labels">
+        <text x="58" y="18">x₂</text><text x="392" y="281">x₁</text>
+        <text x="42" y="279">0</text><text x="144" y="279">2</text><text x="244" y="279">4</text><text x="344" y="279">6</text>
+        <text x="27" y="211">1</text><text x="27" y="161">2</text><text x="27" y="111">3</text><text x="27" y="61">4</text>
+        <text x="259" y="151">(4, 2)</text>
+      </g>
+    </svg>
+    <figcaption>阴影为可行域，虚线为约束的边界，彩色实线为目标等值线。</figcaption>
+    <div class="lp-controls">
+      <label for="lp-value">目标值 z</label>
+      <input id="lp-value" type="range" min="0" max="17" step="0.25" value="14">
+      <button id="lp-show-optimum" type="button">移到最大值</button>
+    </div>
+    <p id="lp-status" aria-live="polite">z = 14。等值线在 (4, 2) 处接触可行域。</p>
+  </figure>
+  <div class="table-wrap"><table>
+    <thead><tr><th>可行顶点</th><td>(0, 0)</td><td>(4, 0)</td><td>(4, 2)</td><td>(2, 3)</td><td>(0, 3)</td></tr></thead>
+    <tbody><tr><th><span class="math">2x_1+3x_2</span></th><td>0</td><td>8</td><td><strong>14</strong></td><td>13</td><td>9</td></tr></tbody>
+  </table></div>
+  <p>核验最大值还可以直接相加。由 <span class="math">x_1+2x_2\le8</span> 及 <span class="math">x_1\le4</span>，有 <span class="math">2x_1+3x_2=\frac32(x_1+2x_2)+\frac12x_1\le12+2=14</span>。两项系数都为正，等号要求两条约束同时取等，只有 <span class="math">(4,2)</span>。第一条约束其实可由同两条相加得到，仍在最优点取等。</p>
+  <h3>原例 2、3　同一个可行域，目标方向变了</h3>
+  <p>先写 <span class="math">u=x_1+1.9x_2,\ v=x_1-1.9x_2</span>，因为题面的四条不等式可以合写成 <span class="math">3.8\le u\le10.2,\ -3.8\le v\le3.8</span>。两式加减给 <span class="math">x_1=(u+v)/2,\ x_2=(u-v)/3.8</span>。整个 uv 矩形上都有 <span class="math">u\ge |v|</span>，因此恢复的坐标自动非负。把四个矩形角点各代一次。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>u</th><th>v</th><th><span class="math">(x_1,x_2)</span></th><th>例 2　<span class="math">2x_1+x_2</span></th><th>例 3　<span class="math">3x_1+5.7x_2=3u</span></th></tr></thead>
+    <tbody>
+      <tr><td>3.8</td><td>−3.8</td><td>(0, 2)</td><td>2</td><td>11.4</td></tr>
+      <tr><td>3.8</td><td>3.8</td><td>(3.8, 0)</td><td>7.6</td><td>11.4</td></tr>
+      <tr><td>10.2</td><td>3.8</td><td><span class="math">(7,32/19)</span></td><td><strong><span class="math">298/19</span></strong></td><td><strong>30.6</strong></td></tr>
+      <tr><td>10.2</td><td>−3.8</td><td><span class="math">(3.2,70/19)</span></td><td><span class="math">6.4+70/19</span></td><td><strong>30.6</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p>例 2 的目标写成 <span class="math">(1+1/3.8)u+(1-1/3.8)v</span>。两个系数都为正，必须同时把 u、v 取到最大，所以唯一最优值约为 15.6842。例 3 用第 32 页图中的目标，凡 <span class="math">u=10.2</span> 都达到 30.6，最优集合是连接两个右端角点的整条边。线性目标在两个最优点间任取比例，目标值也按相同比例取平均，仍是原来的值。</p>
+  <p class="origin">第 30、32 页标的 (7.6, 2) 代入得到 <span class="math">u=11.4&gt;10.2</span>，落在题面可行域之外。第 31 页沿用了例 2 的目标，例 3 按第 32 页的目标和题面约束重算。</p>
+  <h3>原例 4、5　分别判断无界与不可行</h3>
+  <p><strong>例 4。</strong>在 <span class="math">2x_1+x_2\ge8,\ -2x_1+x_2\le2,\ x_1,x_2\ge0</span> 下最大化 <span class="math">2x_1+4x_2</span>。取 <span class="math">(x_1,x_2)=(4+t,0)</span>，<span class="math">t\ge0</span>，约束一直成立，目标 <span class="math">8+2t</span> 可以任意大。若改求最小，则 <span class="math">2x_1+4x_2=(2x_1+x_2)+3x_2\ge8</span>。取等同时要求 <span class="math">x_2=0</span> 和 <span class="math">2x_1+x_2=8</span>，故唯一最优点是 (4, 0)。同一无界区域可以对应不同的优化结果。</p>
+  <p><strong>例 5。</strong>约束 <span class="math">-x_1-x_2\ge1,\ x_1,x_2\ge0</span> 无法同时成立，因为左端最多是 0。因此可行域为空，目标 <span class="math">3x_1+2x_2</span> 无处可比较。真题遇到这种情形，写清哪几条互相矛盾即可。</p>
+</section>
+
+<section id="geometry">
+  <h2><small>§3.1 · PDF 第 37—40 页</small>用顶点和方向描述可行域</h2>
+  <h3>定义 3.1—3.3　闭半空间、多面体与极点</h3>
+  <p>在二维中，<span class="math">x_1+2x_2=8</span> 是一条直线，<span class="math">x_1+2x_2\le8</span> 选出直线的一侧，连同直线本身，组成一个闭半平面。在 n 维中，用非零向量 <span class="math">\mathbf{a}</span> 写成 <span class="math">\mathbf{a}^{\mathsf T}\mathbf{x}=b</span>，称为超平面。超平面内任意两点相减后与 <span class="math">\mathbf{a}</span> 的内积为零，因此称它为法向量。相应的 ≤ 和 ≥ 各给一个闭半空间。第 37 页的示例印成严格小于号，按闭半空间定义应使用 ≤。</p>
+  <p>有限个闭半空间的交集叫<strong>多面凸集</strong>，也常简称多面体。课件把其中<strong>非空且有界</strong>的一类称为凸多面体。等式可以写成两条方向相反的不等式，所以标准型的可行域也在讨论范围内。为什么一定凸？如果两个点都满足同一行约束，它们按比例取平均，该行左端也按相同比例取平均，仍符合约束。对每行重复同一判断，整条线段都可行。</p>
+  <p>一个极点，也叫顶点，无法夹在两处不同的可行点中间。严格地说，<span class="math">\mathbf{x}\in S</span> 是极点，若 <span class="math">\mathbf{x}=\lambda\mathbf{y}+(1-\lambda)\mathbf{z}</span> 且 <span class="math">\mathbf{y},\mathbf{z}\in S,\ 0&lt;\lambda&lt;1</span>，就必有 <span class="math">\mathbf{y}=\mathbf{z}=\mathbf{x}</span>。例如在图解例 1 中，(2, 0) 是 (0, 0) 与 (4, 0) 的中点，所以不是顶点。要用满足 <span class="math">x_1\le4,x_2\ge0</span> 的两个点平均到 (4, 0)，两个点的横坐标都得是 4，纵坐标都得是 0。所以 (4, 0) 是顶点。</p>
+  <h3>定义 3.4、3.5　衰退方向与极方向</h3>
+  <p>考虑右侧无限延伸的带状区域 <span class="math">S=\{(x_1,x_2):x_1\ge0,\ 0\le x_2\le1\}</span>。从任意点出发往右走任意远都可行。向上虽可从带内走一小步，却最终会越过 <span class="math">x_2=1</span>。严格地说，非零向量 <span class="math">\mathbf{d}</span> 是衰退方向，若每个 <span class="math">\mathbf{x}\in S</span> 和每个 <span class="math">t\ge0</span> 都满足 <span class="math">\mathbf{x}+t\mathbf{d}\in S</span>。t 是走多远的倍数，方向乘任意正数仍表示同一条射线。</p>
+  <p>极方向无法由两条不同射线上的衰退方向按正系数拼出来。比如第一象限中 (1, 1) 可由 (1, 0) 与 (0, 1) 相加构成；(1, 0) 的第二分量为零，而任一衰退方向的第二分量都非负，要拼出零，每个方向的第二分量都必须是零，因此只有沿同一条水平射线的方向可参与。水平和竖直射线都是极射线。</p>
+  <details>
+    <summary>建议学会 · 标准型为什么用 <span class="math">A\mathbf{d}=\mathbf{0},\ \mathbf{d}\ge\mathbf{0}</span> 判断方向</summary>
+    <p>设可行域非空并取一个可行点 <span class="math">\mathbf{x}</span>。移一步后，<span class="math">A(\mathbf{x}+\mathbf{d})=\mathbf{b}+A\mathbf{d}</span>，要保持等式就必须有 <span class="math">A\mathbf{d}=\mathbf{0}</span>。任一 <span class="math">d_j&lt;0</span> 都会使 <span class="math">x_j+td_j</span> 在 t 充分大时变负，因此各分量须非负。反过来，只要这两个条件成立，对任意可行点加上任意倍非负的 <span class="math">t\mathbf{d}</span> 都保持等式与非负约束。若想让整条直线都可行，还要让反方向 <span class="math">-\mathbf{d}</span> 同样非负，于是 <span class="math">\mathbf{d}=\mathbf{0}</span>，无法形成直线。</p>
+    <p class="origin">补充证明，对应第 38—39 页定义与定理在标准型中的应用。</p>
+  </details>
+  <h3>定理 3.1　顶点负责定位置，极方向负责延伸</h3>
+  <p>带状区域里的点 (3, 0.25) 可以从左边的 (0, 0.25) 向右走 3 得到。起点由顶点 (0, 0) 与 (0, 1) 按 0.75、0.25 加权得到。这个例子展示了两类系数的区别：顶点权重加起来为 1，方向的系数只要求非负。</p>
+  <div class="callout">
+    <b>定理 3.1 · 多面体表示</b>
+    <p>设 S 是非空且不含整条直线的多面体，<span class="math">\mathbf{v}^{(i)}</span> 是它的有限个顶点，<span class="math">\mathbf{d}^{(j)}</span> 是每条极射线选出的一个非零代表。每个 <span class="math">\mathbf{x}\in S</span> 都能写成</p>
+    <div class="formula">\begin{aligned}
+    \mathbf{x}&=\sum_{i=1}^{k}\lambda_i\mathbf{v}^{(i)}
+               +\sum_{j=1}^{q}\mu_j\mathbf{d}^{(j)},\\
+    &\lambda_i\ge0,\quad \sum_{i=1}^{k}\lambda_i=1,\quad\mu_j\ge0.
+    \end{aligned}</div>
+  </div>
+  <p class="origin">第 39 页省略证明，完整证明可暂缓。这里把课件中“任何凸集”的表述限于上述多面体。比如整条直线没有极点，无法用这个式子从极点开始构造；标准型的非负约束排除了这种情形。</p>
+  <h3>定理 3.2　有界时只需要顶点</h3>
+  <p>对非空有界多面体，任何一点都是有限个顶点的凸组合。证明只需检查上一条定理的适用条件：有界区域无法含整条直线，所以能用定理 3.1；同时它也不能有非零衰退方向，因为沿那条方向可以走任意远。于是表示式只保留顶点的加权项。这正是后面比较顶点目标值的依据。</p>
+  <p class="origin">第 40 页原有证明的详细展开。这里保留“非空有界多面体”的条件。任意有界凸集的结论需要额外条件，例如开区间 (0, 1) 根本没有极点。</p>
+</section>
+
+<section id="basis">
+  <h2><small>§3.2 · PDF 第 41—46 页</small>先把部分变量设为零，再解剩下的方程</h2>
+  <p>看两个等式 <span class="math">x_1+x_2=2,\ x_1+x_3=1</span>，三个变量都非负。各解可以由 <span class="math">x_1</span> 描述：<span class="math">x_2=2-x_1,\ x_3=1-x_1</span>。若先固定 <span class="math">x_3=0</span>，剩下两个方程定出 <span class="math">(1,1,0)</span>。换一个变量先置零，会得到不同的候选点。只要候选点有负分量，就丢掉。</p>
+  <p>一般地，<span class="math">A\in\mathbb R^{m\times n}</span> 有 m 行、n 列，并取 <span class="math">\operatorname{rank}A=m</span>。若等式行相关，先检查右端是否也满足这种关系。比如把某条等式左端算成另一条的两倍，右端也必须恰好是两倍。若存在矛盾，原题不可行；若等式相容，保留独立行即可。课件取 <span class="math">m&lt;n</span>；若 <span class="math">m=n</span> 且满秩，所有变量都在基中，等式解唯一。</p>
+  <p>从 A 拿出 m 列线性无关的列，组成可逆的 <span class="math">m\times m</span> 矩阵 B，余下列组成 <span class="math">m\times(n-m)</span> 矩阵 N。B 的列对应基变量组成的 <span class="math">\mathbf{x}_B</span>，N 的列对应非基变量组成的 <span class="math">\mathbf{x}_N</span>。若把 A 的列按这两组写，就要把变量也按相同顺序排，解出后再还原顺序。<span class="math">A\mathbf{x}</span> 是“每列乘相应变量，再相加”，因此可按组拆成：</p>
+  <div class="formula">\begin{aligned}
+  B\mathbf{x}_B+N\mathbf{x}_N&=\mathbf{b},\\
+  B\mathbf{x}_B&=\mathbf{b}-N\mathbf{x}_N,\\
+  \mathbf{x}_B&=B^{-1}\mathbf{b}-B^{-1}N\mathbf{x}_N.
+  \end{aligned}</div>
+  <p>最后一步是在等式两边左乘 <span class="math">B^{-1}</span>，左边的 <span class="math">B^{-1}B=\mathrm{I}_m</span> 是 m 阶单位矩阵。计算时可以直接解方程组，公式展示每类变量如何影响另一类。</p>
+  <ul>
+    <li><strong>基本解</strong>（第 43 页定义 3.5）：对选好的 B，置 <span class="math">\mathbf{x}_N=\mathbf{0}</span> 并解 <span class="math">B\mathbf{x}_B=\mathbf{b}</span>。它一定满足等式，有可能含负数。课件也把第 38 页的极方向编号为定义 3.5。</li>
+    <li><strong>基本可行解</strong>：基本解的每个分量都非负，这时对应的 B 是可行基。</li>
+    <li><strong>退化</strong>：基本可行解的基变量里至少一个为零。非退化时 m 个基变量都正，非基变量全为零，因此恰有 m 个正分量。退化与否要看零是否出现在基变量中。</li>
+  </ul>
+  <div class="table-wrap"><table>
+    <thead><tr><th>取哪两列</th><th>先置零</th><th>解出的 <span class="math">(x_1,x_2,x_3)</span></th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td>第 1、2 列</td><td><span class="math">x_3=0</span></td><td>(1, 1, 0)</td><td>基本可行，非退化</td></tr>
+      <tr><td>第 1、3 列</td><td><span class="math">x_2=0</span></td><td>(2, 0, −1)</td><td>基本解，有负分量</td></tr>
+      <tr><td>第 2、3 列</td><td><span class="math">x_1=0</span></td><td>(0, 2, 1)</td><td>基本可行，非退化</td></tr>
+    </tbody>
+  </table></div>
+  <p>把第一行改成 <span class="math">x_1+x_2=1</span> 后，取第 1、2 列，或第 1、3 列，都会得到 (1, 0, 0)。两组基各含一个值为零的基变量，得到同一个退化点。可选的 m 列组合至多有 <span class="math">\binom{n}{m}</span> 个。部分组合不可逆，有些基本解也会重复，因此这个数只是上界。</p>
+</section>
+
+<section id="theorems">
+  <h2><small>§3.3 · PDF 第 47—56 页</small>为什么可以通过基本可行解找最优点？</h2>
+  <h3>定理 3.3　看正分量对应的列，就能认出基本可行解</h3>
+  <p>手上已有一个可行点，要判断它是不是基本可行解，可以先看真正参与 <span class="math">A\mathbf{x}=\mathbf{b}</span> 的列。把正分量下标记作 <span class="math">J=\{j:x_j&gt;0\}</span>，第 j 列记作 <span class="math">\mathbf{a}^{(j)}</span>；因为其他坐标为零，有 <span class="math">\mathbf{b}=\sum_{j\in J}x_j\mathbf{a}^{(j)}</span>。在标准型、A 满行秩的条件下，<strong>可行点是基本可行解，当且仅当这些列线性无关</strong>。</p>
+  <details>
+    <summary>建议学会 · 为什么只检查正分量就够了</summary>
+    <ol>
+      <li><strong>从基本可行解到列无关。</strong>所有非基变量为零，因此正分量只能来自基变量。基的所有列线性无关，从中抽出一部分后也无关。</li>
+      <li><strong>从列无关到基本可行解。</strong>若 J 中已有 m 列，它们就构成 B。若只有 k 列且 <span class="math">k&lt;m</span>，从其余列中逐次选择不在当前列张成空间里的列。总能补到 m 列，否则 A 的秩会小于 m。补进来的列在原点的系数都是零，原来的 <span class="math">\mathbf{x}</span> 就符合“非基变量全部为零、基变量解等式”的定义。由于 B 可逆，这组基只能解出该点。</li>
+    </ol>
+    <p class="origin">课件第 47 页原有证明的详细展开。</p>
+  </details>
+  <h3>定理 3.4　有界可行域的线性目标可以在顶点取到最优值</h3>
+  <p>假设三处顶点的目标值是 2、5、7。一个点如果由这三个顶点各取 25%、50%、25% 拼成，线性目标也按同样比例平均，得到 4.75。这种平均不可能小于最小顶点值。相同道理可以应用到任何点，这正是图解法比较顶点的数学依据。</p>
+  <details open>
+    <summary>重点掌握 · 2023 上第三题可用的证明</summary>
+    <ol>
+      <li><strong>把任意可行点写成顶点的凸组合。</strong>标准型可行域假定非空且有界，由定理 3.2，<span class="math">\mathbf{x}=\sum_{i=1}^k\lambda_i\mathbf{v}^{(i)}</span>，其中各 <span class="math">\lambda_i\ge0</span> 且和为 1。</li>
+      <li><strong>在有限个顶点中选目标值最小的一个。</strong>令 <span class="math">z_*=\min_i\mathbf{c}^{\mathsf T}\mathbf{v}^{(i)}</span>。每个顶点的目标值都大于等于 <span class="math">z_*</span>，乘以非负的权重不翻转不等号，逐项相加得到</li>
+    </ol>
+    <div class="formula">\begin{aligned}
+    \mathbf{c}^{\mathsf T}\mathbf{x}
+      &=\sum_i\lambda_i\mathbf{c}^{\mathsf T}\mathbf{v}^{(i)}\\
+      &\ge \sum_i\lambda_i z_* = z_*.
+    \end{aligned}</div>
+    <p><strong>最后检查能达到下界。</strong>产生 <span class="math">z_*</span> 的顶点本身可行，所以它是最优点。最大化只需在顶点中选最大值，把上式的不等号换向。若取等号，所有权重为正的顶点也必须有最优值，否则加权和会严格变差。</p>
+    <p class="origin">第 48 页只提示使用极点表示定理，以上为按提示补写的证明。</p>
+  </details>
+  <h3>定理 3.5　基本可行解与顶点是同一批点</h3>
+  <p>以等式 <span class="math">x_1+x_2=1</span> 和非负约束为例。点 (0.5, 0.5) 的两个正分量对应相同的列，两份量可以此增彼减，向两侧小步移动仍满足同一个和。到了端点 (1, 0)，第二个分量已经是零，再把它往负方向推就走出可行域。一般证明把“此增彼减”写成一个不改变等式的方向。</p>
+  <details>
+    <summary>建议学会 · 双向证明与小步长的选择</summary>
+    <p><strong>从极点到基本可行解。</strong>假如正分量对应的列相关，就存在不全为零的系数使这些列加权为零。把系数填到向量 <span class="math">\mathbf{d}</span> 的相应坐标，其余位置填零。于是 <span class="math">\mathbf{d}\ne\mathbf{0},\ A\mathbf{d}=\mathbf{0}</span>，所以 <span class="math">A(\mathbf{x}\pm\varepsilon\mathbf{d})=\mathbf{b}\pm\varepsilon\mathbf{0}=\mathbf{b}</span>。取</p>
+    <div class="formula">0&lt;\varepsilon&lt;\min_{j:d_j\ne0}\frac{x_j}{|d_j|}.</div>
+    <p>被改变的每个坐标原本都正，最多减少 <span class="math">\varepsilon|d_j|&lt;x_j</span>；原来为零的位置完全不动。所以两点都可行且互不相同，而它们的中点恰是 <span class="math">\mathbf{x}</span>。这与极点定义冲突。对应列必须独立，再由定理 3.3 得基本可行解。</p>
+    <p><strong>从基本可行解到极点。</strong>设 <span class="math">\mathbf{x}=\lambda\mathbf{y}+(1-\lambda)\mathbf{z}</span> 是两个可行点按正权重取平均。若 <span class="math">x_j=0</span>，由于 <span class="math">y_j,z_j\ge0</span> 且两个权重都为正，只能 <span class="math">y_j=z_j=0</span>。再从 <span class="math">A\mathbf{y}=\mathbf{b}</span> 减去 <span class="math">A\mathbf{z}=\mathbf{b}</span>：</p>
+    <div class="formula">\sum_{j\in J}(y_j-z_j)\mathbf{a}^{(j)}=\mathbf{0}.</div>
+    <p>这里只有 <span class="math">x_j&gt;0</span> 的坐标，因为其他位置两点都为零。由定理 3.3，这些列独立，等式要求每个 <span class="math">y_j-z_j=0</span>。两点的各坐标都相同，所以 <span class="math">\mathbf{x}</span> 是极点。</p>
+    <p class="origin">课件第 49—52 页原有证明的详细展开。</p>
+  </details>
+  <h3>定理 3.6　从可行点能走到基本可行解，从最优点能走到最优的基本可行解</h3>
+  <p>还是从 <span class="math">x_1+x_2=1</span> 看。若从 (0.6, 0.4) 沿 <span class="math">\mathbf{x}-t(1,-1)^{\mathsf T}</span> 移动，总量一直是 1。走到 <span class="math">t=0.6</span> 时到达 (0, 1)，正分量从两个减成一个。下面把“走到某个坐标刚好变零”的做法推广到多个约束。</p>
+  <details>
+    <summary>建议学会 · 逐次减少正分量，同时保持约束或最优值</summary>
+    <ol>
+      <li>若正分量对应列线性无关，定理 3.3 已经给出结论。若相关，按定理 3.5 的构造找到非零 <span class="math">\mathbf{d}</span>，满足 <span class="math">A\mathbf{d}=\mathbf{0}</span> 且在原来为零的坐标上也为零。需要时把方向整体反号，使至少一个 <span class="math">d_j&gt;0</span>。</li>
+      <li>沿 <span class="math">\mathbf{x}-t\mathbf{d}</span> 走。<span class="math">d_j&gt;0</span> 的坐标随 t 递减，单独看它最多可走到 <span class="math">t=x_j/d_j</span>；<span class="math">d_j\le0</span> 的坐标不会变小。因此取
+        <div class="formula">t_*=\min_{j:d_j&gt;0}\frac{x_j}{d_j},\qquad
+        \mathbf{x}_{\rm new}=\mathbf{x}-t_*\mathbf{d}.</div>
+        至少有一个递减的坐标刚好归零，其余坐标仍非负，原来为零的坐标仍然为零。等式也保持，因为 <span class="math">A\mathbf{x}_{\rm new}=\mathbf{b}-t_*A\mathbf{d}=\mathbf{b}</span>。每重复一次，正分量的个数至少少一个，有限次就能停在基本可行解。
+      </li>
+      <li>若起点已经最优，按定理 3.5 的小步长构造，往两侧各走一点都可行。两侧的目标变化分别是 <span class="math">+\varepsilon\mathbf{c}^{\mathsf T}\mathbf{d}</span> 和 <span class="math">-\varepsilon\mathbf{c}^{\mathsf T}\mathbf{d}</span>。如果 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{d}\ne0</span>，最小化时总有一侧严格变小，与起点最优矛盾。所以 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{d}=0</span>，走到 <span class="math">t_*</span> 也保持目标不变。每次都从仍然最优的点出发，最后得到最优的基本可行解。</li>
+    </ol>
+    <p class="origin">第 53—54 页给出基本定理并简证第一部分；以上详细展开第一部分，并补证第二部分。第 54 页简证开头的正分量个数可超过 m，只有相应列独立时才保证不超过 m。</p>
+  </details>
+  <details>
+    <summary>建议学会 · 识别无界可行域中的两个陷阱</summary>
+    <p>第一，最优集合可能沿射线延伸。例 <span class="math">\min x_1,\ x_1,x_2\ge0</span> 的所有最优点满足 <span class="math">x_1=0</span>，整个可行域只有一个顶点 (0, 0)。第 55 页关于相邻最优顶点的说法适用于有界可行域有多个最优点的情形。</p>
+    <p>第二，只比较邻接顶点会漏掉沿射线变好的可能。例 <span class="math">\max x_1,\ x_1,x_2\ge0</span> 仍只有一个顶点，但往右走可让目标任意大。对非空标准型，如果最小化目标有有限下界，定理 3.1 的每条极射线上都必须有 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{d}^{(j)}\ge0</span>，否则会沿它任意减小。把表示式代入目标，顶点部分是加权平均，方向部分非负，因此最小的顶点值确实能在顶点取到。</p>
+    <p class="origin">对第 55 页星号结论的条件补充。</p>
+  </details>
+  <p>在最优解存在时，可以枚举全部可行基，再逐个比较目标值。问题在于，即便 <span class="math">m=10,\ n=20</span>，挑 10 列的方式也有 184,756 种。第 56 页由此提出下一节的问题：能否只访问少量基本可行解，就找到最优点？</p>
+</section>
+
+<section id="review">
+  <h2><small>复习 · PDF 第 57 页</small>先练建模和图解，再练顶点证明</h2>
+  <div class="quiz">
+    <p><strong>重点掌握</strong>　把 <span class="math">x_1-2x_2\ge3</span> 改成等式时，左端应怎样使用非负变量 s？</p>
+    <button type="button" data-feedback="加 s 会让原来的左端等于 3−s，可能小于 3。">加 s</button>
+    <button type="button" data-feedback="正确。减 s 后，原来的左端等于 3+s，等价于至少为 3。">减 s</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+  <div class="quiz">
+    <p><strong>建议学会</strong>　在两个独立等式的标准型里，一个基本可行解只有一个正分量。它是否退化？</p>
+    <button type="button" data-feedback="退化。基有两个变量，非基变量全部为零，唯一的正分量必在基中，因此另一个基变量为零。">退化</button>
+    <button type="button" data-feedback="非退化要求两个基变量都为正。这里正分量只有一个。">非退化</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+  <details>
+    <summary>2023 下图解题 · 两条线都画出后没有交集，怎样写理由？</summary>
+    <p>在题面 <span class="math">x_1+x_2\le4,\ 2x_1+3x_2\ge18,\ x_1,x_2\ge0</span> 下，由非负性得 <span class="math">2x_1+3x_2\le3(x_1+x_2)\le12</span>。这与至少为 18 矛盾，可以直接判定不可行。只在图上画出两条相交的直线，还需检查交点是否满足非负条件、每条约束选的是哪一侧。</p>
+  </details>
+  <p>课件第 57 页作业：教材第 157 页 5.1、5.2、5.8、5.9。先做建模、标准型、图解与基本可行解相关小问，涉及后续算法的小问留到相应章节。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>PDF 页码</th><th>讲义位置</th></tr></thead>
+    <tbody>
+      <tr><td>9—16</td><td><a href="#model">建模及原例 1、2</a></td></tr>
+      <tr><td>17—26</td><td><a href="#standard">标准型及原例 3、4</a></td></tr>
+      <tr><td>27—36</td><td><a href="#graph">图解法原例 1—5</a></td></tr>
+      <tr><td>37—40</td><td><a href="#geometry">定义 3.1—3.5、定理 3.1—3.2</a></td></tr>
+      <tr><td>41—46</td><td><a href="#basis">基本解、可行基与退化</a></td></tr>
+      <tr><td>47—56</td><td><a href="#theorems">定理 3.3—3.6、枚举的局限</a></td></tr>
+      <tr><td>57</td><td>作业题号</td></tr>
+    </tbody>
+  </table></div>
+  <p class="source">页码以 PDF 从封面起计数为准。<span class="source-local">原课件：线性规划（工程优化）<small>（本地参考资料）</small></span></p>
+  <nav class="bottom-nav" aria-label="课程导航"><a href="../index.html">← 课程目录</a><a href="#start">回到本章开头 ↑</a></nav>
+</section>
+</main>
+</div>
+</body>
+</html>
