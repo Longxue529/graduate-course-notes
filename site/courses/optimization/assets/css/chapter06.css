@@ -1,0 +1,306 @@
+body.simplex-chapter {
+  font-family: Cambria, Georgia, "Microsoft YaHei", "PingFang SC", serif;
+}
+
+.simplex-chapter .formula {
+  padding: 29px 12px 10px;
+}
+
+.simplex-chapter .katex-display > .katex {
+  min-width: max-content;
+}
+
+/* Simplex tableau styling */
+.tableau-wrap,
+.simplex-chapter .table-wrap {
+  position: relative;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 18px 0;
+}
+
+.simplex-chapter main,
+.simplex-chapter section,
+.simplex-chapter details,
+.simplex-chapter figure,
+.simplex-lab-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+table.simplex-tab {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+table.simplex-tab th,
+table.simplex-tab td {
+  text-align: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+table.simplex-tab thead th {
+  background: var(--soft);
+  font-weight: 600;
+}
+
+table.simplex-tab tbody th {
+  background: var(--soft);
+  font-weight: 600;
+  min-width: 56px;
+}
+
+table.simplex-tab tr.sigma-row td,
+table.simplex-tab tr.sigma-row th {
+  border-top: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--soft) 55%, var(--paper));
+  font-weight: 600;
+}
+
+table.simplex-tab td.rhs-col,
+table.simplex-tab th.rhs-col {
+  border-left: 2px solid var(--ink);
+}
+
+table.simplex-tab td.pivot-cell {
+  background: color-mix(in srgb, var(--warm) 22%, var(--paper));
+  outline: 2px solid var(--warm);
+  outline-offset: -2px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+table.simplex-tab .enter-col {
+  background: color-mix(in srgb, var(--accent) 11%, var(--paper));
+}
+
+table.simplex-tab .leave-row td,
+table.simplex-tab .leave-row th {
+  background: color-mix(in srgb, var(--warm) 10%, var(--paper));
+}
+
+table.simplex-tab .leave-row td.pivot-cell {
+  background: color-mix(in srgb, var(--warm) 26%, var(--paper));
+}
+
+table.simplex-tab .basis-new {
+  color: var(--warm);
+  font-weight: 700;
+}
+
+.tableau-caption {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0 14px;
+}
+
+/* Interactive Simplex Lab */
+.simplex-lab {
+  max-width: 100%;
+}
+
+.simplex-lab-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.simplex-svg-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.simplex-svg-box .sx-grid {
+  fill: none;
+  stroke: var(--line);
+}
+
+.simplex-svg-box .sx-region {
+  fill: var(--soft);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.simplex-svg-box .sx-bounds {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+}
+
+.simplex-svg-box .sx-axes {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.simplex-svg-box .sx-level {
+  fill: none;
+  stroke: var(--warm);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.simplex-svg-box .sx-path {
+  fill: none;
+  stroke: var(--warm);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.simplex-svg-box .sx-vertex {
+  fill: var(--paper);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.simplex-svg-box .sx-current {
+  fill: var(--warm);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.simplex-svg-box text {
+  font: 13px Cambria, Georgia, "Microsoft YaHei", serif;
+}
+
+.simplex-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.simplex-controls button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+}
+
+.simplex-controls .branch-group {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.simplex-status {
+  padding: 12px 15px;
+  margin-top: 12px;
+  background: var(--soft);
+  border-left: 3px solid var(--accent);
+  font-size: 15px;
+}
+
+.simplex-status p {
+  margin: 5px 0;
+}
+
+.simplex-ratio-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Concept SVG figures */
+.concept-fig {
+  margin: 22px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.concept-fig svg {
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  color: var(--ink);
+}
+
+.concept-fig figcaption {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.errata-box {
+  border-left: 3px solid var(--warm);
+  background: color-mix(in srgb, var(--warm) 8%, var(--paper));
+  padding: 12px 18px;
+  margin: 16px 0;
+  font-size: 15px;
+}
+
+.errata-box strong {
+  color: var(--warm);
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 13px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.badge.key {
+  border-color: var(--warm);
+  color: var(--warm);
+  background: color-mix(in srgb, var(--warm) 10%, var(--paper));
+  font-weight: 600;
+}
+
+.badge.src {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 820px) {
+  .simplex-lab-grid {
+    grid-template-columns: 1fr;
+  }
+  .simplex-controls .branch-group {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .simplex-chapter ul,
+  .simplex-chapter ol {
+    padding-left: 20px;
+  }
+  .simplex-chapter details {
+    padding: 12px 13px;
+  }
+  .simplex-chapter .katex {
+    font-size: 0.94em;
+  }
+}
+
+@media print {
+  .simplex-controls {
+    display: none;
+  }
+}

@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>线性规划：单纯形法、大 M 法与两阶段法 | 工程优化方法</title>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/textbook.css">
+  <link rel="stylesheet" href="../assets/css/chapter-methods.css">
+  <link rel="stylesheet" href="../assets/css/chapter06.css">
+  <script defer src="../assets/vendor/katex.min.js"></script>
+  <script defer src="../assets/js/textbook.js"></script>
+  <script defer src="../assets/js/chapter06.js"></script>
+<link rel="stylesheet" href="../../../portal/reader.css"></head>
+<body class="linear-programming simplex-chapter"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header>
+  <div><strong>工程优化方法</strong><span>交互式教材 / 单纯形法</span></div>
+  <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
+</header>
+<div class="layout">
+<aside>
+  <div class="label">单纯形法</div>
+  <nav aria-label="章节目录">
+    <a href="#start">导读与复习重点</a>
+    <a href="#idea">§4.1—4.2 换基原理与判别</a>
+    <a href="#algorithm">§4.2—4.3 算法步骤、例 1 与收敛性</a>
+    <a href="#tableau">§4.4 单纯形表与旋转运算</a>
+    <a href="#artificial">人工变量 · 合法与不合法</a>
+    <a href="#bigm">大 M 法与 4 种结局</a>
+    <a href="#twophase">两阶段法与退化出基</a>
+    <a href="#revised">§5 修正单纯形与防循环</a>
+    <a href="#review">小结、自测与课件作业</a>
+  </nav>
+  <p><a href="chapter05.html">← 上一章：建模与基本可行解</a></p>
+  <p><a href="../index.html">← 课程目录</a></p>
+</aside>
+<main>
+
+<section id="start">
+  <h1>线性规划：单纯形法、大 M 法与两阶段法</h1>
+  <p class="lead">沿着可行域的棱边逐次换基，从任意基本可行解出发，有限步找到最优解或判定无界；当初始单位基不存在时，用大 M 法或两阶段法先造出起点。</p>
+  <p>对应《线性规划（工程优化）》PDF 第 58—155 页，承接<a href="chapter05.html">上一章（第 9—57 页）</a>的标准型、图解法与基本可行解理论。第 156 页起进入线性规划的对偶理论与对偶单纯形法。</p>
+  <div class="priority">
+    <p><strong>重点掌握</strong>　单纯形表的列写、检验数 <span class="math">\sigma_j = z_j - c_j</span> 的计算与正负判别、最小比值规则、高斯旋转行变换；大 M 法与两阶段法的完整手算流程，以及最优、无界、无可行解的判定。能说出非退化情形下有限步收敛的逻辑链。</p>
+    <p><strong>建议学会</strong>　由基矩阵 <span class="math">B</span> 推导目标函数展开式 (4.1) 与最优判别定理 4.1、换基后新列仍线性无关的证明、两阶段法第一阶段结束时“零值人工变量仍在基中”的退化换出技巧，以及大 M 法第 4 种结局为何能推出无可行解。</p>
+    <p><strong>可暂缓</strong>　修正单纯形法的简化表完整手算、摄动法防循环的严格证明，以及大规模分解算法的细节。先弄懂 <span class="math">\bar{B}^{-1} = E_{rk}B^{-1}</span> 的初等矩阵含义和 Bland 下标规则即可。</p>
+  </div>
+  <p class="source">复习与真题依据（见 <code>notes/exam-reference.md</code>）：老师复习单第 6 项明确要求掌握“单纯形、两阶段 / 大 M”。2022 上、2022 下、2023 上、2023 下全部 4 份试卷均在 20 分压轴大题中直接考查大 M 法或两阶段法（专业型与学术型交替命题，例如 2022 上专业考两阶段、学术考大 M；2023 上专业考大 M、学术考两阶段），因此<strong>大 M 法与两阶段法都必须能独立手算过关</strong>。复习真题时注意：2022 上第九题、2023 下第八/十题原卷存在已记录的印制或可行域矛盾疑点，核对题面时请留意索引说明。</p>
+  <nav class="unit-nav" aria-label="学习顺序">
+    <a href="#idea">换基原理</a>
+    <a href="#algorithm">矩阵算法与收敛</a>
+    <a href="#tableau">单纯形表交互</a>
+    <a href="#bigm">大 M 法</a>
+    <a href="#twophase">两阶段法</a>
+    <a href="#revised">修正法与防循环</a>
+    <a href="#review">自测与作业</a>
+  </nav>
+</section>
+
+<section id="idea">
+  <h2><small>§4.1—4.2 · PDF 第 58—74 页</small>从几何跳顶点到代数换基：单纯形法为什么有效？</h2>
+  <p>上一章最后留下一个现实问题：即使只有 <span class="math">m=10</span> 条约束、<span class="math">n=20</span> 个变量，可行基的候选组合数 <span class="math">\binom{20}{10}=184{,}756</span>，逐个枚举顶点根本算不过来。1947 年 George Dantzig 提出的<strong>单纯形法（Simplex Method）</strong>采用了一种更聪明的策略：只站在当前一个顶点（基本可行解）上环顾四周，只要发现某条棱边能使目标函数值下降，就沿着这条棱边走到相邻的下一个顶点；若所有棱边都无法让目标继续下降，就立刻停下宣布最优。</p>
+
+  <div class="callout">
+    <b>先把核心符号约定统一（与本课程课件完全一致）</b>
+    <p>不同教材对“检验数”的定义恰好差一个负号。本课程课件对<strong>极小化标准型</strong> <span class="math">\min f = \mathbf{c}^{\mathsf T}\mathbf{x}</span>，统一采用：</p>
+    <div class="formula">\sigma_j = z_j - c_j = \mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{p}_j - c_j.</div>
+    <p>在这个约定下，目标展开式写成 <span class="math">f = f_0 - \sum_{j\in R_N}(z_j - c_j)x_j</span>。请牢记其方向：<strong>极小化问题中，<span class="math">\sigma_j &gt; 0</span> 表示增大非基变量 <span class="math">x_j</span> 可以把目标 <span class="math">f</span> 拉低</strong>；当所有 <span class="math">\sigma_j \le 0</span> 时达到极小值。后文所有公式、表格与交互均严格沿用这一记号。</p>
+  </div>
+
+  <h3>1. 先用一个 2 维具体例子，看清“用非基变量表示基变量和目标”</h3>
+  <p>先别急着看一堆抽象矩阵。考虑一个 2 条约束、4 个变量的标准型小问题：</p>
+  <div class="formula">\begin{aligned}
+  \min\quad & f = -2x_1 - 3x_2 + 0\cdot x_3 + 0\cdot x_4 \\
+  \text{满足}\quad & x_1 + x_2 + x_3 = 4, \\
+  & x_1 + 2x_2 + x_4 = 6, \\
+  & x_1, x_2, x_3, x_4 \ge 0.
+  \end{aligned}</div>
+  <p>这里约束矩阵 <span class="math">A \in \mathbb{R}^{2\times 4}</span> 的第 3、4 列正好拼成一个 <span class="math">2\times 2</span> 单位矩阵 <span class="math">\mathrm{I}_2</span>。选 <span class="math">x_3, x_4</span> 作基变量，把 <span class="math">x_1, x_2</span> 留在非基中。把两个等式直接改写成“基变量 = 常数 − 非基变量组合”：</p>
+  <div class="formula">\begin{aligned}
+  x_3 &= 4 - x_1 - x_2, \\
+  x_4 &= 6 - x_1 - 2x_2.
+  \end{aligned}</div>
+  <p>起初令非基变量 <span class="math">x_1 = x_2 = 0</span>，立得初始顶点 <span class="math">\mathbf{x}^{(0)} = (0, 0, 4, 6)^{\mathsf T}</span>，目标值 <span class="math">f_0 = 0</span>。现在想让目标 <span class="math">f = -2x_1 - 3x_2</span> 变小，只允许<strong>一个</strong>非基变量从 0 往正方向增加（另一个保持为 0）：</p>
+  <ul>
+    <li>若固定 <span class="math">x_1 = 0</span>、增大 <span class="math">x_2</span>：每增加 1 个单位的 <span class="math">x_2</span>，目标减少 3（比增大 <span class="math">x_1</span> 每单位减少 2 下降更快），因此优先选 <strong><span class="math">x_2</span> 进基</strong>。</li>
+    <li><span class="math">x_2</span> 能增大多少？必须保证所有基变量仍非负：由 <span class="math">x_3 = 4 - x_2 \ge 0</span> 得 <span class="math">x_2 \le 4</span>；由 <span class="math">x_4 = 6 - 2x_2 \ge 0</span> 得 <span class="math">x_2 \le 3</span>。两道墙中先撞到的是 <span class="math">x_4 = 0</span>，于是 <span class="math">x_2</span> 最多增大到 <span class="math">3</span>，此时 <strong><span class="math">x_4</span> 变为 0 离基</strong>，新顶点为 <span class="math">(0, 3, 1, 0)^{\mathsf T}</span>，目标从 0 降到 <span class="math">-9</span>。</li>
+  </ul>
+  <p>整个单纯形法，就是把上面这两句话写成一般 <span class="math">m</span> 条约束、<span class="math">n</span> 个变量的精确矩阵公式。</p>
+
+  <h3>2. 一般标准型的矩阵展开（式 4.1—4.4，PDF 第 62—69 页）</h3>
+  <p>考虑标准线性规划问题（记作 LP）：</p>
+  <div class="formula">\min\ f = \mathbf{c}^{\mathsf T}\mathbf{x}\qquad\text{满足}\qquad A\mathbf{x} = \mathbf{b},\quad \mathbf{x} \ge \mathbf{0},</div>
+  <p>其中 <span class="math">A \in \mathbb{R}^{m\times n}</span> 满足 <span class="math">\operatorname{rank}(A) = m</span>，<span class="math">\mathbf{b} \in \mathbb{R}^m</span> 且 <span class="math">\mathbf{b} \ge \mathbf{0}</span>，<span class="math">\mathbf{c}, \mathbf{x} \in \mathbb{R}^n</span>。把 <span class="math">A</span> 的列按当前可行基分成 <span class="math">A = [B,\ N]</span>：</p>
+  <div class="table-wrap"><table class="symbol-table">
+    <thead><tr><th>符号</th><th>维数 / 类型</th><th>含义与构造方式</th></tr></thead>
+    <tbody>
+      <tr><td><span class="math">B,\ N</span></td><td><span class="math">m\times m,\ m\times(n-m)</span></td><td>当前可行基矩阵（可逆）与非基矩阵；<span class="math">A</span> 的第 <span class="math">j</span> 列记作 <span class="math">\mathbf{p}_j \in \mathbb{R}^m</span></td></tr>
+      <tr><td><span class="math">\mathbf{x}_B,\ \mathbf{x}_N</span></td><td><span class="math">m\times 1,\ (n-m)\times 1</span></td><td>对应的基变量向量与非基变量向量；非基变量下标集记作 <span class="math">R_N</span></td></tr>
+      <tr><td><span class="math">\mathbf{c}_B^{\mathsf T},\ \mathbf{c}_N^{\mathsf T}</span></td><td><span class="math">1\times m,\ 1\times(n-m)</span></td><td>目标函数中与 <span class="math">\mathbf{x}_B, \mathbf{x}_N</span> 对应的系数行向量（课件将 <span class="math">\mathbf{c}_B</span> 写作行向量，本文用转置 <span class="math">\mathbf{c}_B^{\mathsf T}</span> 明确标出 <span class="math">1\times m</span> 尺寸）</td></tr>
+      <tr><td><span class="math">\bar{\mathbf{b}} = B^{-1}\mathbf{b}</span></td><td><span class="math">m\times 1</span></td><td>当前基本可行解处各基变量的取值，<span class="math">\bar{\mathbf{b}} = (\bar{b}_1,\dots,\bar{b}_m)^{\mathsf T} \ge \mathbf{0}</span></td></tr>
+      <tr><td><span class="math">\mathbf{y}_j = B^{-1}\mathbf{p}_j</span></td><td><span class="math">m\times 1</span></td><td>第 <span class="math">j</span> 列 <span class="math">\mathbf{p}_j</span> 在基 <span class="math">B</span> 下的坐标向量，<span class="math">\mathbf{y}_j = (y_{1j},\dots,y_{mj})^{\mathsf T}</span>，即 <span class="math">\mathbf{p}_j = B\mathbf{y}_j</span></td></tr>
+      <tr><td><span class="math">z_j = \mathbf{c}_B^{\mathsf T}\mathbf{y}_j</span></td><td>标量</td><td>若把 <span class="math">x_j</span> 增加 1，为保持 <span class="math">A\mathbf{x}=\mathbf{b}</span> 而被迫调整基变量所引起的那部分目标变化量</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="board-step">
+    <p><strong>第一步：把任意可行解 <span class="math">\mathbf{x}</span> 的基变量与目标值都改写为 <span class="math">\mathbf{x}_N</span> 的函数。</strong></p>
+    <p>由约束 <span class="math">B\mathbf{x}_B + N\mathbf{x}_N = \mathbf{b}</span>，两边左乘 <span class="math">B^{-1}</span>（利用 <span class="math">B^{-1}B = \mathrm{I}_m</span>，其中 <span class="math">\mathrm{I}_m</span> 为 <span class="math">m</span> 阶单位矩阵）：</p>
+    <div class="formula">\mathbf{x}_B = B^{-1}\mathbf{b} - B^{-1}N\mathbf{x}_N = \bar{\mathbf{b}} - \sum_{j\in R_N}\mathbf{y}_j x_j.</div>
+    <p>把它代入目标函数 <span class="math">f = \mathbf{c}_B^{\mathsf T}\mathbf{x}_B + \mathbf{c}_N^{\mathsf T}\mathbf{x}_N</span>，逐项整理（检查尺寸：<span class="math">(1\times m)(m\times 1)</span> 得标量）：</p>
+    <div class="formula">\begin{aligned}
+    f &= \mathbf{c}_B^{\mathsf T}\left(B^{-1}\mathbf{b} - B^{-1}N\mathbf{x}_N\right) + \mathbf{c}_N^{\mathsf T}\mathbf{x}_N \\
+      &= \underbrace{\mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{b}}_{f_0} - \left(\mathbf{c}_B^{\mathsf T}B^{-1}N - \mathbf{c}_N^{\mathsf T}\right)\mathbf{x}_N \\
+      &= f_0 - \sum_{j\in R_N}\left(\mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{p}_j - c_j\right)x_j \\
+      &= f_0 - \sum_{j\in R_N}(z_j - c_j)x_j. \qquad\text{(式 4.1)}
+    \end{aligned}</div>
+    <p>这里的物理/经济含义非常直白：把某个非基变量 <span class="math">x_j</span> 增加 1 个单位，直接带来目标增加 <span class="math">+c_j</span>，但同时为了维持等式不变，基变量必须减去 <span class="math">\mathbf{y}_j</span>，使目标减少 <span class="math">z_j = \mathbf{c}_B^{\mathsf T}\mathbf{y}_j</span>。一减一加，目标<strong>净下降量</strong>就是 <span class="math">\sigma_j = z_j - c_j</span>！</p>
+    <p>顺便验证：若 <span class="math">j</span> 本身对应第 <span class="math">i</span> 个基变量 <span class="math">x_{B_i}</span>，则 <span class="math">B^{-1}\mathbf{p}_{B_i}</span> 是第 <span class="math">i</span> 个标准基向量 <span class="math">\mathbf{e}_i</span>，于是 <span class="math">z_{B_i} - c_{B_i} = \mathbf{c}_B^{\mathsf T}\mathbf{e}_i - c_{B_i} = c_{B_i} - c_{B_i} = 0</span>。所以<strong>基变量的检验数恒为 0</strong>。</p>
+  </div>
+
+  <h3>3. 确定换入变量（进基）与换出变量（离基）（PDF 第 67—73 页）</h3>
+  <p>为了从一个顶点走到相邻顶点，我们只让<strong>一个</strong>非基变量 <span class="math">x_k</span> 取正值，其余 <span class="math">n - m - 1</span> 个非基变量继续保持为 0。此时上面两式大幅简化为（式 4.3、4.4）：</p>
+  <div class="formula">\mathbf{x}_B = \bar{\mathbf{b}} - \mathbf{y}_k x_k = \begin{bmatrix}\bar{b}_1\\\bar{b}_2\\\vdots\\\bar{b}_m\end{bmatrix} - \begin{bmatrix}y_{1k}\\y_{2k}\\\vdots\\y_{mk}\end{bmatrix}x_k,\qquad f = f_0 - (z_k - c_k)x_k.</div>
+  <ul>
+    <li><strong>进基准则（选 <span class="math">k</span>）</strong>：在极小化问题中，只有 <span class="math">\sigma_j = z_j - c_j &gt; 0</span> 的非基变量才能拉低 <span class="math">f</span>。采用贪心策略（Dantzig 规则），选取<strong>最大正检验数</strong>对应的变量进基：
+      <div class="formula">\sigma_k = z_k - c_k = \max_{j\in R_N}(z_j - c_j) &gt; 0.</div>
+      （注：只要挑任意一个 <span class="math">\sigma_k &gt; 0</span> 的非基变量都能使目标不增，选最大值只是最常用的经验规则；若为极大化问题，则改为选最小负检验数 <span class="math">\min_{j\in R_N}(z_j - c_j) &lt; 0</span>。）
+    </li>
+    <li><strong>离基准则（最小比值规则，选 <span class="math">r</span>）</strong>：随着 <span class="math">x_k</span> 从 0 连续增大，逐分量检查 <span class="math">x_{B_i} = \bar{b}_i - y_{ik}x_k \ge 0</span>：
+      <ol>
+        <li>若 <span class="math">y_{ik} \le 0</span>，则 <span class="math">-y_{ik}x_k \ge 0</span>，随着 <span class="math">x_k</span> 增大，<span class="math">x_{B_i}</span> 保持不变甚至越变越大，<strong>永远不会变负</strong>，因此不限制 <span class="math">x_k</span> 的上限。</li>
+        <li>若 <span class="math">y_{ik} &gt; 0</span>，则 <span class="math">x_{B_i}</span> 随 <span class="math">x_k</span> 增大而减小，为保证 <span class="math">x_{B_i} \ge 0</span>，必须满足 <span class="math">x_k \le \bar{b}_i / y_{ik}</span>。</li>
+      </ol>
+      为了同时满足所有 <span class="math">m</span> 条非负要求，<span class="math">x_k</span> 能取到的最大值就是所有正系数比值中的最小值：
+      <div class="formula">\theta = x_k = \min\left\{\frac{\bar{b}_i}{y_{ik}}\ \Big|\ y_{ik} &gt; 0,\ 1\le i\le m\right\} = \frac{\bar{b}_r}{y_{rk}}.</div>
+      当 <span class="math">x_k</span> 取到 <span class="math">\theta</span> 时，原来的第 <span class="math">r</span> 个基变量 <span class="math">x_{B_r}</span> 恰好归零成为新的非基变量（离基变量），而 <span class="math">x_k</span> 成为新的基变量，目标函数值下降了 <span class="math">(z_k - c_k)\theta \ge 0</span>。
+    </li>
+  </ul>
+
+  <figure class="concept-fig">
+    <svg viewBox="0 0 640 210" role="img" aria-labelledby="ratio-fig-title ratio-fig-desc">
+      <title id="ratio-fig-title">最小比值规则的几何意义</title>
+      <desc id="ratio-fig-desc">当非基变量 x_k 从 0 增大时，y_ik 小于等于 0 的约束不会阻挡，y_ik 大于 0 的约束形成一系列墙，必须停在最先碰到的墙 b_r/y_rk。</desc>
+      <defs>
+        <marker id="arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1 L9 5 L0 9 Z" fill="var(--accent)"/>
+        </marker>
+        <marker id="arr-warm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1 L9 5 L0 9 Z" fill="var(--warm)"/>
+        </marker>
+      </defs>
+      <!-- Axis for x_k -->
+      <line x1="60" y1="150" x2="585" y2="150" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr-accent)"/>
+      <text x="592" y="155" font-size="14">x_k 增大方向</text>
+      <!-- Start point -->
+      <circle cx="80" cy="150" r="6" fill="var(--accent)"/>
+      <text x="58" y="176" font-size="13">当前顶点</text>
+      <text x="64" y="193" font-size="12" fill="var(--muted)">x_k = 0</text>
+      <!-- Safe region -->
+      <rect x="80" y="138" width="185" height="24" fill="var(--soft)" opacity="0.85"/>
+      <line x1="86" y1="150" x2="258" y2="150" stroke="var(--warm)" stroke-width="3.2" marker-end="url(#arr-warm)"/>
+      <text x="115" y="130" font-size="13" fill="var(--warm)">可行步长区间 [0, θ]</text>
+      <!-- First wall (minimum ratio) -->
+      <line x1="265" y1="42" x2="265" y2="165" stroke="var(--warm)" stroke-width="2.5"/>
+      <circle cx="265" cy="150" r="6" fill="var(--warm)"/>
+      <text x="225" y="34" font-size="13" font-weight="600" fill="var(--warm)">第一道墙：x_Br = 0</text>
+      <text x="222" y="182" font-size="13" font-weight="600" fill="var(--warm)">θ = b̄_r / y_rk（停下！）</text>
+      <!-- Second wall -->
+      <line x1="415" y1="56" x2="415" y2="165" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="5 4"/>
+      <text x="372" y="48" font-size="13" fill="var(--muted)">第二道墙：b̄_i / y_ik</text>
+      <text x="355" y="182" font-size="12" fill="var(--muted)">若走到这里，x_Br 已变负！</text>
+      <!-- Non-blocking y <= 0 note -->
+      <rect x="448" y="72" width="172" height="58" rx="6" fill="var(--soft)" stroke="var(--line)"/>
+      <text x="458" y="94" font-size="13" fill="var(--accent)">若某行 y_ik ≤ 0：</text>
+      <text x="458" y="114" font-size="12" fill="var(--ink)">x_Bi 不减反增，不设墙</text>
+    </svg>
+    <figcaption>图 6.1　最小比值规则的直观图像：沿棱边增大 <span class="math">x_k</span>，必须在第一道墙 <span class="math">\theta = \bar{b}_r / y_{rk}</span> 处停下，才能保证全部基变量非负；若不存在任何正分量 <span class="math">y_{ik} &gt; 0</span>（前方完全无墙），则 <span class="math">x_k</span> 可无限增大，目标趋于 <span class="math">-\infty</span>。</figcaption>
+  </figure>
+
+  <div class="errata-box">
+    <strong>课件印制勘误提醒（PDF 第 94、96、98、101、105、107 页）</strong>：课件在多道例题的比值公式框中误印为 <span class="math">y_{ik} \ge 0</span>，实际必须严格大于零（<span class="math">y_{ik} &gt; 0</span>），如第 71 页与第 76 页所示。<span class="math">y_{ik} = 0</span> 既不能作分母，也不会使对应基变量减小。
+  </div>
+
+  <h3>4. 两个关键理论：新解为何仍是基本可行解？何时最优？</h3>
+  <details>
+    <summary>建议学会 · 证明：用 <span class="math">\mathbf{p}_k</span> 替换 <span class="math">\mathbf{p}_{B_r}</span> 后，新解一定是基本可行解（PDF 第 72 页，课件证明的详细展开）</summary>
+    <p><strong>要证什么？</strong>只需证明替换后的 <span class="math">m</span> 个列向量 <span class="math">\mathbf{p}_{B_1}, \dots, \mathbf{p}_{B_{r-1}}, \mathbf{p}_k, \mathbf{p}_{B_{r+1}}, \dots, \mathbf{p}_{B_m}</span> 仍线性无关（从而组成新可逆基 <span class="math">\bar{B}</span>，新点所有非基分量为 0 且各分量非负，自然是基本可行解）。</p>
+    <ol>
+      <li>由定义 <span class="math">\mathbf{y}_k = B^{-1}\mathbf{p}_k</span>，两边左乘 <span class="math">B</span> 得：
+        <div class="formula">\mathbf{p}_k = B\mathbf{y}_k = \sum_{i=1}^m y_{ik}\mathbf{p}_{B_i}.</div>
+      </li>
+      <li>假设存在不全为零的常数 <span class="math">\alpha_1,\dots,\alpha_{r-1},\beta,\alpha_{r+1},\dots,\alpha_m</span> 使新基的线性组合为零：
+        <div class="formula">\sum_{i\ne r}\alpha_i\mathbf{p}_{B_i} + \beta\mathbf{p}_k = \mathbf{0}.</div>
+      </li>
+      <li>把第 1 步的 <span class="math">\mathbf{p}_k</span> 代入上式，合并同类项：
+        <div class="formula">\sum_{i\ne r}(\alpha_i + \beta y_{ik})\mathbf{p}_{B_i} + (\beta y_{rk})\mathbf{p}_{B_r} = \mathbf{0}.</div>
+      </li>
+      <li>因为旧基 <span class="math">B</span> 的 <span class="math">m</span> 列线性无关，上式每个系数都必须为 0。特别地，<span class="math">\beta y_{rk} = 0</span>。由于选离基变量时明确要求主元 <strong><span class="math">y_{rk} &gt; 0</span>（非零）</strong>，故必有 <span class="math">\beta = 0</span>；代回其余系数立即得所有 <span class="math">\alpha_i = 0</span>。</li>
+      <li>这说明新基的 <span class="math">m</span> 列线性无关，因此 <span class="math">\bar{B}</span> 可逆，新解必为基本可行解。</li>
+    </ol>
+    <p class="origin">课件第 72 页原有证明的详细展开；注意核心依赖正是主元 <span class="math">y_{rk} \ne 0</span>。</p>
+  </details>
+
+  <h3>定理 4.1　最优解判别定理（PDF 第 74 页）</h3>
+  <div class="badge-row"><span class="badge key">重点掌握：结论与判别</span><span class="badge">建议学会：3 行证明</span><span class="badge src">PDF 第 74 页</span></div>
+  <p>在标准型极小化问题中，若某个基本可行解 <span class="math">\mathbf{x}^{(0)}</span> 对应的所有非基变量检验数均满足 <span class="math">z_j - c_j \le 0</span>（对所有 <span class="math">j\in R_N</span>），则 <span class="math">\mathbf{x}^{(0)}</span> 是该线性规划的<strong>全局最优解</strong>。（若为极大化问题，判定条件相反：所有 <span class="math">z_j - c_j \ge 0</span>。）</p>
+  <details open>
+    <summary>建议学会 · 定理 4.1 与无界情形的完整证明（补充展开）</summary>
+    <p><strong>最优性证明：</strong>取<strong>任意</strong>一个可行解 <span class="math">\mathbf{x}</span>（不必是基本可行解）。由式 (4.1)，它的目标值满足：</p>
+    <div class="formula">f(\mathbf{x}) = f_0 - \sum_{j\in R_N}(z_j - c_j)x_j.</div>
+    <p>因为 <span class="math">\mathbf{x}</span> 可行，所以每个非基分量 <span class="math">x_j \ge 0</span>；又由题设每个 <span class="math">z_j - c_j \le 0</span>，于是每一项 <span class="math">-(z_j - c_j)x_j \ge 0</span>。逐项相加得 <span class="math">f(\mathbf{x}) \ge f_0 = f(\mathbf{x}^{(0)})</span>。对一切可行解都成立，因此 <span class="math">\mathbf{x}^{(0)}</span> 是全局最优解。</p>
+    <p><strong>顺带看无穷多最优解的信号：</strong>若已达到最优（全部 <span class="math">z_j - c_j \le 0</span>），但存在某个<strong>非基变量</strong> <span class="math">x_k</span> 的检验数恰好 <span class="math">z_k - c_k = 0</span> 且其列向量 <span class="math">\mathbf{y}_k</span> 中有正分量（若非退化则 <span class="math">\theta &gt; 0</span>），把 <span class="math">x_k</span> 换进基会得到另一个目标值完全相同的最优基本可行解，两点的凸组合构成无穷多最优解。</p>
+    <p><strong>无界性证明（PDF 第 76、82 页）：</strong>若存在某个非基变量 <span class="math">x_k</span> 满足 <span class="math">z_k - c_k &gt; 0</span> 且其列向量 <span class="math">\mathbf{y}_k \le \mathbf{0}</span>（即所有 <span class="math">y_{ik} \le 0</span>），则对任意 <span class="math">t &gt; 0</span>，令 <span class="math">x_k = t</span>、其余非基变量为 0、<span class="math">\mathbf{x}_B(t) = \bar{\mathbf{b}} - t\mathbf{y}_k \ge \bar{\mathbf{b}} \ge \mathbf{0}</span>，该点始终可行，而目标函数 <span class="math">f(t) = f_0 - (z_k - c_k)t \to -\infty\ (t\to+\infty)</span>，故问题无有限最优解（目标无下界）。</p>
+    <p class="origin">基于 PDF 第 65、74、76、82 页公式补全严格推理。</p>
+  </details>
+</section>
+
+<section id="algorithm">
+  <h2><small>§4.2—4.3 · PDF 第 75—83 页</small>矩阵版单纯形步骤、原例 1 与有限步收敛性</h2>
+
+  <h3>1. 为什么要引入单纯形乘子 <span class="math">\mathbf{w}^{\mathsf T} = \mathbf{c}_B^{\mathsf T}B^{-1}</span>？</h3>
+  <p>如果直接按 <span class="math">\sigma_j = \mathbf{c}_B^{\mathsf T}(B^{-1}\mathbf{p}_j) - c_j</span> 逐个计算，有 <span class="math">n - m</span> 个非基变量就要做 <span class="math">n - m</span> 次矩阵乘向量 <span class="math">B^{-1}\mathbf{p}_j</span>。换个括号结合顺序：<span class="math">(\mathbf{c}_B^{\mathsf T}B^{-1})\mathbf{p}_j - c_j</span>！只要先算一次行向量：</p>
+  <div class="formula">\mathbf{w}^{\mathsf T} = \mathbf{c}_B^{\mathsf T}B^{-1} \iff \mathbf{w}^{\mathsf T}B = \mathbf{c}_B^{\mathsf T},\qquad \mathbf{w}^{\mathsf T}\in\mathbb{R}^{1\times m},</div>
+  <p>再拿 <span class="math">\mathbf{w}^{\mathsf T}</span> 分别与每个非基列 <span class="math">\mathbf{p}_j</span> 做点积，就能一口气算出全部检验数 <span class="math">\sigma_j = \mathbf{w}^{\mathsf T}\mathbf{p}_j - c_j</span>。这个向量 <span class="math">\mathbf{w}</span> 叫做<strong>单纯形乘子</strong>（下一章学对偶理论时你会发现，最优基对应的 <span class="math">\mathbf{w}</span> 正是对偶问题的最优解！）。</p>
+
+  <div class="algorithm">
+    <strong>矩阵版单纯形法四步流程（极小化标准型，PDF 第 75—76 页）</strong>
+    <ol>
+      <li><strong>求当前顶点与目标值：</strong>找出可行基 <span class="math">B</span>，解 <span class="math">B\mathbf{x}_B = \mathbf{b}</span> 得 <span class="math">\mathbf{x}_B = B^{-1}\mathbf{b} = \bar{\mathbf{b}}</span>，令 <span class="math">\mathbf{x}_N = \mathbf{0}</span>，算 <span class="math">f = \mathbf{c}_B^{\mathsf T}\bar{\mathbf{b}}</span>。</li>
+      <li><strong>算乘子与检验数、选进基：</strong>解 <span class="math">\mathbf{w}^{\mathsf T}B = \mathbf{c}_B^{\mathsf T}</span> 得 <span class="math">\mathbf{w}^{\mathsf T} = \mathbf{c}_B^{\mathsf T}B^{-1}</span>；对所有 <span class="math">j\in R_N</span> 算 <span class="math">\sigma_j = \mathbf{w}^{\mathsf T}\mathbf{p}_j - c_j</span>。令 <span class="math">\sigma_k = \max_{j\in R_N}\sigma_j</span>。若 <span class="math">\sigma_k \le 0</span>，停止，当前点最优；否则 <span class="math">x_k</span> 进基。</li>
+      <li><strong>算进基列坐标、判无界：</strong>解 <span class="math">B\mathbf{y}_k = \mathbf{p}_k</span> 得 <span class="math">\mathbf{y}_k = B^{-1}\mathbf{p}_k</span>。若 <span class="math">\mathbf{y}_k \le \mathbf{0}</span>，停止，问题无有限最优解（课件第 76 页将“有限最优解”误印为“优先最优解”）。</li>
+      <li><strong>最小比值选离基并更新：</strong>算 <span class="math">\frac{\bar{b}_r}{y_{rk}} = \min\left\{\frac{\bar{b}_i}{y_{ik}}\mid y_{ik}&gt;0\right\}</span>，确定 <span class="math">x_{B_r}</span> 离基。用 <span class="math">\mathbf{p}_k</span> 替换 <span class="math">B</span> 中的 <span class="math">\mathbf{p}_{B_r}</span> 得新基，返回第 1 步。</li>
+    </ol>
+    <p class="caption">极大化问题只需把第 2 步改为 <span class="math">\sigma_k = \min_{j\in R_N}(z_j - c_j)</span>，并在 <span class="math">\sigma_k \ge 0</span> 时停止最优（PDF 第 81 页）。实际做题时也可以直接把 <span class="math">\max z</span> 化成 <span class="math">\min(-z)</span> 统一套极小化规则，避免记混符号。</p>
+  </div>
+
+  <h3>2. 原例 1　矩阵版单纯形法完整手算（PDF 第 77—80 页）</h3>
+  <p>用上述步骤求解（原题为 3 条“<span class="math">\le</span>”约束，引入松弛变量 <span class="math">x_3, x_4, x_5 \ge 0</span> 化标准型）：</p>
+  <div class="formula">\begin{aligned}
+  \min\quad & f = -4x_1 - x_2 \\
+  \text{满足}\quad & -x_1 + 2x_2 + x_3 = 4, \\
+  & 2x_1 + 3x_2 + x_4 = 12, \\
+  & x_1 - x_2 + x_5 = 3, \\
+  & x_1, x_2, x_3, x_4, x_5 \ge 0.
+  \end{aligned}</div>
+  <p>系数矩阵、目标系数与右端向量为：</p>
+  <div class="formula">A = [\mathbf{p}_1, \mathbf{p}_2, \mathbf{p}_3, \mathbf{p}_4, \mathbf{p}_5] = \begin{bmatrix}-1 &amp; 2 &amp; 1 &amp; 0 &amp; 0\\ 2 &amp; 3 &amp; 0 &amp; 1 &amp; 0\\ 1 &amp; -1 &amp; 0 &amp; 0 &amp; 1\end{bmatrix},\qquad \mathbf{c}^{\mathsf T} = (-4, -1, 0, 0, 0),\qquad \mathbf{b} = \begin{bmatrix}4\\ 12\\ 3\end{bmatrix}.</div>
+
+  <details open>
+    <summary>展开 3 次完整迭代过程（已逐项核对精确分数）</summary>
+    <div class="board-step">
+      <p><strong>第 1 次迭代：</strong>取现成的单位矩阵 <span class="math">B = (\mathbf{p}_3, \mathbf{p}_4, \mathbf{p}_5) = \mathrm{I}_3</span>，<span class="math">B^{-1} = \mathrm{I}_3</span>。</p>
+      <ul>
+        <li>基变量 <span class="math">\mathbf{x}_B = (x_3, x_4, x_5)^{\mathsf T} = (4, 12, 3)^{\mathsf T}</span>，<span class="math">\mathbf{x}_N = (x_1, x_2)^{\mathsf T} = (0, 0)^{\mathsf T}</span>，<span class="math">f_1 = 0</span>。</li>
+        <li>乘子 <span class="math">\mathbf{w}^{\mathsf T} = \mathbf{c}_B^{\mathsf T}B^{-1} = (0, 0, 0)</span>。检验数：<span class="math">\sigma_1 = 0 - (-4) = 4</span>，<span class="math">\sigma_2 = 0 - (-1) = 1</span>。最大为 <span class="math">\sigma_1 = 4 &gt; 0</span>，选 <strong><span class="math">x_1</span> 进基</strong>。</li>
+        <li>算 <span class="math">\mathbf{y}_1 = B^{-1}\mathbf{p}_1 = (-1, 2, 1)^{\mathsf T}</span>。注意 <span class="math">y_{11} = -1 &lt; 0</span> 不参与比值！最小比值 <span class="math">\min\left\{\frac{12}{2}, \frac{3}{1}\right\} = 3</span>，在 <span class="math">r=3</span> 处取到，选 <strong><span class="math">x_5</span> 离基</strong>。</li>
+      </ul>
+    </div>
+    <div class="board-step">
+      <p><strong>第 2 次迭代：</strong>用 <span class="math">\mathbf{p}_1</span> 替换第 3 个基列 <span class="math">\mathbf{p}_5</span>，得新基与基逆：</p>
+      <div class="formula">B = (\mathbf{p}_3, \mathbf{p}_4, \mathbf{p}_1) = \begin{bmatrix}1 &amp; 0 &amp; -1\\ 0 &amp; 1 &amp; 2\\ 0 &amp; 0 &amp; 1\end{bmatrix},\qquad B^{-1} = \begin{bmatrix}1 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; -2\\ 0 &amp; 0 &amp; 1\end{bmatrix}.</div>
+      <ul>
+        <li><span class="math">\bar{\mathbf{b}} = B^{-1}\mathbf{b} = (7, 6, 3)^{\mathsf T}</span>，即 <span class="math">(x_3, x_4, x_1)^{\mathsf T} = (7, 6, 3)^{\mathsf T}</span>，<span class="math">x_2 = x_5 = 0</span>，<span class="math">f_2 = (0, 0, -4)(7, 6, 3)^{\mathsf T} = -12</span>。</li>
+        <li>乘子 <span class="math">\mathbf{w}^{\mathsf T} = (0, 0, -4)B^{-1} = (0, 0, -4)</span>。非基检验数：<span class="math">\sigma_2 = (0,0,-4)(2,3,-1)^{\mathsf T} - (-1) = 5</span>，<span class="math">\sigma_5 = (0,0,-4)(0,0,1)^{\mathsf T} - 0 = -4</span>。最大为 <span class="math">\sigma_2 = 5 &gt; 0</span>，选 <strong><span class="math">x_2</span> 进基</strong>。</li>
+        <li>算 <span class="math">\mathbf{y}_2 = B^{-1}\mathbf{p}_2 = (1, 5, -1)^{\mathsf T}</span>。<span class="math">y_{32} = -1 &lt; 0</span> 跳过，比值 <span class="math">\min\left\{\frac{7}{1}, \frac{6}{5}\right\} = \frac{6}{5}</span>，在 <span class="math">r=2</span> 处取到，选 <strong><span class="math">x_4</span> 离基</strong>。</li>
+      </ul>
+    </div>
+    <div class="board-step">
+      <p><strong>第 3 次迭代：</strong>用 <span class="math">\mathbf{p}_2</span> 替换第 2 个基列 <span class="math">\mathbf{p}_4</span>，得新基与基逆：</p>
+      <div class="formula">B = (\mathbf{p}_3, \mathbf{p}_2, \mathbf{p}_1) = \begin{bmatrix}1 &amp; 2 &amp; -1\\ 0 &amp; 3 &amp; 2\\ 0 &amp; -1 &amp; 1\end{bmatrix},\qquad B^{-1} = \begin{bmatrix}1 &amp; -\frac{1}{5} &amp; \frac{7}{5}\\ 0 &amp; \frac{1}{5} &amp; -\frac{2}{5}\\ 0 &amp; \frac{1}{5} &amp; \frac{3}{5}\end{bmatrix}.</div>
+      <ul>
+        <li><span class="math">\bar{\mathbf{b}} = B^{-1}\mathbf{b} = \left(\frac{29}{5}, \frac{6}{5}, \frac{21}{5}\right)^{\mathsf T}</span>，对应 <span class="math">(x_3, x_2, x_1)^{\mathsf T}</span>，<span class="math">f_3 = (0, -1, -4)\bar{\mathbf{b}} = -18</span>。</li>
+        <li>乘子 <span class="math">\mathbf{w}^{\mathsf T} = (0, -1, -4)B^{-1} = (0, -1, -2)</span>。检验数：<span class="math">\sigma_4 = (0,-1,-2)(0,1,0)^{\mathsf T} - 0 = -1 &lt; 0</span>，<span class="math">\sigma_5 = (0,-1,-2)(0,0,1)^{\mathsf T} - 0 = -2 &lt; 0</span>。</li>
+        <li>全部非基检验数 <span class="math">\le 0</span>，停止计算！最优解 <span class="math">x_1^* = \frac{21}{5},\ x_2^* = \frac{6}{5}</span>，最优值 <span class="math">f_{\min} = -18</span>。</li>
+      </ul>
+    </div>
+    <div class="errata-box">
+      <strong>课件第 79—80 页排版笔误提示</strong>：第 79 页将 <span class="math">\bar{\mathbf{b}} = B^{-1}\mathbf{b}</span> 误写为 <span class="math">B^{-1}\mathbf{x}_B</span>，且第 2 次迭代比值式下标误印为 <span class="math">y_{11}, y_{21}</span> 与 <span class="math">x_2 = \bar{b}_3/y_{31}</span>（正确应为 <span class="math">y_{12}, y_{22}</span> 与 <span class="math">x_2 = \bar{b}_2/y_{22} = 6/5</span>）；第 80 页将 <span class="math">f_3 = -18</span> 误标为 <span class="math">f_2 = -18</span>。上述矩阵数值与最终解本身全部正确。
+    </div>
+  </details>
+  <p>做完这道题你马上会有一个强烈感受：<strong>每迭代一次就要手动求一次 <span class="math">3\times 3</span> 矩阵的逆 <span class="math">B^{-1}</span>，太累了！</strong>这正是下一节引入“单纯形表”和第 5 节引入“修正单纯形法”的直接原因。</p>
+
+  <h3>3. 定理 4.2　非退化问题的有限步收敛性（PDF 第 82—83 页）</h3>
+  <div class="badge-row"><span class="badge key">重点掌握：结论与条件</span><span class="badge">建议学会：完整逻辑链</span><span class="badge src">PDF 第 82—83 页</span></div>
+  <p><strong>定理陈述：</strong>对于<strong>非退化</strong>的线性规划问题（即每个基本可行解的所有基变量均严格大于 0），单纯形法经过<strong>有限次迭代</strong>，必然要么达到最优基本可行解，要么得出目标无界的结论。</p>
+  <details open>
+    <summary>建议学会 · 一步不跳的收敛性证明（课件思路的详细展开）</summary>
+    <ol>
+      <li><strong>每次迭代只有三种互斥结局（PDF 第 82 页）：</strong>
+        <ul>
+          <li>情形 1：<span class="math">\sigma_k = \max_{j\in R_N}(z_j - c_j) \le 0</span>，算法立即停止，由定理 4.1 得最优解；</li>
+          <li>情形 2：<span class="math">\sigma_k &gt; 0</span> 且 <span class="math">\mathbf{y}_k \le \mathbf{0}</span>，算法立即停止，问题无界；</li>
+          <li>情形 3：<span class="math">\sigma_k &gt; 0</span> 且 <span class="math">\mathbf{y}_k</span> 至少有一个正分量，进入换基迭代。</li>
+        </ul>
+      </li>
+      <li><strong>非退化保证目标值严格下降：</strong>在情形 3 中，因为问题非退化，当前基本可行解的每个基变量都满足 <span class="math">\bar{b}_i &gt; 0</span>。故最小比值 <span class="math">\theta = \frac{\bar{b}_r}{y_{rk}} &gt; 0</span>。由式 (4.4)，新顶点的目标值为：
+        <div class="formula">f_{\text{新}} = f_{\text{旧}} - (z_k - c_k)\theta &lt; f_{\text{旧}}.</div>
+      </li>
+      <li><strong>严格下降保证任何基不会重复：</strong>同一个可行基 <span class="math">B</span> 唯一决定一个基本可行解 <span class="math">\bar{\mathbf{b}} = B^{-1}\mathbf{b}</span> 和唯一的目标值 <span class="math">\mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{b}</span>。由于每次换基后目标值严格变小，之前访问过的任何基都不可能再次出现。</li>
+      <li><strong>基的总数有限，故必在有限步停机：</strong>从 <span class="math">n</span> 列中任选 <span class="math">m</span> 列作为基，总数至多为 <span class="math">\binom{n}{m}</span> 个。不重复地访问有限集合中的元素，情形 3 不可能无限进行下去，必然在至多 <span class="math">\binom{n}{m}</span> 步内落入情形 1（最优）或情形 2（无界）。</li>
+    </ol>
+    <p><strong>条件边界提醒：</strong>如果问题存在<strong>退化</strong>（某个 <span class="math">\bar{b}_r = 0</span>），则可能算得 <span class="math">\theta = 0</span>，于是 <span class="math">f_{\text{新}} = f_{\text{旧}}</span>——目标值没有下降、几何上原地踏步（只是换了同一顶点的另一组基）。理论上这时可能出现基的<strong>死循环</strong>，需要 Bland 规则等防循环措施（见 §5）。</p>
+    <p class="origin">课件第 82—83 页原有思路的严格补全。</p>
+  </details>
+</section>
+
+<section id="tableau">
+  <h2><small>§4.4 · PDF 第 84—108 页</small>单纯形表与高斯旋转运算（手算核心工具）</h2>
+  <p>考试手算绝不会每次去硬求 <span class="math">B^{-1}</span>。把目标方程和约束方程并排写进一张表里，换基就退化成线性代数大一就会的<strong>初等行变换（高斯主元消去法）</strong>。</p>
+
+  <h3>1. 单纯形表是怎么从方程组变出来的？（PDF 第 84—87 页）</h3>
+  <p>把目标函数 <span class="math">f = \mathbf{c}_B^{\mathsf T}\mathbf{x}_B + \mathbf{c}_N^{\mathsf T}\mathbf{x}_N</span> 移项，与约束方程联立：</p>
+  <div class="formula">\begin{aligned}
+  f - \mathbf{c}_B^{\mathsf T}\mathbf{x}_B - \mathbf{c}_N^{\mathsf T}\mathbf{x}_N &= 0, \qquad\text{(4.5.1)} \\
+  B\mathbf{x}_B + N\mathbf{x}_N &= \mathbf{b}. \qquad\text{(4.5.2)}
+  \end{aligned}</div>
+  <p>做两步消元，把基变量 <span class="math">\mathbf{x}_B</span> 在约束中化成单位阵、在目标行中消成零：</p>
+  <ol>
+    <li>(4.5.2) 两端左乘 <span class="math">B^{-1}</span>，得 <span class="math">\mathrm{I}_m\mathbf{x}_B + B^{-1}N\mathbf{x}_N = B^{-1}\mathbf{b}</span>（式 4.5.3）。</li>
+    <li>把 (4.5.3) 两端左乘 <span class="math">\mathbf{c}_B^{\mathsf T}</span> 后<strong>加到</strong> (4.5.1) 上，恰好消去 <span class="math">-\mathbf{c}_B^{\mathsf T}\mathbf{x}_B</span>，得：
+      <div class="formula">f + \mathbf{0}^{\mathsf T}\mathbf{x}_B + (\mathbf{c}_B^{\mathsf T}B^{-1}N - \mathbf{c}_N^{\mathsf T})\mathbf{x}_N = \mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{b}. \qquad\text{(4.5.4)}</div>
+    </li>
+  </ol>
+  <p>把 (4.5.3) 和 (4.5.4) 的系数与右端直接抄进表格，就是课件的表 4-1 / 表 4-2（省去恒为 <span class="math">(0,\dots,0,1)^{\mathsf T}</span> 的 <span class="math">f</span> 列）：</p>
+  <div class="tableau-wrap"><table class="simplex-tab">
+    <thead>
+      <tr><th>基变量 <span class="math">\mathbf{x}_B</span></th><th><span class="math">\mathbf{x}_B</span> 各列</th><th><span class="math">\mathbf{x}_N</span> 各列（如第 <span class="math">j</span> 列）</th><th class="rhs-col">右端（RHS）</th></tr>
+    </thead>
+    <tbody>
+      <tr><th><span class="math">x_{B_1}\sim x_{B_m}</span></th><td><span class="math">\mathrm{I}_m</span>（单位矩阵）</td><td><span class="math">B^{-1}N</span>（元素 <span class="math">y_{ij}</span>）</td><td class="rhs-col"><span class="math">\bar{\mathbf{b}} = B^{-1}\mathbf{b}</span>（基变量取值）</td></tr>
+      <tr class="sigma-row"><th>检验数行 <span class="math">f</span></th><td><span class="math">\mathbf{0}^{\mathsf T}</span></td><td><span class="math">\sigma_j = z_j - c_j</span></td><td class="rhs-col"><span class="math">f_0 = \mathbf{c}_B^{\mathsf T}\bar{\mathbf{b}}</span>（当前目标值）</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tableau-caption"><strong>读表秘诀：</strong>（1）检验数行下方写的是 <span class="math">z_j - c_j</span>，若初始基变量的费用系数 <span class="math">\mathbf{c}_B = \mathbf{0}</span>（全是松弛变量），则初始检验数就是<strong>把原目标系数 <span class="math">c_j</span> 全部取反号</strong>（即 <span class="math">-c_j</span>）；（2）右下角就是当前目标函数值 <span class="math">f_0</span> 本身，不是 <span class="math">-f_0</span>！</p>
+
+  <h3>2. 旋转运算（主元消去）的三条口诀（PDF 第 88—92 页）</h3>
+  <p>确定进基列 <span class="math">k</span>、离基行 <span class="math">r</span> 后，交叉处的正数 <span class="math">y_{rk}</span> 称为<strong>主元素（旋转元）</strong>。我们的唯一目标是<strong>通过初等行变换，把第 <span class="math">k</span> 列变成第 <span class="math">r</span> 个单位向量（主元变 1，同列其余全变 0，包括检验数行！）</strong>：</p>
+  <ol>
+    <li><strong>主元行归一：</strong>第 <span class="math">r</span> 行每个数（含右端）除以 <span class="math">y_{rk}</span>，即 <span class="math">y'_{rj} = y_{rj}/y_{rk}</span>，<span class="math">\bar{b}'_r = \bar{b}_r/y_{rk}</span>。</li>
+    <li><strong>其余约束行消零：</strong>对每个 <span class="math">i \ne r</span>，把新第 <span class="math">r</span> 行乘以 <span class="math">-y_{ik}</span> 加到第 <span class="math">i</span> 行，即 <span class="math">y'_{ij} = y_{ij} - y_{ik}y'_{rj}</span>。</li>
+    <li><strong>检验数行连同右下角一起消零：</strong>把新第 <span class="math">r</span> 行乘以 <span class="math">-\sigma_k</span> 加到检验数行。立刻看到：进基列的新检验数变成 <span class="math">\sigma_k - \sigma_k\cdot 1 = 0</span>，而右下角自动变成：
+      <div class="formula">f_1 = f_0 - \sigma_k\cdot \frac{\bar{b}_r}{y_{rk}} = f_0 - (z_k - c_k)\theta,</div>
+      与式 (4.4) 分毫不差！（注：PDF 第 91 页步 2 的 <span class="math">l\in R_N</span> 应为 <span class="math">j\in R_N</span>，第 92 页步 6 的 <span class="math">y_{kj}</span> 应为 <span class="math">y_{rk}</span>。）
+    </li>
+  </ol>
+
+  <h3>3. 互动演示：原例 2 的几何跳顶点 × 单纯形表同步推演（PDF 第 93—103 页）</h3>
+  <p>原例 2 正是上一章图解法例 1 化标准型后的问题：<span class="math">\min f = -2x_1 - 3x_2</span>，满足 <span class="math">2x_1+2x_2+x_3=12</span>、<span class="math">x_1+2x_2+x_4=8</span>、<span class="math">4x_1+x_5=16</span>、<span class="math">4x_2+x_6=12</span>，所有变量非负。请逐步点击“下一步”，同时观察左图顶点怎样沿可行域边界跳跃、右表主元行变换怎样精准对应每一次移动。特别留意<strong>第 2 步出现最小比值平局 <span class="math">\theta=4</span></strong> 时，切换分支 A（Bland 规则换出 <span class="math">x_3</span>）与分支 B（换出 <span class="math">x_5</span>）的对比。</p>
+
+  <figure class="lab simplex-lab" id="simplex-lab">
+    <div class="simplex-controls">
+      <button id="sx-prev" type="button">← 上一步</button>
+      <button id="sx-next" type="button">下一步 →</button>
+      <button id="sx-reset" type="button">重置到初始表</button>
+      <div class="branch-group" role="group" aria-label="平局分支选择">
+        <button id="sx-branch-a" type="button" aria-pressed="true">分支 A：Bland 换出 x₃（P98—100）</button>
+        <button id="sx-branch-b" type="button" aria-pressed="false">分支 B：换出 x₅（P101—103）</button>
+      </div>
+    </div>
+    <div class="metrics">
+      <div>当前步骤<strong id="sx-metric-step">0 / 3</strong></div>
+      <div>当前顶点 <span class="math">(x_1, x_2)</span><strong id="sx-metric-pt">(0, 0)</strong></div>
+      <div>目标值 <span class="math">f = -2x_1 - 3x_2</span><strong id="sx-metric-f">0</strong></div>
+    </div>
+    <div class="simplex-lab-grid">
+      <div class="simplex-svg-box">
+        <svg viewBox="0 0 330 280" role="img" aria-labelledby="sx-svg-title sx-svg-desc">
+          <title id="sx-svg-title">原例 2 可行域与单纯形法顶点路径</title>
+          <desc id="sx-svg-desc">二维可行域五个顶点为 (0,0)、(4,0)、(4,2)、(2,3)、(0,3)，单纯形法沿 (0,0) 到 (0,3) 到 (2,3) 到 (4,2) 移动。</desc>
+          <defs>
+            <clipPath id="sx-clip"><rect x="44" y="18" width="272" height="222"/></clipPath>
+          </defs>
+          <!-- Grid (origin 44,240, scale 44) -->
+          <path class="sx-grid" d="M88 20V240 M132 20V240 M176 20V240 M220 20V240 M264 20V240 M308 20V240 M44 196H316 M44 152H316 M44 108H316 M44 64H316"/>
+          <!-- Constraint boundary lines -->
+          <g clip-path="url(#sx-clip)">
+            <path class="sx-bounds" d="M44 108 L316 108 M220 20 L220 240 M44 64 L308 240 M44 -24 L308 240"/>
+            <path class="sx-level" id="sx-level" d="M44 240 L316 240"/>
+          </g>
+          <!-- Feasible polygon: (0,0),(4,0),(4,2),(2,3),(0,3) -->
+          <polygon class="sx-region" points="44,240 220,240 220,152 132,108 44,108"/>
+          <!-- Axes -->
+          <path class="sx-axes" d="M44 18 V240 H318"/>
+          <!-- Tick labels -->
+          <text x="40" y="256">0</text><text x="128" y="256">2</text><text x="216" y="256">4</text><text x="304" y="256">6</text>
+          <text x="26" y="156">2</text><text x="26" y="112">3</text><text x="26" y="68">4</text>
+          <text x="304" y="272">x₁</text><text x="18" y="28">x₂</text>
+          <!-- Constraint short labels -->
+          <text x="225" y="195" fill="var(--muted)">4x₁=16</text>
+          <text x="52" y="96" fill="var(--muted)">4x₂=12</text>
+          <text x="230" y="146" fill="var(--muted)">(4,2) 退化点</text>
+          <!-- Static vertices -->
+          <circle class="sx-vertex" cx="44" cy="240" r="4"/>
+          <circle class="sx-vertex" cx="220" cy="240" r="4"/>
+          <circle class="sx-vertex" cx="220" cy="152" r="4"/>
+          <circle class="sx-vertex" cx="132" cy="108" r="4"/>
+          <circle class="sx-vertex" cx="44" cy="108" r="4"/>
+          <!-- Dynamic path & current vertex -->
+          <polyline class="sx-path" id="sx-path" points="44,240"/>
+          <circle class="sx-current" id="sx-current" cx="44" cy="240" r="6.5"/>
+          <text id="sx-current-label" x="54" y="230" font-weight="700" fill="var(--warm)">(0, 0)</text>
+        </svg>
+      </div>
+      <div>
+        <h3 id="sx-step-title" style="margin-top:0">初始单纯形表（迭代 0）</h3>
+        <div class="simplex-status" id="sx-status" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="tableau-wrap">
+      <table class="simplex-tab">
+        <thead>
+          <tr>
+            <th>基 <span class="math">\mathbf{x}_B</span></th>
+            <th><span class="math">x_1</span></th>
+            <th><span class="math">x_2</span></th>
+            <th><span class="math">x_3</span></th>
+            <th><span class="math">x_4</span></th>
+            <th><span class="math">x_5</span></th>
+            <th><span class="math">x_6</span></th>
+            <th class="rhs-col">右端</th>
+            <th>比值 / 备注</th>
+          </tr>
+        </thead>
+        <tbody id="sx-tbody"></tbody>
+      </table>
+    </div>
+    <figcaption class="caption">联动说明：虚线为当前目标等值线 <span class="math">-2x_1 - 3x_2 = f</span>；表格中淡绿列为进基列、淡橙行为离基行、橙框为主元素。切换分支 A / B 可立即看到第 2 步与终表的变化。</figcaption>
+  </figure>
+
+  <div class="callout">
+    <b>从原例 2 看懂“退化平局”与 Bland 规则（PDF 第 98、101 页）</b>
+    <p>在第 2 步（顶点 <span class="math">(2,3)</span>），<span class="math">x_6</span> 进基，比值 <span class="math">\theta = \min\{2/(1/2),\ 8/2,\ 3/(1/4)\}</span> 等于 <span class="math">\min\{4, 4, 12\} = 4</span>，<strong><span class="math">x_3</span> 和 <span class="math">x_5</span> 同时达到最小比值 4</strong>。这意味着下一步到达的新顶点 <span class="math">(4,2)</span> 上，<span class="math">x_3</span> 和 <span class="math">x_5</span> 会同时归零，不管把谁换出基，留在基里的另一个必取 0 值——所以到达的新顶点必然是<strong>退化基本可行解</strong>。</p>
+    <p>为防止退化引起死循环，<strong>Bland 规则（1976）</strong>规定：进基时选<strong>下标最小</strong>的正检验数非基变量（注：课件第 98 页误印“下标最小的基变量”，应为非基变量；且严格 Bland 规则是在所有 <span class="math">\sigma_j &gt; 0</span> 中直接取最小下标，而不必先取最大 <span class="math">\sigma_j</span>），离基时在所有达到最小比值 <span class="math">\theta</span> 的基变量中同样选<strong>下标最小</strong>的换出。</p>
+  </div>
+
+  <h3>4. 原例 3　带自由等式与负检验数的单纯形表手算（PDF 第 104—108 页）</h3>
+  <p>求解 <span class="math">\min f = x_1 - 2x_2 + x_3</span>，满足 <span class="math">x_1 + x_2 - 2x_3 + x_4 = 10</span>，<span class="math">2x_1 - x_2 + 4x_3 \le 8</span>，<span class="math">-x_1 + 2x_2 - 4x_3 \le 4</span>，<span class="math">x_1, x_2, x_3, x_4 \ge 0</span>。</p>
+  <p><strong>第一步：化标准型并找单位基。</strong>第一条约束已含单独出现的 <span class="math">+x_4</span>，无需再补变量；第二、三条“<span class="math">\le</span>”分别加松弛变量 <span class="math">x_5, x_6 \ge 0</span>。于是 <span class="math">(x_4, x_5, x_6)</span> 直接构成单位基，费用系数全为 0，初始检验数即为 <span class="math">-c_j = (-1, 2, -1, 0, 0, 0)</span>。</p>
+
+  <details open>
+    <summary>展开原例 3 全部三张单纯形表（含第 108 页精准勘误）</summary>
+    <p><strong>表 1（初始表）：</strong>唯一正检验数 <span class="math">\sigma_2 = 2</span>，选 <span class="math">x_2</span> 进基。第 2 行 <span class="math">y_{22} = -1 &lt; 0</span> 跳过，比值 <span class="math">\min\{10/1,\ 4/2\} = 2</span>，选 <span class="math">x_6</span> 离基，主元素为第 3 行第 2 列的 <strong>2</strong>（课件第 105 页正文误将主元写成 4，表格中正确标红为 2）。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th class="enter-col"><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_4</span></th><td>1</td><td class="enter-col">1</td><td>−2</td><td>1</td><td>0</td><td>0</td><td class="rhs-col">10</td></tr>
+        <tr><th><span class="math">x_5</span></th><td>2</td><td class="enter-col">−1</td><td>4</td><td>0</td><td>1</td><td>0</td><td class="rhs-col">8</td></tr>
+        <tr class="leave-row"><th><span class="math">x_6</span></th><td>−1</td><td class="pivot-cell">2</td><td>−4</td><td>0</td><td>0</td><td>1</td><td class="rhs-col">4</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>−1</td><td class="enter-col">2</td><td>−1</td><td>0</td><td>0</td><td>0</td><td class="rhs-col">0</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><strong>表 2（第 1 次旋转后）：</strong>行变换：新行 3 = 旧行 3 ÷ 2；新行 1 = 旧行 1 − 新行 3；新行 2 = 旧行 2 + 新行 3；新检验行 = 旧检验行 − 2×新行 3。此时唯一正检验数 <span class="math">\sigma_3 = 3</span>，选 <span class="math">x_3</span> 进基。<span class="math">x_3</span> 列中只有第 2 行的 <strong>2</strong> 为正，直接确定 <span class="math">x_5</span> 离基（<span class="math">\theta = 10/2 = 5</span>；课件第 107 页比值下标误印为 <span class="math">y_{i1}</span>）。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th class="enter-col"><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_4</span></th><td>3/2</td><td>0</td><td class="enter-col">0</td><td>1</td><td>0</td><td>−1/2</td><td class="rhs-col">8</td></tr>
+        <tr class="leave-row"><th><span class="math">x_5</span></th><td>3/2</td><td>0</td><td class="pivot-cell">2</td><td>0</td><td>1</td><td>1/2</td><td class="rhs-col">10</td></tr>
+        <tr><th class="basis-new"><span class="math">x_2</span></th><td>−1/2</td><td>1</td><td class="enter-col">−2</td><td>0</td><td>0</td><td>1/2</td><td class="rhs-col">2</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>0</td><td>0</td><td class="enter-col">3</td><td>0</td><td>0</td><td>−1</td><td class="rhs-col">−4</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><strong>表 3（第 2 次旋转后，终表）：</strong>新行 2 = 旧行 2 ÷ 2；第 1 行在 <span class="math">x_3</span> 列已是 0，整行照抄；新行 3 = 旧行 3 + 2×新行 2；新检验行 = 旧检验行 − 3×新行 2。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_4</span></th><td>3/2</td><td>0</td><td>0</td><td>1</td><td>0</td><td>−1/2</td><td class="rhs-col">8</td></tr>
+        <tr><th class="basis-new"><span class="math">x_3</span></th><td>3/4</td><td>0</td><td>1</td><td>0</td><td><strong>1/2</strong></td><td>1/4</td><td class="rhs-col">5</td></tr>
+        <tr><th><span class="math">x_2</span></th><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td class="rhs-col">12</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>−9/4</td><td>0</td><td>0</td><td>0</td><td>−3/2</td><td>−7/4</td><td class="rhs-col">−19</td></tr>
+      </tbody>
+    </table></div>
+    <p>所有检验数均 <span class="math">\le 0</span>，停止计算。读出原变量最优解 <span class="math">(x_1, x_2, x_3, x_4)^{\mathsf T} = (0, 12, 5, 8)^{\mathsf T}</span>（松弛变量 <span class="math">x_5 = x_6 = 0</span>），最小值 <span class="math">f_{\min} = -19</span>。</p>
+    <div class="errata-box">
+      <strong>课件第 108 页精确核对</strong>：第 2 行（<span class="math">x_3</span> 行）除以主元 2 后，<span class="math">x_5</span> 列应为 <span class="math">1 \div 2 = \mathbf{1/2}</span>（课件第 108 页误印为 1，但检验数行 <span class="math">0 - 3\times(1/2) = -3/2</span> 与第 3 行 <span class="math">0 + 2\times(1/2) = 1</span> 均按正确的 1/2 算出，因此最终解无误）。
+    </div>
+  </details>
+</section>
+
+<section id="artificial">
+  <h2><small>§4（下）· PDF 第 111—114 页</small>找不到初始单位基怎么办？引入人工变量</h2>
+  <p>前面三个例题之所以能一上来就开表，是因为每条约束都恰好带一个现成的正松弛变量，拼出了 <span class="math">m</span> 阶单位矩阵 <span class="math">\mathrm{I}_m</span>。可一旦原题出现“<span class="math">\ge</span>”或“<span class="math">=</span>”约束：</p>
+  <div class="formula">2x_1 + x_2 - 4x_3 \ge 3 \xrightarrow{\text{减剩余变量}} 2x_1 + x_2 - 4x_3 - x_5 = 3,</div>
+  <p>令 <span class="math">x_1 = x_2 = x_3 = 0</span> 会得到 <span class="math">x_5 = -3 &lt; 0</span>，<strong>不再可行</strong>！如果强行把系数矩阵硬凑出一个单位阵，我们就得在缺少正单位列的方程左端人为加上一个非负的<strong>人工变量（Artificial Variable）</strong>，记作向量 <span class="math">\mathbf{x}_a \ge \mathbf{0}</span>：</p>
+  <div class="formula">[A,\ \mathrm{I}_m]\begin{bmatrix}\mathbf{x}\\\mathbf{x}_a\end{bmatrix} = \mathbf{b},\qquad \mathbf{x}\ge\mathbf{0},\ \mathbf{x}_a\ge\mathbf{0}. \qquad\text{(式 4.1)}</div>
+  <p>在 <span class="math">\mathbf{b} \ge \mathbf{0}</span> 下，<span class="math">\mathbf{x} = \mathbf{0},\ \mathbf{x}_a = \mathbf{b}</span> 立刻是放大后方程组的一个现成基本可行解！（实际做题时，如果某一行原本就有“<span class="math">\le</span>”带来的正松弛变量，那一行就已经有单位列了，<strong>只需在缺单位列的 <span class="math">\ge</span> 行和 <span class="math">=</span> 行上补人工变量</strong>，少加一列就能省大量计算。）</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>比较维度</th><th>松弛 / 剩余变量</th><th>人工变量 <span class="math">\mathbf{x}_a</span></th></tr></thead>
+    <tbody>
+      <tr><td>是否改变原可行域</td><td><strong>不改变</strong>（合法变量，把不等式等价写成等式）</td><td><strong>扩大了可行域</strong>（不合法变量，仅作临时脚手架）</td></tr>
+      <tr><td>何时回到原问题</td><td>任何非负取值都对应原问题合法解</td><td><strong>必须全部归零（<span class="math">\mathbf{x}_a = \mathbf{0}</span>）</strong>才是原问题可行解</td></tr>
+      <tr><td>如何赶走它们</td><td>不需要赶走，可自由留在最优基中</td><td>用<strong>大 M 法</strong>（加天价罚款）或<strong>两阶段法</strong>（先专心把它们的和压到 0）迫使其离基</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="bigm">
+  <h2><small>§4.1 · PDF 第 115—124 页</small>大 M 法：给人工变量加上天价罚款</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：20 分大题核心解法</span><span class="badge">建议学会：4 种结局与第 4 情形证明</span><span class="badge src">PDF 第 115—124 页</span></div>
+
+  <h3>1. 核心思想与含 <span class="math">M</span> 检验数的手算技巧</h3>
+  <p>对极小化标准型 <span class="math">\min f = \mathbf{c}^{\mathsf T}\mathbf{x}</span>，在约束中补入人工变量 <span class="math">\mathbf{x}_a \ge \mathbf{0}</span>，同时在目标函数里加上罚项 <span class="math">+M\mathbf{e}^{\mathsf T}\mathbf{x}_a</span>，其中 <span class="math">\mathbf{e} = (1, 1, \dots, 1)^{\mathsf T}</span> 是全 1 列向量，<span class="math">M</span> 代表一个<strong>充分大的正数</strong>（比题中任何普通数字都大得多）：</p>
+  <div class="formula">\min\ f_M = \mathbf{c}^{\mathsf T}\mathbf{x} + M\mathbf{e}^{\mathsf T}\mathbf{x}_a \qquad\text{满足}\qquad A\mathbf{x} + \mathbf{x}_a = \mathbf{b},\quad \mathbf{x}\ge\mathbf{0},\ \mathbf{x}_a\ge\mathbf{0}. \qquad\text{(4.2.2)}</div>
+  <p class="caption">（若是极大化问题 <span class="math">\max z</span>，罚项必须写成 <span class="math">-M\mathbf{e}^{\mathsf T}\mathbf{x}_a</span>；最稳妥的办法仍是先统一改写成 <span class="math">\min(-z)</span> 再加 <span class="math">+M\mathbf{e}^{\mathsf T}\mathbf{x}_a</span>。）</p>
+  <div class="callout">
+    <b>手算必看：初始检验数行怎么算才不会漏掉 <span class="math">M</span>？</b>
+    <p>之前初始基全是松弛变量（<span class="math">\mathbf{c}_B = \mathbf{0}</span>），检验数直接写 <span class="math">-c_j</span>。但现在初始基里混进了人工变量，其目标系数是 <span class="math">M</span>（非零！）。因此必须老老实实用定义：</p>
+    <div class="formula">\sigma_j = z_j - c_j = \mathbf{c}_B^{\mathsf T}\mathbf{p}_j - c_j = M\cdot(\text{所有人工变量行在第 }j\text{ 列的系数之和}) - c_j.</div>
+    <p>把每个检验数拆成 <strong><span class="math">\alpha_j M + \beta_j</span></strong> 两部分记录：比较两个检验数谁大时，<strong>先比 <span class="math">M</span> 的系数 <span class="math">\alpha_j</span></strong>（就像比较字典序），<span class="math">\alpha_j</span> 相等再比常数项 <span class="math">\beta_j</span>；判断 <span class="math">\sigma_j \le 0</span> 时，只要 <span class="math">\alpha_j &lt; 0</span> 就一定是负数，只有 <span class="math">\alpha_j = 0</span> 时才看 <span class="math">\beta_j</span> 的正负！</p>
+  </div>
+
+  <h3>2. 用单纯形法解大 M 问题后的四种结局（PDF 第 117—119 页）</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>情形</th><th>单纯形表停止状态</th><th>人工变量值</th><th>对原问题 (4.2.1) 的结论</th></tr></thead>
+    <tbody>
+      <tr><td><strong>情形 1</strong></td><td>全部 <span class="math">\sigma_j \le 0</span>（大 M 问题达最优）</td><td><span class="math">\mathbf{x}_a = \mathbf{0}</span></td><td>去掉 <span class="math">\mathbf{x}_a</span> 后所得 <span class="math">\mathbf{x}</span> 即为<strong>原问题最优解</strong></td></tr>
+      <tr><td><strong>情形 2</strong></td><td>全部 <span class="math">\sigma_j \le 0</span>（大 M 问题达最优）</td><td><span class="math">\mathbf{e}^{\mathsf T}\mathbf{x}_a &gt; 0</span>（至少有一个人工变量为正）</td><td><strong>原问题无可行解</strong>（哪怕顶着天价罚款也消不掉人工变量，说明原约束互相矛盾）</td></tr>
+      <tr><td><strong>情形 3</strong></td><td>存在 <span class="math">\sigma_k = \max\sigma_j &gt; 0</span> 且 <span class="math">\mathbf{y}_k \le \mathbf{0}</span>（无界）</td><td><span class="math">\mathbf{x}_a = \mathbf{0}</span></td><td><strong>原问题无界</strong>（从当前原可行解出发沿射线可使目标趋于 <span class="math">-\infty</span>，且全程保持 <span class="math">\mathbf{x}_a = \mathbf{0}</span>）</td></tr>
+      <tr><td><strong>情形 4</strong></td><td>存在 <span class="math">\sigma_k = \max\sigma_j &gt; 0</span> 且 <span class="math">\mathbf{y}_k \le \mathbf{0}</span>（无界）</td><td><span class="math">\mathbf{e}^{\mathsf T}\mathbf{x}_a &gt; 0</span></td><td><strong>原问题无可行解</strong>（见下方补充证明）</td></tr>
+    </tbody>
+  </table></div>
+
+  <details>
+    <summary>建议学会 · 为什么情形 4（大 M 无界且 <span class="math">\mathbf{e}^{\mathsf T}\mathbf{x}_a &gt; 0</span>）能推出原问题无可行解？（补充证明）</summary>
+    <p>很多同学会疑惑：大 M 问题沿着某条射线无界，怎么就能断定原问题一定没有可行解，而不是沿着另一条路把人工变量消掉？关键在于算法选的是<strong>最大检验数 <span class="math">\sigma_k = \max_{j\in R_N}(\alpha_j M + \beta_j)</span></strong>！</p>
+    <ol>
+      <li>把每个检验数写成 <span class="math">\sigma_j = \alpha_j M + \beta_j</span>，其中 <span class="math">\alpha_j = \sum_{i\in B_a} y_{ij} - c_{a,j}</span>（<span class="math">B_a</span> 是当前仍在基中的人工变量行下标集合，<span class="math">c_{a,j}</span> 对人工变量为 1、对原变量为 0）。注意 <span class="math">\alpha_j</span> 恰好就是辅助问题 <span class="math">\min \mathbf{e}^{\mathsf T}\mathbf{x}_a</span> 的检验数。</li>
+      <li>由于当前发生无界条件 <span class="math">\mathbf{y}_k \le \mathbf{0}</span>，每个 <span class="math">y_{ik} \le 0</span>，加上 <span class="math">c_{a,k} \ge 0</span>，立得 <span class="math">\alpha_k = \sum_{i\in B_a} y_{ik} - c_{a,k} \le 0</span>。</li>
+      <li>因为 <span class="math">M</span> 充分大，若存在任何其他列满足 <span class="math">\alpha_j &gt; 0</span>，它的检验数 <span class="math">\alpha_j M + \beta_j</span> 一定会远大于 <span class="math">\alpha_k M + \beta_k</span>，这就与 <span class="math">\sigma_k = \max_j \sigma_j</span> 矛盾！</li>
+      <li>因此<strong>所有列的 <span class="math">\alpha_j \le 0</span></strong>。由定理 4.1，当前顶点已经使 <span class="math">\mathbf{e}^{\mathsf T}\mathbf{x}_a</span> 达到全局最小值；而这个最小值仍严格大于 0，所以不存在任何满足 <span class="math">\mathbf{x}_a = \mathbf{0}</span> 的可行解，原问题必无可行解。</li>
+    </ol>
+    <p class="origin">对 PDF 第 119 页结论的补充证明；前提是必须按最大检验数（或先让 <span class="math">\alpha_j &gt; 0</span> 优先进基）选进基列。</p>
+  </details>
+
+  <h3>3. 大 M 法原例完整手算（PDF 第 120—124 页）</h3>
+  <p>用大 M 法求解下列线性规划问题：</p>
+  <div class="formula">\begin{aligned}
+  \min\quad & f = x_1 + x_2 - 3x_3 \\
+  \text{满足}\quad & x_1 - 2x_2 + x_3 \le 11, \\
+  & 2x_1 + x_2 - 4x_3 \ge 3, \\
+  & x_1 - 2x_3 = 1, \\
+  & x_1, x_2, x_3 \ge 0.
+  \end{aligned}</div>
+  <div class="errata-box">
+    <strong>课件第 120—121 页题面勘误</strong>：原页把目标函数误印为 <span class="math">x_1 + x_2 - 3x_2</span>（两个 <span class="math">x_2</span>），但第 122—124 页全部单纯形表（包括初始 <span class="math">\sigma_3 = -6M+3</span> 与最终最优值 <span class="math">9+1-3\times 4 = -2</span>）均按 <span class="math">x_1 + x_2 - 3x_3</span> 计算。此外第 121 页“用单纯形法界下列问题”为“解”之笔误，且 <span class="math">x_5</span> 实为剩余变量。
+  </div>
+
+  <p><strong>第一步：化标准型并补人工变量。</strong>第 1 条“<span class="math">\le</span>”加松弛变量 <span class="math">x_4</span>（已有单位列，不需人工变量）；第 2 条“<span class="math">\ge</span>”减剩余变量 <span class="math">x_5</span> 后补人工变量 <span class="math">x_6</span>；第 3 条“<span class="math">=</span>”直接补人工变量 <span class="math">x_7</span>。得到大 M 问题：</p>
+  <div class="formula">\begin{aligned}
+  \min\quad & x_1 + x_2 - 3x_3 + M(x_6 + x_7) \\
+  \text{满足}\quad & x_1 - 2x_2 + x_3 + x_4 = 11, \\
+  & 2x_1 + x_2 - 4x_3 - x_5 + x_6 = 3, \\
+  & x_1 - 2x_3 + x_7 = 1, \qquad x_1,\dots,x_7 \ge 0.
+  \end{aligned}</div>
+  <p>初始基取 <span class="math">(x_4, x_6, x_7)</span>，对应费用 <span class="math">\mathbf{c}_B^{\mathsf T} = (0, M, M)</span>。逐列手算初始检验数 <span class="math">\sigma_j = M(a_{2j}+a_{3j}) - c_j</span>：</p>
+  <ul>
+    <li><span class="math">\sigma_1 = M(2+1) - 1 = 3M - 1</span>，<span class="math">\sigma_2 = M(1+0) - 1 = M - 1</span>，<span class="math">\sigma_3 = M(-4-2) - (-3) = -6M + 3</span>；</li>
+    <li><span class="math">\sigma_4 = 0</span>，<span class="math">\sigma_5 = M(-1+0) - 0 = -M</span>，<span class="math">\sigma_6 = M - M = 0</span>，<span class="math">\sigma_7 = M - M = 0</span>；</li>
+    <li>初始目标值 <span class="math">f_0 = 0\cdot 11 + M\cdot 3 + M\cdot 1 = 4M</span>。</li>
+  </ul>
+
+  <details open>
+    <summary>展开大 M 法原例全部四张单纯形表（逐表核对含 M 消元）</summary>
+    <p><strong>表 1（初始表）：</strong>最大检验数为 <span class="math">\sigma_1 = 3M - 1</span>，选 <span class="math">x_1</span> 进基。比值 <span class="math">\min\{11/1,\ 3/2,\ 1/1\} = 1</span>，选 <span class="math">x_7</span> 离基，主元为 <strong>1</strong>。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th class="enter-col"><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th><span class="math">x_7</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_4</span></th><td class="enter-col">1</td><td>−2</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td class="rhs-col">11</td></tr>
+        <tr><th><span class="math">x_6</span></th><td class="enter-col">2</td><td>1</td><td>−4</td><td>0</td><td>−1</td><td>1</td><td>0</td><td class="rhs-col">3</td></tr>
+        <tr class="leave-row"><th><span class="math">x_7</span></th><td class="pivot-cell">1</td><td>0</td><td>−2</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="rhs-col">1</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td class="enter-col">3M−1</td><td>M−1</td><td>−6M+3</td><td>0</td><td>−M</td><td>0</td><td>0</td><td class="rhs-col">4M</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><strong>表 2（第 1 次旋转后）：</strong>检验行减去 <span class="math">(3M-1)\times</span>新行 3：例如 <span class="math">x_3</span> 列为 <span class="math">(-6M+3) - (3M-1)(-2) = 1</span>，右下角为 <span class="math">4M - (3M-1)\cdot 1 = M+1</span>。此时正检验数有 <span class="math">\sigma_2 = M-1</span> 与 <span class="math">\sigma_3 = 1</span>，因 <span class="math">M</span> 充分大故 <span class="math">M-1</span> 最大，选 <span class="math">x_2</span> 进基。<span class="math">x_2</span> 列仅有第 2 行的 <strong>1</strong> 为正，选 <span class="math">x_6</span> 离基。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th class="enter-col"><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th><span class="math">x_7</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_4</span></th><td>0</td><td class="enter-col">−2</td><td>3</td><td>1</td><td>0</td><td>0</td><td>−1</td><td class="rhs-col">10</td></tr>
+        <tr class="leave-row"><th><span class="math">x_6</span></th><td>0</td><td class="pivot-cell">1</td><td>0</td><td>0</td><td>−1</td><td>1</td><td>−2</td><td class="rhs-col">1</td></tr>
+        <tr><th class="basis-new"><span class="math">x_1</span></th><td>1</td><td class="enter-col">0</td><td>−2</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="rhs-col">1</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>0</td><td class="enter-col">M−1</td><td>1</td><td>0</td><td>−M</td><td>0</td><td>−3M+1</td><td class="rhs-col">M+1</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><strong>表 3（第 2 次旋转后）：</strong>两个人工变量 <span class="math">x_6, x_7</span> 均已离基！（提示：手算时一旦人工变量离基，它几乎不会再进基，后续只为核对才保留这两列。）此时唯一正检验数为 <span class="math">\sigma_3 = 1</span>，选 <span class="math">x_3</span> 进基；第 1 行的 <strong>3</strong> 是唯一正分量，选 <span class="math">x_4</span> 离基。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th class="enter-col"><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th><span class="math">x_7</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr class="leave-row"><th><span class="math">x_4</span></th><td>0</td><td>0</td><td class="pivot-cell">3</td><td>1</td><td>−2</td><td>2</td><td>−5</td><td class="rhs-col">12</td></tr>
+        <tr><th class="basis-new"><span class="math">x_2</span></th><td>0</td><td>1</td><td class="enter-col">0</td><td>0</td><td>−1</td><td>1</td><td>−2</td><td class="rhs-col">1</td></tr>
+        <tr><th><span class="math">x_1</span></th><td>1</td><td>0</td><td class="enter-col">−2</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="rhs-col">1</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>0</td><td>0</td><td class="enter-col">1</td><td>0</td><td>−1</td><td>1−M</td><td>−1−M</td><td class="rhs-col">2</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><strong>表 4（第 3 次旋转后，终表）：</strong>所有检验数均 <span class="math">\le 0</span>，且人工变量 <span class="math">x_6 = x_7 = 0</span>（情形 1），停止计算！</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th><span class="math">x_7</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th class="basis-new"><span class="math">x_3</span></th><td>0</td><td>0</td><td>1</td><td>1/3</td><td>−2/3</td><td>2/3</td><td>−5/3</td><td class="rhs-col">4</td></tr>
+        <tr><th><span class="math">x_2</span></th><td>0</td><td>1</td><td>0</td><td>0</td><td>−1</td><td>1</td><td>−2</td><td class="rhs-col">1</td></tr>
+        <tr><th><span class="math">x_1</span></th><td>1</td><td>0</td><td>0</td><td>2/3</td><td>−4/3</td><td>4/3</td><td>−7/3</td><td class="rhs-col">9</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>0</td><td>0</td><td>0</td><td>−1/3</td><td>−1/3</td><td>1/3−M</td><td>2/3−M</td><td class="rhs-col">−2</td></tr>
+      </tbody>
+    </table></div>
+    <p>读出原问题最优解 <span class="math">(x_1^*, x_2^*, x_3^*)^{\mathsf T} = (9, 1, 4)^{\mathsf T}</span>，代入检验：约束 1 为 <span class="math">9-2+4=11\le 11</span>，约束 2 为 <span class="math">18+1-16=3\ge 3</span>，约束 3 为 <span class="math">9-8=1</span>，目标值 <span class="math">f_{\min} = 9+1-12 = -2</span>，全部吻合！</p>
+  </details>
+</section>
+
+<section id="twophase">
+  <h2><small>§4.2 · PDF 第 125—149 页</small>两阶段法：先把人工变量压到零，再优化原目标</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：20 分大题核心解法</span><span class="badge">建议学会：退化人工变量换出与反证</span><span class="badge src">PDF 第 125—149 页</span></div>
+  <p>大 M 法在计算机实现时很尴尬：<span class="math">M</span> 设小了罚不掉人工变量，设大了又会把原目标系数淹没在浮点舍入误差里；手算时带着字母 <span class="math">M</span> 也容易抄漏。<strong>两阶段法（Two-Phase Method）</strong>干脆把“找可行起点”和“求原目标最优”彻底拆成两场纯数字的单纯形法：</p>
+
+  <div class="algorithm">
+    <strong>两阶段法完整流程（PDF 第 125—131 页）</strong>
+    <ol>
+      <li><strong>第一阶段（专心消人工变量）：</strong>暂时忘掉原目标 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}</span>，构造只含人工变量之和的辅助线性规划：
+        <div class="formula">\min\ w = \mathbf{e}^{\mathsf T}\mathbf{x}_a \qquad\text{满足}\qquad A\mathbf{x} + \mathbf{x}_a = \mathbf{b},\quad \mathbf{x}\ge\mathbf{0},\ \mathbf{x}_a\ge\mathbf{0}. \qquad\text{(式 4.2)}</div>
+        因为 <span class="math">w = \mathbf{e}^{\mathsf T}\mathbf{x}_a \ge 0</span> 有下界 0 且已有初始可行解 <span class="math">(\mathbf{0}, \mathbf{b})</span>，<strong>第一阶段必有有限最优基本可行解</strong> <span class="math">(\bar{\mathbf{x}}, \bar{\mathbf{x}}_a)</span>，绝不会无界！
+      </li>
+      <li><strong>按第一阶段最优值 <span class="math">w^* = \mathbf{e}^{\mathsf T}\bar{\mathbf{x}}_a</span> 分三种情形处理：</strong>
+        <ul>
+          <li><strong>情形 1（<span class="math">w^* &gt; 0</span>，即 <span class="math">\bar{\mathbf{x}}_a \ne \mathbf{0}</span>）：</strong>原问题<strong>无可行解</strong>，直接结束！（反证见 PDF 第 128 页：若原问题有可行解 <span class="math">\tilde{\mathbf{x}}</span>，则 <span class="math">(\tilde{\mathbf{x}}, \mathbf{0})</span> 必是第一阶段可行解，其目标值为 <span class="math">0 &lt; w^*</span>，与 <span class="math">w^*</span> 是最小值矛盾。）</li>
+          <li><strong>情形 2（<span class="math">w^* = 0</span> 且全部人工变量都在非基中）：</strong>直接划掉所有人工变量列，保留当前约束行与基变量，<strong>换回原目标 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}</span> 并按当前基重新计算检验数行与目标值</strong>，进入第二阶段！</li>
+          <li><strong>情形 3（<span class="math">w^* = 0</span>，但仍有某些人工变量以 0 值留在基中——退化！）：</strong>进入第二阶段前，在对应人工变量所在行中任找一个<strong>非零的</strong>原非基变量系数作为主元（<strong>因为该行右端是 0，主元允许取负数！</strong>），作一次普通高斯行变换把人工变量换出基，直到基里全是原变量；若某人工变量行中所有原变量系数全为 0，说明原约束矩阵有线性相关的冗余方程，可直接删去该行。</li>
+        </ul>
+      </li>
+      <li><strong>第二阶段（优化原目标）：</strong>以整理好的纯原变量单纯形表为起点，用普通单纯形法求解原问题，得出最优解或无界结论。</li>
+    </ol>
+  </div>
+
+  <figure class="concept-fig">
+    <svg viewBox="0 0 660 225" role="img" aria-labelledby="tp-flow-title tp-flow-desc">
+      <title id="tp-flow-title">两阶段法分支决策图</title>
+      <desc id="tp-flow-desc">第一阶段求 min e^T x_a 必达有限最优解，若最优值大于 0 则无可行解；若等于 0 且人工变量全非基则直接进入第二阶段；若有零值人工变量在基则先用非零主元换出基再进入第二阶段。</desc>
+      <defs>
+        <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1 L9 5 L0 9 Z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <!-- Box 1: Phase 1 -->
+      <rect x="16" y="74" width="160" height="72" rx="7" fill="var(--soft)" stroke="var(--accent)" stroke-width="1.6"/>
+      <text x="96" y="102" text-anchor="middle" font-weight="700" font-size="14" fill="var(--accent)">第一阶段</text>
+      <text x="96" y="123" text-anchor="middle" font-size="13">min w = eᵀx_a</text>
+      <text x="96" y="140" text-anchor="middle" font-size="11" fill="var(--muted)">必有有限最优解</text>
+
+      <!-- Arrows from Phase 1 -->
+      <path d="M176 92 L242 40" stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#arr-dark)"/>
+      <path d="M176 110 L242 110" stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#arr-dark)"/>
+      <path d="M176 128 L242 180" stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#arr-dark)"/>
+
+      <!-- Case 1 -->
+      <rect x="248" y="14" width="190" height="48" rx="6" fill="var(--paper)" stroke="var(--warm)" stroke-width="1.5"/>
+      <text x="343" y="34" text-anchor="middle" font-weight="600" font-size="13" fill="var(--warm)">情形 1：w* &gt; 0</text>
+      <text x="343" y="53" text-anchor="middle" font-size="12">原问题无可行解，停止！</text>
+
+      <!-- Case 2 -->
+      <rect x="248" y="84" width="190" height="52" rx="6" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
+      <text x="343" y="105" text-anchor="middle" font-weight="600" font-size="13" fill="var(--accent)">情形 2：w* = 0，x_a 全非基</text>
+      <text x="343" y="124" text-anchor="middle" font-size="12">删 x_a 列，换原目标重算 σⱼ</text>
+
+      <!-- Case 3 -->
+      <rect x="248" y="156" width="190" height="56" rx="6" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+      <text x="343" y="177" text-anchor="middle" font-weight="600" font-size="13">情形 3：w* = 0，有 x_a 在基</text>
+      <text x="343" y="195" text-anchor="middle" font-size="12">用非零原变量主元（可负）</text>
+      <text x="343" y="208" text-anchor="middle" font-size="11" fill="var(--muted)">先换出基，或删全零冗余行</text>
+
+      <!-- Arrows to Phase 2 -->
+      <path d="M438 110 L490 128" stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#arr-dark)"/>
+      <path d="M438 182 L490 156" stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#arr-dark)"/>
+
+      <!-- Box Phase 2 -->
+      <rect x="496" y="104" width="150" height="78" rx="7" fill="var(--soft)" stroke="var(--accent)" stroke-width="1.6"/>
+      <text x="571" y="130" text-anchor="middle" font-weight="700" font-size="14" fill="var(--accent)">第二阶段</text>
+      <text x="571" y="150" text-anchor="middle" font-size="13">恢复原目标 min cᵀx</text>
+      <text x="571" y="170" text-anchor="middle" font-size="12" fill="var(--muted)">常规单纯形 → 最优/无界</text>
+    </svg>
+    <figcaption>图 6.2　两阶段法决策路径。最容易丢分的环节有两个：一是进入第二阶段时忘了按 <span class="math">\mathbf{c}_B^{\mathsf T}\mathbf{y}_j - c_j</span> 重算检验数行；二是遇到情形 3 时不敢选负主元把 0 值人工变量换出基。</figcaption>
+  </figure>
+
+  <h3>1. 两阶段法原例 2（情形 2：常规顺利衔接，PDF 第 132—140 页）</h3>
+  <p>用两阶段法求解：<span class="math">\min f = -2x_1 - x_2</span>，满足 <span class="math">x_1 + x_2 \ge 2</span>、<span class="math">x_1 - x_2 \ge 1</span>、<span class="math">x_1 \le 3</span>、<span class="math">x_1, x_2 \ge 0</span>。</p>
+  <p>化标准型：第 1、2 行减剩余变量 <span class="math">x_3, x_4</span> 并补人工变量 <span class="math">x_6, x_7</span>；第 3 行加松弛变量 <span class="math">x_5</span>（已有单位列）。第一阶段目标为 <span class="math">\min w = x_6 + x_7</span>，初始基取 <span class="math">(x_6, x_7, x_5)</span>，<span class="math">\mathbf{c}_B^{\mathsf T} = (1, 1, 0)</span>。初始检验数 <span class="math">\sigma_j = (a_{1j} + a_{2j}) - c_{1,j}</span>。</p>
+
+  <details open>
+    <summary>展开原例 2 完整两阶段五张表（含第 138—140 页关键勘误）</summary>
+    <p><strong>第一阶段 · 表 1（初始表）：</strong>最大正检验数 <span class="math">\sigma_1 = 2</span>，选 <span class="math">x_1</span> 进基；比值 <span class="math">\min\{2/1,\ 1/1,\ 3/1\} = 1</span>，选 <span class="math">x_7</span> 离基，主元 <strong>1</strong>。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th class="enter-col"><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th><span class="math">x_7</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_6</span></th><td class="enter-col">1</td><td>1</td><td>−1</td><td>0</td><td>0</td><td>1</td><td>0</td><td class="rhs-col">2</td></tr>
+        <tr class="leave-row"><th><span class="math">x_7</span></th><td class="pivot-cell">1</td><td>−1</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>1</td><td class="rhs-col">1</td></tr>
+        <tr><th><span class="math">x_5</span></th><td class="enter-col">1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td class="rhs-col">3</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td class="enter-col">2</td><td>0</td><td>−1</td><td>−1</td><td>0</td><td>0</td><td>0</td><td class="rhs-col">3</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><strong>第一阶段 · 表 2：</strong>最大正检验数 <span class="math">\sigma_2 = 2</span>，选 <span class="math">x_2</span> 进基；比值 <span class="math">\min\{1/2,\ 2/1\} = 1/2</span>，选 <span class="math">x_6</span> 离基，主元 <strong>2</strong>。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th class="enter-col"><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th><span class="math">x_7</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr class="leave-row"><th><span class="math">x_6</span></th><td>0</td><td class="pivot-cell">2</td><td>−1</td><td>1</td><td>0</td><td>1</td><td>−1</td><td class="rhs-col">1</td></tr>
+        <tr><th class="basis-new"><span class="math">x_1</span></th><td>1</td><td class="enter-col">−1</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>1</td><td class="rhs-col">1</td></tr>
+        <tr><th><span class="math">x_5</span></th><td>0</td><td class="enter-col">1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>−1</td><td class="rhs-col">2</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>0</td><td class="enter-col">2</td><td>−1</td><td>1</td><td>0</td><td>0</td><td>−2</td><td class="rhs-col">1</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><strong>第一阶段 · 表 3（第一阶段最优）：</strong>全部 <span class="math">\sigma_j \le 0</span>，最优值 <span class="math">w^* = 0</span>，且人工变量 <span class="math">x_6, x_7</span> 全部在非基中！立得原问题初始基本可行解 <span class="math">(x_1, x_2, x_3, x_4, x_5)^{\mathsf T} = (3/2, 1/2, 0, 0, 3/2)^{\mathsf T}</span>。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th><span class="math">x_7</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th class="basis-new"><span class="math">x_2</span></th><td>0</td><td>1</td><td>−1/2</td><td>1/2</td><td>0</td><td>1/2</td><td>−1/2</td><td class="rhs-col">1/2</td></tr>
+        <tr><th><span class="math">x_1</span></th><td>1</td><td>0</td><td>−1/2</td><td>−1/2</td><td>0</td><td>1/2</td><td>1/2</td><td class="rhs-col">3/2</td></tr>
+        <tr><th><span class="math">x_5</span></th><td>0</td><td>0</td><td>1/2</td><td><strong>1/2</strong></td><td>1</td><td>−1/2</td><td>−1/2</td><td class="rhs-col">3/2</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>−1</td><td>−1</td><td class="rhs-col">0</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><strong>进入第二阶段（关键衔接步骤）：</strong>删去 <span class="math">x_6, x_7</span> 两列，原约束行一字不改照搬；恢复原目标系数 <span class="math">\mathbf{c}^{\mathsf T} = (-2, -1, 0, 0, 0)</span>，当前基为 <span class="math">(x_2, x_1, x_5)</span>，故 <span class="math">\mathbf{c}_B^{\mathsf T} = (-1, -2, 0)</span>。重新计算非基检验数与目标值：</p>
+    <div class="formula">\begin{aligned}
+    \sigma_3 &= (-1)(-\tfrac{1}{2}) + (-2)(-\tfrac{1}{2}) + 0\cdot\tfrac{1}{2} - 0 = \frac{3}{2}, \\
+    \sigma_4 &= (-1)(\tfrac{1}{2}) + (-2)(-\tfrac{1}{2}) + 0\cdot\tfrac{1}{2} - 0 = \frac{1}{2}, \\
+    f &= (-1)(\tfrac{1}{2}) + (-2)(\tfrac{3}{2}) + 0\cdot\tfrac{3}{2} = -\frac{7}{2}.
+    \end{aligned}</div>
+
+    <p><strong>第二阶段 · 表 1：</strong>最大检验数 <span class="math">\sigma_3 = 3/2</span>，选 <span class="math">x_3</span> 进基；<span class="math">x_3</span> 列仅有第 3 行的 <strong>1/2</strong> 为正，选 <span class="math">x_5</span> 离基。</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th class="enter-col"><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_2</span></th><td>0</td><td>1</td><td class="enter-col">−1/2</td><td>1/2</td><td>0</td><td class="rhs-col">1/2</td></tr>
+        <tr><th><span class="math">x_1</span></th><td>1</td><td>0</td><td class="enter-col">−1/2</td><td>−1/2</td><td>0</td><td class="rhs-col">3/2</td></tr>
+        <tr class="leave-row"><th><span class="math">x_5</span></th><td>0</td><td>0</td><td class="pivot-cell">1/2</td><td><strong>1/2</strong></td><td>1</td><td class="rhs-col">3/2</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>0</td><td>0</td><td class="enter-col">3/2</td><td>1/2</td><td>0</td><td class="rhs-col">−7/2</td></tr>
+      </tbody>
+    </table></div>
+
+    <p><strong>第二阶段 · 表 2（终表）：</strong>以 1/2 为主元旋转后，所有检验数均 <span class="math">\le 0</span>，达到最优！</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_2</span></th><td>0</td><td>1</td><td>0</td><td><strong>1</strong></td><td>1</td><td class="rhs-col">2</td></tr>
+        <tr><th><span class="math">x_1</span></th><td>1</td><td>0</td><td>0</td><td><strong>0</strong></td><td>1</td><td class="rhs-col">3</td></tr>
+        <tr><th class="basis-new"><span class="math">x_3</span></th><td>0</td><td>0</td><td>1</td><td><strong>1</strong></td><td>2</td><td class="rhs-col">3</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>0</td><td>0</td><td>0</td><td>−1</td><td>−3</td><td class="rhs-col">−8</td></tr>
+      </tbody>
+    </table></div>
+    <p>从终表基变量 <span class="math">(x_2, x_1, x_3) = (2, 3, 3)</span> 直接读出：<strong>标准型最优解 <span class="math">\mathbf{x}^* = (3, 2, 3, 0, 0)^{\mathsf T}</span></strong>（原变量 <span class="math">x_1^* = 3,\ x_2^* = 2</span>），最小值 <span class="math">f_{\min} = -8</span>。回代检验：<span class="math">x_1+x_2-x_3 = 3+2-3 = 2</span>，<span class="math">x_1-x_2-x_4 = 3-2-0 = 1</span>，<span class="math">x_1+x_5 = 3+0 = 3</span>，完全吻合！</p>
+    <div class="errata-box">
+      <strong>课件第 138—140 页两处重要勘误</strong>：<br>
+      1. 第 136 页表底中 <span class="math">x_5</span> 行 <span class="math">x_4</span> 列算出的精确值是 <strong><span class="math">+1/2</span></strong>，但转抄到第 138 页和第 139 页上表时被误写成 <span class="math">-1/2</span>，导致第 139 页终表 <span class="math">x_4</span> 列算成 <span class="math">(0,-1,-1)^{\mathsf T}</span>（精确值应为上表加粗的 <span class="math">(1,0,1)^{\mathsf T}</span>；因 <span class="math">x_4=0</span> 未影响最优值）。<br>
+      2. 第 140 页把最优解误写为 <span class="math">\mathbf{x} = (3, 2, 0, 0, 3/2)^{\mathsf T}</span>——把 <span class="math">x_3 = 3</span> 与 <span class="math">x_5 = 0</span> 抄错成了第一阶段的旧数值！代入原等式 <span class="math">x_1 + x_5 = 3</span> 会发现 <span class="math">3 + 3/2 \ne 3</span>。按第 139 页终表，正确标准型解应为 <strong><span class="math">(3, 2, 3, 0, 0)^{\mathsf T}</span></strong>。
+    </div>
+  </details>
+
+  <h3>2. 两阶段法原例 3（情形 3：零值人工变量仍在基中的退化换出，PDF 第 141—149 页）</h3>
+  <p>用两阶段法求解：<span class="math">\min f = x_1 - x_2</span>，满足 <span class="math">-x_1 + 2x_2 + x_3 \le 2</span>、<span class="math">-4x_1 + 4x_2 - x_3 = 4</span>、<span class="math">x_1 - x_3 = 0</span>、<span class="math">x_1, x_2, x_3 \ge 0</span>。</p>
+  <p>第 1 行加松弛变量 <span class="math">x_4</span>；第 2、3 行加人工变量 <span class="math">x_5, x_6</span>。第一阶段求解 <span class="math">\min w = x_5 + x_6</span>，初始基 <span class="math">(x_4, x_5, x_6)</span>。</p>
+
+  <details>
+    <summary>展开原例 3 完整过程：看清为什么能用负主元 −5 把人工变量换出基</summary>
+    <p><strong>第一阶段 · 表 1 与表 2：</strong>初始检验数 <span class="math">\sigma_j = (a_{2j}+a_{3j}) - c_{1,j} = (-3, 4, -2, 0, 0, 0)</span>，选 <span class="math">x_2</span> 进基，比值 <span class="math">\min\{2/2,\ 4/4\} = 1</span>（平局！按 Bland 取下标小的 <span class="math">x_4</span> 离基，主元 <strong>2</strong>）。旋转一次后得到下表：</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th class="basis-new"><span class="math">x_2</span></th><td>−1/2</td><td>1</td><td><strong>1/2</strong></td><td>1/2</td><td>0</td><td>0</td><td class="rhs-col">1</td></tr>
+        <tr><th><span class="math">x_5</span></th><td>−2</td><td>0</td><td>−3</td><td>−2</td><td>1</td><td>0</td><td class="rhs-col">0</td></tr>
+        <tr class="leave-row"><th><span class="math">x_6</span></th><td class="pivot-cell">1</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>1</td><td class="rhs-col">0</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>−1</td><td>0</td><td>−4</td><td>−2</td><td>0</td><td>0</td><td class="rhs-col">0</td></tr>
+      </tbody>
+    </table></div>
+    <p>所有检验数 <span class="math">\le 0</span> 且 <span class="math">w^* = 0</span>，第一阶段已经最优！但基变量里有 <strong><span class="math">x_5 = 0,\ x_6 = 0</span> 两个人工变量还没出去</strong>（情形 3）。此时暂时略去检验数行，专门做两次“人工变量退化出基”的消元：</p>
+    <ol>
+      <li><strong>先换出 <span class="math">x_6</span>：</strong>看 <span class="math">x_6</span> 行在原变量 <span class="math">x_1, x_3, x_4</span> 中的系数是 <span class="math">(1, -1, 0)</span>，任挑一个非零的，例如选 <span class="math">x_1</span> 列的主元 <strong>1</strong>，把 <span class="math">x_1</span> 换进基顶替 <span class="math">x_6</span>。</li>
+      <li><strong>再换出 <span class="math">x_5</span>：</strong>消元后 <span class="math">x_5</span> 行变成 <span class="math">(0, 0, \mathbf{-5}, -2, 1, 2 \mid 0)</span>。这一行在原非基变量 <span class="math">x_3, x_4</span> 下的系数全是负数（−5 和 −2），<strong>照样可以选 −5 作主元！</strong>为什么不怕变负？因为该行右端是 <strong>0</strong>，<span class="math">0 \div (-5) = 0</span>，且其余行减去该行的任意倍时右端也全部减去 0、完全不变，所有基变量依然非负！</li>
+    </ol>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th class="enter-col"><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th><span class="math">x_5</span></th><th><span class="math">x_6</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_2</span></th><td>0</td><td>1</td><td class="enter-col">0</td><td>1/2</td><td>0</td><td>1/2</td><td class="rhs-col">1</td></tr>
+        <tr class="leave-row"><th><span class="math">x_5</span></th><td>0</td><td>0</td><td class="pivot-cell">−5</td><td>−2</td><td>1</td><td>2</td><td class="rhs-col">0</td></tr>
+        <tr><th class="basis-new"><span class="math">x_1</span></th><td>1</td><td>0</td><td class="enter-col">−1</td><td>0</td><td>0</td><td>1</td><td class="rhs-col">0</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>进入第二阶段（一步即最优）：</strong>以 −5 为主元把 <span class="math">x_3</span> 换进基顶替 <span class="math">x_5</span>，删去 <span class="math">x_5, x_6</span> 列，得到纯原变量基 <span class="math">(x_2, x_3, x_1)</span>，恢复原目标 <span class="math">\mathbf{c}^{\mathsf T} = (1, -1, 0, 0)</span>，<span class="math">\mathbf{c}_B^{\mathsf T} = (-1, 0, 1)</span>，重算唯一的非基检验数 <span class="math">\sigma_4 = (-1)(\frac{1}{2}) + 0(\frac{2}{5}) + 1(\frac{2}{5}) - 0 = -\frac{1}{10} &lt; 0</span>，目标值 <span class="math">f = -1</span>：</p>
+    <div class="tableau-wrap"><table class="simplex-tab">
+      <thead><tr><th><span class="math">\mathbf{x}_B</span></th><th><span class="math">x_1</span></th><th><span class="math">x_2</span></th><th><span class="math">x_3</span></th><th><span class="math">x_4</span></th><th class="rhs-col">右端</th></tr></thead>
+      <tbody>
+        <tr><th><span class="math">x_2</span></th><td>0</td><td>1</td><td>0</td><td>1/2</td><td class="rhs-col">1</td></tr>
+        <tr><th class="basis-new"><span class="math">x_3</span></th><td>0</td><td>0</td><td>1</td><td>2/5</td><td class="rhs-col">0</td></tr>
+        <tr><th><span class="math">x_1</span></th><td>1</td><td>0</td><td>0</td><td>2/5</td><td class="rhs-col">0</td></tr>
+        <tr class="sigma-row"><th><span class="math">\sigma_j</span></th><td>0</td><td>0</td><td>0</td><td>−1/10</td><td class="rhs-col">−1</td></tr>
+      </tbody>
+    </table></div>
+    <p>所有检验数 <span class="math">\le 0</span>，立得最优解 <span class="math">(x_1^*, x_2^*, x_3^*, x_4^*)^{\mathsf T} = (0, 1, 0, 0)^{\mathsf T}</span>，<span class="math">f_{\min} = -1</span>。</p>
+    <div class="errata-box">
+      <strong>课件第 143、145 页排版勘误</strong>：第 143 页下表与第 145 页上表中，<span class="math">x_2</span> 行 <span class="math">x_3</span> 列应为 <span class="math">1 \div 2 = \mathbf{+1/2}</span>（原页误印为 −1/2，但后续第 145 页下表消元实际上是按正确的 +1/2 算出的 0）；另第 145 页上表 <span class="math">x_5</span> 行 <span class="math">x_5</span> 列漏印了 1（误写为 0）。
+    </div>
+  </details>
+
+  <h3>3. 大 M 法 vs 两阶段法怎么选？</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>对比项</th><th>大 M 法</th><th>两阶段法</th></tr></thead>
+    <tbody>
+      <tr><td>表的形式</td><td>从头到尾一张连续单纯形表，但检验数行含符号 <span class="math">M</span></td><td>两张纯数字表，中间换目标重算一次检验数行</td></tr>
+      <tr><td>常见失误点</td><td>忘记把人工变量行的 <span class="math">M</span> 算进初始检验数；含 <span class="math">M</span> 消元符号算错</td><td>进第二阶段忘了重算检验数行；遇 0 值人工变量在基不知如何换出</td></tr>
+      <tr><td>计算机实现</td><td>大数 <span class="math">M</span> 易引起数值病态，较少直接用于工业求解器</td><td>数值稳定，是现代求解器找初始可行解的标准方案</td></tr>
+      <tr><td>考试策略</td><td colspan="2">四份历年真题中专业型与学术型轮流指定用大 M 法或两阶段法求解，务必按题目指定的方法作答，两种都须熟练掌握。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="revised">
+  <h2><small>§5 · PDF 第 150—155 页</small>修正单纯形法、退化循环与分解算法</h2>
+  <div class="badge-row"><span class="badge">建议学会：基逆递推思想与 Bland 规则</span><span class="badge">可暂缓：简化表手算与分解算法细节</span><span class="badge src">PDF 第 150—155 页</span></div>
+
+  <h3>1. 修正单纯形法的核心：定理 5.1 基逆递推公式（PDF 第 150—153 页）</h3>
+  <p>当实际工程问题有成千上万个变量（<span class="math">n \gg m</span>）时，普通单纯形表每步都要把全部 <span class="math">m \times n</span> 个非基列都更新一遍，绝大多数列根本没被选作进基列，白白浪费大量算力和内存。回顾 §4.2 就会发现，每步迭代其实只需要两件东西：<strong>原始数据 <span class="math">(A, \mathbf{b}, \mathbf{c})</span></strong> 和 <strong>当前基的逆 <span class="math">B^{-1}</span></strong>（尺寸只有 <span class="math">m\times m</span>）！</p>
+  <p><strong>定理 5.1（PDF 第 151—152 页）：</strong>在某次迭代中可行基为 <span class="math">B</span>，以 <span class="math">y_{rk}</span> 为主元用 <span class="math">\mathbf{p}_k</span> 替换第 <span class="math">r</span> 列 <span class="math">\mathbf{p}_{B_r}</span> 得新基 <span class="math">\bar{B}</span>，则新基的逆无需重新求逆，只需用旧基的逆左乘一个仅第 <span class="math">r</span> 列非平凡的初等矩阵 <span class="math">E_{rk} \in \mathbb{R}^{m\times m}</span>：</p>
+  <div class="formula">\bar{B}^{-1} = E_{rk}B^{-1},\qquad
+  E_{rk} = \begin{bmatrix}
+    1 &amp; &amp; -\frac{y_{1k}}{y_{rk}} &amp; &amp; \\
+      &amp; \ddots &amp; \vdots &amp; &amp; \\
+      &amp; &amp; \frac{1}{y_{rk}} &amp; &amp; \\
+      &amp; &amp; \vdots &amp; \ddots &amp; \\
+      &amp; &amp; -\frac{y_{mk}}{y_{rk}} &amp; &amp; 1
+  \end{bmatrix}.</div>
+  <p><strong>一眼看懂 <span class="math">E_{rk}</span> 从哪来：</strong>把 <span class="math">E_{rk}</span> 左乘任何矩阵，效果正好就是前面高斯旋转运算的前两条——第 <span class="math">r</span> 行除以 <span class="math">y_{rk}</span>，其余第 <span class="math">i</span> 行减去第 <span class="math">r</span> 行的 <span class="math">y_{ik}/y_{rk}</span> 倍！它恰好把 <span class="math">B^{-1}\bar{B}</span>（除第 <span class="math">r</span> 列为 <span class="math">\mathbf{y}_k</span> 外其余列全是单位列）变成 <span class="math">\mathrm{I}_m</span>，所以 <span class="math">(E_{rk}B^{-1})\bar{B} = \mathrm{I}_m</span>，即 <span class="math">E_{rk}B^{-1} = \bar{B}^{-1}</span>！</p>
+  <details>
+    <summary>用原例 1 第 2→3 步现场验算一次 <span class="math">\bar{B}^{-1} = E_{22}B_1^{-1}</span></summary>
+    <p>原例 1 第 2 次迭代结束时，已有 <span class="math">B_1^{-1} = \begin{bmatrix}1 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; -2\\ 0 &amp; 0 &amp; 1\end{bmatrix}</span>，进基列坐标 <span class="math">\mathbf{y}_2 = (1, 5, -1)^{\mathsf T}</span>，离基行 <span class="math">r = 2</span>，主元 <span class="math">y_{22} = 5</span>。按公式直接写出 <span class="math">E_{22}</span> 并左乘 <span class="math">B_1^{-1}</span>：</p>
+    <div class="formula">E_{22}B_1^{-1} = \begin{bmatrix}1 &amp; -\frac{1}{5} &amp; 0\\ 0 &amp; \frac{1}{5} &amp; 0\\ 0 &amp; \frac{1}{5} &amp; 1\end{bmatrix}\begin{bmatrix}1 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; -2\\ 0 &amp; 0 &amp; 1\end{bmatrix} = \begin{bmatrix}1 &amp; -\frac{1}{5} &amp; \frac{7}{5}\\ 0 &amp; \frac{1}{5} &amp; -\frac{2}{5}\\ 0 &amp; \frac{1}{5} &amp; \frac{3}{5}\end{bmatrix} = B_2^{-1}.</div>
+    <p>和原例 1 第 3 次迭代的 <span class="math">B^{-1}</span> 完全一致！整个简化单纯形表（PDF 第 153 页）只需维护一块 <span class="math">(m+1)\times(m+1)</span> 的小表（上行放 <span class="math">\mathbf{w}^{\mathsf T}</span> 与 <span class="math">f_0</span>，下方放 <span class="math">B^{-1}</span> 与 <span class="math">\bar{\mathbf{b}}</span>），选定进基列后再临时补一列 <span class="math">(\sigma_k,\ \mathbf{y}_k^{\mathsf T})^{\mathsf T}</span> 一起作主元消去即可。</p>
+  </details>
+
+  <h3>2. 退化、死循环与大规模分解算法（PDF 第 154—155 页）</h3>
+  <ul>
+    <li><strong>退化与循环（PDF 第 154 页）：</strong>遇到退化顶点时 <span class="math">\theta = 0</span>，目标值停滞，如果反复挑选不当，理论上可能在若干组对应同一顶点的基之间兜圈子（Beale 1955 构造过 7 变量 3 约束的循环反例）。工程实际中循环极为罕见，但理论上可通过两种方法彻底杜绝：
+      <ol>
+        <li><strong>Bland 最小下标规则：</strong>进基时在所有 <span class="math">\sigma_j &gt; 0</span> 的非基变量中选下标最小的；离基时在所有达到最小比值 <span class="math">\theta</span> 的基变量中也选下标最小的。<em>（勘误提示：课件第 98 页写离基取“下标最小”，而第 154 页写“比值相同时取下标最大”——前后表述不一致，严格能保证不循环的 Bland 规则是<strong>进基与离基均取最小下标</strong>。）</em></li>
+        <li><strong>摄动法（Perturbation / 字典序法）：</strong>把右端向量 <span class="math">\mathbf{b}</span> 替换为 <span class="math">\mathbf{b}(\varepsilon) = \mathbf{b} + (\varepsilon, \varepsilon^2, \dots, \varepsilon^m)^{\mathsf T}</span>（<span class="math">\varepsilon &gt; 0</span> 充分小），使任意线性组合的基变量都不再恰好为 0，从而化为非退化问题，有限步必停机。</li>
+      </ol>
+    </li>
+    <li><strong>分解算法（PDF 第 155 页）：</strong>面对包含海量变量与分块约束的大规模线性规划，直接维护全维基逆仍然困难。Dantzig–Wolfe 分解算法利用上一章的<strong>凸集表示定理（定理 3.1）</strong>，把各个独立子块的可行域表示成其顶点和极方向的组合，从而将一个大 LP 拆解为“一个协调主问题 + 若干小型子问题”交替迭代求解。</li>
+  </ul>
+</section>
+
+<section id="review">
+  <h2><small>复习总结 · PDF 第 58—155 页</small>核心速查、自测与课件作业</h2>
+
+  <h3>1. 单纯形法判别条件一览表（速查防混）</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>目标方向</th><th>检验数定义</th><th>最优停止条件</th><th>进基规则</th><th>无界条件</th></tr></thead>
+    <tbody>
+      <tr><td><strong>极小化</strong>（本课标准）</td><td><span class="math">\sigma_j = z_j - c_j</span></td><td>全部 <span class="math">\sigma_j \le 0</span></td><td>选最大正数 <span class="math">\sigma_k &gt; 0</span></td><td><span class="math">\sigma_k &gt; 0</span> 且 <span class="math">\mathbf{y}_k \le \mathbf{0}</span></td></tr>
+      <tr><td><strong>极大化</strong></td><td><span class="math">\sigma_j = z_j - c_j</span></td><td>全部 <span class="math">\sigma_j \ge 0</span></td><td>选最小负数 <span class="math">\sigma_k &lt; 0</span></td><td><span class="math">\sigma_k &lt; 0</span> 且 <span class="math">\mathbf{y}_k \le \mathbf{0}</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>2. 交互自测（先独立思考，再点选项核对理由）</h3>
+  <div class="quiz">
+    <p><strong>重点掌握 · 题 1</strong>　在极小化单纯形表中，选中进基变量 <span class="math">x_2</span>（<span class="math">\sigma_2 = 3 &gt; 0</span>），其列向量 <span class="math">\mathbf{y}_2 = (-2,\ 0,\ 4,\ 2)^{\mathsf T}</span>，右端 <span class="math">\bar{\mathbf{b}} = (6,\ 5,\ 12,\ 10)^{\mathsf T}</span>。下一步应选哪一行作为离基行？</p>
+    <button type="button" data-feedback="不对。第 1 行 y₁₂ = −2 < 0，随着 x₂ 增大，该基变量变成 6 + 2x₂，越变越大，不会变负，不参与最小比值。">第 1 行（比值 −3）</button>
+    <button type="button" data-feedback="不对。第 2 行 y₂₂ = 0，不能作分母；该基变量始终保持 5，不限制 x₂ 的增长。">第 2 行（5/0）</button>
+    <button type="button" data-feedback="正确！只比较 y_i2 > 0 的第 3、4 行：min{12/4, 10/2} = min{3, 5} = 3，因此选第 3 行离基，主元为 4。">第 3 行（比值 12/4 = 3）</button>
+    <button type="button" data-feedback="不对。虽然 y₄₂ = 2 > 0，但比值 10/2 = 5 大于第 3 行的 3；若让 x₂ 走到 5，第 3 个基变量会变成 12 − 4×5 = −8 < 0，破坏可行性。">第 4 行（比值 10/2 = 5）</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>重点掌握 · 题 2</strong>　两阶段法第一阶段结束后，得到最优值 <span class="math">w^* = 0</span> 且所有人工变量均在非基中。删去人工变量列准备进入第二阶段时，最容易遗漏且必须完成的操作是？</p>
+    <button type="button" data-feedback="不对。第一阶段终表的检验数行是针对辅助目标 min eᵀx_a 算的，全部 ≤ 0；直接照搬会立刻误判为最优，必须按原目标重算！">直接保留第一阶段终表的检验数行继续迭代</button>
+    <button type="button" data-feedback="正确！约束行（即当前基下的等价方程组）完全保留，但必须换回原目标系数 c_B、c_j，按 σ_j = c_Bᵀ y_j − c_j 重新计算检验数行和右下角原目标值 f。">保留约束行与基变量，换回原目标重新计算检验数行与目标值</button>
+    <button type="button" data-feedback="不对。回到原初始系数矩阵就白费了第一阶段好不容易求出的原问题可行基。">丢掉第一阶段的约束表，退回原方程组重新建表</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>建议学会 · 题 3</strong>　两阶段法第一阶段达到最优 <span class="math">w^* = 0</span>，但人工变量 <span class="math">x_5 = 0</span> 仍留在基中，该行在原非基变量 <span class="math">x_3, x_4</span> 下的系数为 −5 和 −2。能否选 −5 作主元把 <span class="math">x_5</span> 换出基？</p>
+    <button type="button" data-feedback="不对。常规最小比值要求主元为正，是为了防止右端正数除以负数变负；但这里右端恰好是 0，0 除以 −5 仍是 0！">不能，单纯形法的主元素永远必须严格大于零</button>
+    <button type="button" data-feedback="正确！因为该行右端是 0，以任何非零原变量系数（哪怕是负数 −5）为主元作行变换，既能把人工变量换出基，又完全不改变任何一行的右端值，可行性保持不变。">可以，因为该行右端为 0，只要主元非零（哪怕为负）都不会破坏非负性</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>重点掌握 · 题 4</strong>　在大 M 法极小化单纯形表中，达到所有检验数 <span class="math">\sigma_j \le 0</span> 时，表里仍有人工变量 <span class="math">x_6 = 2 &gt; 0</span>。这说明原线性规划问题如何？</p>
+    <button type="button" data-feedback="正确！即便给人工变量施加了充分大的惩罚 M，极小化后仍无法把 x_6 压成 0，说明不存在满足原约束的解，原问题无可行解。">原问题无可行解</button>
+    <button type="button" data-feedback="不对。人工变量是不合法变量，只要它取正值，对应点就不满足原约束方程，绝不是原问题的可行解，更不是最优解。">原问题有最优解，直接令 x_6 = 0 即可</button>
+    <button type="button" data-feedback="不对。无界需要存在正检验数且对应列向量全部非正；这里全部检验数已非正，是大 M 问题的有限最优解。">原问题无界</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <h3>3. 课件作业（PDF 第 109—110 页）</h3>
+  <p>第 109 页教材作业：课本第 157 页 5.1、5.2、5.8、5.9（补齐其中涉及单纯形法计算的小问）。</p>
+  <p>第 110 页随堂四道单纯形法练习题（建议先独立列单纯形表手算，再展开核对最终结果）：</p>
+  <ol>
+    <li><span class="math">\min\ -9x_1 - 16x_2</span>，满足 <span class="math">x_1 + 4x_2 \le 80</span>，<span class="math">2x_1 + 3x_2 \le 90</span>，<span class="math">x_1, x_2 \ge 0</span>。</li>
+    <li><span class="math">\min\ 3x_1 - 5x_2 - 2x_3 - x_4 + x_5</span>，满足 <span class="math">x_1 + x_2 + x_3 + x_5 = 4</span>，<span class="math">4x_1 - x_2 + x_3 + 2x_4 \le 6</span>，<span class="math">-x_1 + x_2 + 2x_3 + 3x_4 \le 12</span>，<span class="math">x_1,\dots,x_5 \ge 0</span>（注：原页末行只写了 <span class="math">x_1,x_2,x_3,x_4\ge 0</span>，按标准型第一行松弛角色应同含 <span class="math">x_5\ge 0</span>）。</li>
+    <li><span class="math">\max\ -x_1 + 3x_2 + x_3</span>，满足 <span class="math">3x_1 - x_2 + 2x_3 \le 7</span>，<span class="math">-2x_1 + 4x_2 \le 12</span>，<span class="math">-4x_1 + 3x_2 + 8x_3 \le 12</span>，<span class="math">x_1, x_2, x_3 \ge 0</span>。</li>
+    <li><span class="math">\min\ -3x_1 - x_2</span>，满足 <span class="math">3x_1 + 3x_2 \le 30</span>，<span class="math">4x_1 - 4x_2 \le 16</span>，<span class="math">2x_1 - x_2 \le 12</span>，<span class="math">x_1, x_2 \ge 0</span>。</li>
+  </ol>
+  <details>
+    <summary>展开第 110 页四道练习的最终参考答案（经精确核对）</summary>
+    <ol>
+      <li>最优解 <span class="math">(x_1^*, x_2^*) = (24, 14)</span>，最小值 <span class="math">f_{\min} = -440</span>。</li>
+      <li>最优解 <span class="math">(x_1^*, \dots, x_5^*) = (0, 4, 0, \tfrac{8}{3}, 0)</span>，最小值 <span class="math">f_{\min} = -\frac{68}{3}</span>。</li>
+      <li>最优解 <span class="math">(x_1^*, x_2^*, x_3^*) = (\tfrac{74}{25}, \tfrac{112}{25}, \tfrac{13}{10})</span>（即 <span class="math">(2.96, 4.48, 1.3)</span>），最大值 <span class="math">z_{\max} = \frac{589}{50} = 11.78</span>。</li>
+      <li>最优解 <span class="math">(x_1^*, x_2^*) = (7, 3)</span>，最小值 <span class="math">f_{\min} = -24</span>（注意第 3 条约束 <span class="math">2(7)-3=11&lt;12</span> 在最优点处为非积极约束）。</li>
+    </ol>
+  </details>
+
+  <h3>4. PDF 页码与讲义位置对照表</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>PDF 页码</th><th>对应讲义位置</th></tr></thead>
+    <tbody>
+      <tr><td>58—74</td><td><a href="#idea">§4.1—4.2 基本思想、式 (4.1)—(4.4)、进离基准则、定理 4.1</a></td></tr>
+      <tr><td>75—83</td><td><a href="#algorithm">§4.2—4.3 矩阵版算法步骤、原例 1（3 次迭代）、定理 4.2 收敛性</a></td></tr>
+      <tr><td>84—108</td><td><a href="#tableau">§4.4 单纯形表构造、旋转运算、原例 2（联动交互 + 两分支）、原例 3</a></td></tr>
+      <tr><td>109—110</td><td><a href="#review">课件教材题号与四道随堂单纯形法练习</a></td></tr>
+      <tr><td>111—114</td><td><a href="#artificial">人工变量动机、松弛变量与人工变量的本质区别</a></td></tr>
+      <tr><td>115—124</td><td><a href="#bigm">大 M 法思想、4 种结局（含第 4 情形补证）与原例</a></td></tr>
+      <tr><td>125—149</td><td><a href="#twophase">两阶段法原理、3 种情形、原例 2（正常衔接）与原例 3（退化换出）</a></td></tr>
+      <tr><td>150—155</td><td><a href="#revised">§5 修正单纯形法（定理 5.1）、退化与循环（Bland/摄动）、分解算法</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="source">页码以 PDF 从封面起计数为准。<span class="source-local">原课件：线性规划（工程优化）<small>（本地参考资料）</small></span></p>
+  <nav class="bottom-nav" aria-label="课程导航">
+    <a href="chapter05.html">← 上一章：建模、图解与基本可行解</a>
+    <a href="../index.html">课程目录</a>
+    <a href="#start">回到本章开头 ↑</a>
+  </nav>
+</section>
+
+</main>
+</div>
+</body>
+</html>
