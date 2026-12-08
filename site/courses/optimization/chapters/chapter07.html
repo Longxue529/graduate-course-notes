@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>线性规划：对偶理论与对偶单纯形法 | 工程优化方法</title>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/textbook.css">
+  <link rel="stylesheet" href="../assets/css/chapter-methods.css">
+  <link rel="stylesheet" href="../assets/css/chapter07.css">
+  <script defer src="../assets/vendor/katex.min.js"></script>
+  <script defer src="../assets/js/textbook.js"></script>
+  <script defer src="../assets/js/chapter07.js"></script>
+<link rel="stylesheet" href="../../../portal/reader.css"></head>
+<body class="linear-programming duality-chapter"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header>
+  <div><strong>工程优化方法</strong><span>交互式教材 / 线性规划对偶</span></div>
+  <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
+</header>
+<div class="layout">
+<aside>
+  <div class="label">对偶理论</div>
+  <nav aria-label="章节目录">
+    <a href="#start">导读与复习重点</a>
+    <a href="#dual-intro">§1 经济引例与影子价格</a>
+    <a href="#write-dual">§1.1—1.2 写对偶规划规则</a>
+    <a href="#theorems">§2 弱对偶、强对偶与最优基</a>
+    <a href="#complementary">§3 互补松弛定理</a>
+    <a href="#dual-simplex">§4 对偶单纯形法与交互</a>
+    <a href="#dual-init">§5 初始对偶可行解构造</a>
+    <a href="#review">小结、自测与课件作业</a>
+  </nav>
+  <p><a href="chapter06.html">← 上一章：单纯形法</a></p>
+  <p><a href="../index.html">← 课程目录</a></p>
+</aside>
+<main>
+
+<section id="start">
+  <h1>线性规划：对偶理论与对偶单纯形法</h1>
+  <p class="lead">每个线性规划都自带一个镜像问题——对偶规划。看懂它，不仅能给最优值定界、不用重解就直接反求对偶最优解，还能换一条路径，从“对偶可行”出发倒推原问题的最优解。</p>
+  <p>对应《线性规划（工程优化）》PDF 第 156—215 页（原课件第五章），收尾本课程的线性规划全部内容，紧承<a href="chapter06.html">上一章（第 58—155 页）</a>的单纯形法、大 M 法与两阶段法。</p>
+  <div class="priority">
+    <p><strong>重点掌握</strong>　由任意一般形式线性规划准确写出对偶规划；弱对偶定理与两个推论的证明及应用；由最优基 <span class="math">B</span> 或终表直接求出对偶最优解 <span class="math">\mathbf{w}^*</span>；互补松弛定理的判别与求解；对偶单纯形法的适用条件、离进基规则与完整手算。</p>
+    <p><strong>建议学会</strong>　从标准型代数变换推导对偶对应表（理解为何不必死记）；由单纯形法最优条件导出定理 2.3 与强对偶结论；互补松弛定理的严格证明；以及“原单纯形法 vs 对偶单纯形法”在保持哪种可行性上的对称关系。</p>
+    <p><strong>可暂缓</strong>　强对偶定理基于凸集分离定理的独立几何证明，以及 §5 添加人工约束构造初始对偶可行解的详细手算流程（理解一步旋转使检验数全非正的思想即可）。</p>
+  </div>
+  <p class="source">复习与真题依据（见 <code>notes/exam-reference.md</code>）：老师复习单第 6 项明确要求掌握“写对偶、对偶单纯形、重要理论证明”。2022 上、2022 下、2023 上、2023 下全部 4 份试卷均直接考查“写出对偶规划”与“结合最优基 / 终表求对偶最优解”（且 2022 下第六题专门考查 <span class="math">\min\|\mathbf{x}\|_\infty</span> 转 LP 并写对偶）。</p>
+  <nav class="unit-nav" aria-label="学习顺序">
+    <a href="#dual-intro">影子价格</a>
+    <a href="#write-dual">写对偶</a>
+    <a href="#theorems">对偶定理</a>
+    <a href="#complementary">互补松弛</a>
+    <a href="#dual-simplex">对偶单纯形交互</a>
+    <a href="#dual-init">构造初解</a>
+    <a href="#review">自测与作业</a>
+  </nav>
+</section>
+
+<section id="dual-intro">
+  <h2><small>§1 · PDF 第 156—168 页</small>同一枚硬币的两面：经济引例与影子价格</h2>
+  <p>在上一章学单纯形法时，我们每次都埋头算目标系数和基逆 <span class="math">B^{-1}</span>，好像每个线性规划都是孤立的。现在换个视角：<strong>同一个资源分配问题，站着“生产者”和“资源收购方”两个立场，会自然写出成对出现的两个线性规划</strong>。</p>
+
+  <h3>原例 1　生产计划（原问题）vs 资源转让定价（对偶问题）（PDF 第 157—163 页）</h3>
+  <p>某企业用四种资源（I—IV）生产 A、B、C 三种产品，单位产品消耗资源、资源总量与单件利润如下：</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>资源 \ 产品</th><th>A（产量 <span class="math">x_1</span>）</th><th>B（产量 <span class="math">x_2</span>）</th><th>C（产量 <span class="math">x_3</span>）</th><th>资源限量</th></tr></thead>
+    <tbody>
+      <tr><td>资源 I（定价 <span class="math">y_1</span>）</td><td>9</td><td>8</td><td>6</td><td>500</td></tr>
+      <tr><td>资源 II（定价 <span class="math">y_2</span>）</td><td>5</td><td>4</td><td>7</td><td>450</td></tr>
+      <tr><td>资源 III（定价 <span class="math">y_3</span>）</td><td>8</td><td>3</td><td>2</td><td>300</td></tr>
+      <tr><td>资源 IV（定价 <span class="math">y_4</span>）</td><td>7</td><td>6</td><td>4</td><td>550</td></tr>
+      <tr><td>每件产品利润</td><td>100</td><td>80</td><td>70</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>站在企业生产角度（原问题）：</strong>设三种产品产量为 <span class="math">x_1, x_2, x_3 \ge 0</span>，要在四种资源都不超限的前提下让总利润最大：
+      <div class="formula">\max\ Z = 100x_1 + 80x_2 + 70x_3 \qquad\text{满足}\qquad
+      \begin{cases}
+      9x_1 + 8x_2 + 6x_3 \le 500,\\
+      5x_1 + 4x_2 + 7x_3 \le 450,\\
+      8x_1 + 3x_2 + 2x_3 \le 300,\\
+      7x_1 + 6x_2 + 4x_3 \le 550,\\
+      x_1, x_2, x_3 \ge 0.
+      \end{cases}</div>
+    </li>
+    <li><strong>站在收购全部资源的对方角度（对偶问题）：</strong>假设另一家公司想把这四种资源全部买走，给出单位资源的收购增殖价 <span class="math">y_1, y_2, y_3, y_4 \ge 0</span>。收购方希望<strong>总花费最少</strong>（<span class="math">\min w = 500y_1 + 450y_2 + 300y_3 + 550y_4</span>），但要让原企业愿意卖，就必须保证：<strong>生产任意一件产品所需的那套资源，打包卖出去的钱不能少于自己造这件产品的利润！</strong>例如造一件 A 用掉 (9, 5, 8, 7) 单位四种资源、赚 100 元，故必有 <span class="math">9y_1 + 5y_2 + 8y_3 + 7y_4 \ge 100</span>。对 B、C 同理，得：
+      <div class="formula">\min\ w = 500y_1 + 450y_2 + 300y_3 + 550y_4 \qquad\text{满足}\qquad
+      \begin{cases}
+      9y_1 + 5y_2 + 8y_3 + 7y_4 \ge 100,\\
+      8y_1 + 4y_2 + 3y_3 + 6y_4 \ge 80,\\
+      6y_1 + 7y_2 + 2y_3 + 4y_4 \ge 70,\\
+      y_1, y_2, y_3, y_4 \ge 0.
+      \end{cases}</div>
+    </li>
+  </ul>
+
+  <h3>原例 2　饮食采购 vs 营养合成药定价（PDF 第 164—167 页）</h3>
+  <p>同样地，若某人要从 6 种食物中每日至少摄取 A、B、C 三种营养素 80、150、180 单位并使总花费最小（<span class="math">\min Z</span>，<span class="math">\ge</span> 约束，<span class="math">\mathbf{x}\ge\mathbf{0}</span>），而一家药厂想推出直接含 A、B、C 的合成营养药，设三种营养素定价为 <span class="math">y_1, y_2, y_3 \ge 0</span>，药厂要让卖出的 80、150、180 单位营养素总产值最大（<span class="math">\max w = 80y_1 + 150y_2 + 180y_3</span>），但价格不能比买天然食物还贵（例如第 1 种食物含 13、24、18 单位营养且单价 0.5 元，故必有 <span class="math">13y_1 + 24y_2 + 18y_3 \le 0.5</span>）。六个食物对应六条“<span class="math">\le</span>”约束，恰好又构成一对互为对偶的模型！</p>
+
+  <div class="callout">
+    <b>影子价格（Shadow Price，PDF 第 167 页）</b>
+    <p>对偶问题的最优解 <span class="math">y_i^*</span>（下文通用记号为 <span class="math">w_i^*</span>）被称为第 <span class="math">i</span> 种资源的<strong>影子价格</strong>。它不是市场挂牌价，而是这种资源在当前生产系统里的<strong>边际潜在价值</strong>：在其他条件不变且最优基不改变的范围内，第 <span class="math">i</span> 种资源限量每多增加 1 个单位，企业最大总收益就能多增加 <span class="math">w_i^*</span> 元。如果某种资源本来就没用完（有剩余），多给 1 单位也帮不上忙，它的影子价格必然是 0——这正是后文<strong>互补松弛定理</strong>最直观的经济学解释。</p>
+  </div>
+</section>
+
+<section id="write-dual">
+  <h2><small>§1.1—1.2 · PDF 第 168—178 页</small>如何准确写出任意线性规划的对偶规划？</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：4/4 真题必考技能</span><span class="badge">建议学会：代数推导记忆法</span><span class="badge src">PDF 第 168—178 页</span></div>
+
+  <h3>1. 先认清两种最基础的配对形式（PDF 第 169—173 页）</h3>
+  <p>在一般数学表述中，课件用 <span class="math">\mathbf{x} \in \mathbb{R}^n</span> 表示原问题变量，用 <span class="math">\mathbf{w} \in \mathbb{R}^m</span> 表示对偶问题变量（与第 6 章的单纯形乘子 <span class="math">\mathbf{w}</span> 故意用同一个字母，马上你会看到它们是同一个向量！）。</p>
+  <ul>
+    <li><strong>对称形式（PDF 第 169、172 页）：</strong>极小化配“<span class="math">\ge</span>”与非负变量；极大化配“<span class="math">\le</span>”与非负变量。
+      <div class="formula">\text{原问题 (P):}\quad \begin{aligned}\min\ &\mathbf{c}^{\mathsf T}\mathbf{x}\\ \text{s.t.}\ &A\mathbf{x}\ge\mathbf{b},\\ &\mathbf{x}\ge\mathbf{0}\end{aligned}
+      \qquad\Longleftrightarrow\qquad
+      \text{对偶问题 (DP):}\quad \begin{aligned}\max\ &\mathbf{b}^{\mathsf T}\mathbf{w}\\ \text{s.t.}\ &A^{\mathsf T}\mathbf{w}\le\mathbf{c},\\ &\mathbf{w}\ge\mathbf{0}.\end{aligned}</div>
+      注意尺寸核对：<span class="math">A\in\mathbb{R}^{m\times n}</span>，则 <span class="math">A^{\mathsf T}\in\mathbb{R}^{n\times m}</span>；原问题有 <span class="math">m</span> 条约束、<span class="math">n</span> 个变量，对偶问题恰好有 <span class="math">m</span> 个变量、<span class="math">n</span> 条约束。
+    </li>
+    <li><strong>非对称形式（即第 6 章标准型的对偶，PDF 第 170、173 页）：</strong>
+      <div class="formula">\text{原问题 (P):}\quad \begin{aligned}\min\ &\mathbf{c}^{\mathsf T}\mathbf{x}\\ \text{s.t.}\ &A\mathbf{x}=\mathbf{b},\\ &\mathbf{x}\ge\mathbf{0}\end{aligned}
+      \qquad\Longleftrightarrow\qquad
+      \text{对偶问题 (DP):}\quad \begin{aligned}\max\ &\mathbf{b}^{\mathsf T}\mathbf{w}\\ \text{s.t.}\ &A^{\mathsf T}\mathbf{w}\le\mathbf{c},\\ &\mathbf{w}\text{ 无符号限制（自由）}.\end{aligned}</div>
+    </li>
+  </ul>
+
+  <h3>2. 一般形式的对偶关系对应表（别死背，3 行代数就能自己推出来！）</h3>
+  <p>遇到混合着 <span class="math">\ge</span>、<span class="math">=</span>、<span class="math">\le</span> 约束以及 <span class="math">\ge 0</span>、<span class="math">\le 0</span>、自由变量的一般线性规划（PDF 第 174—176 页），只需牢记一条<strong>核心对应原则</strong>：<strong>原问题的每一条约束对应对偶问题的一个变量；原问题的每一个变量对应对偶问题的一条约束</strong>。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>对应维度</th><th>原问题 (P)：极小化 <span class="math">\min</span></th><th>对偶问题 (DP)：极大化 <span class="math">\max</span></th></tr></thead>
+    <tbody>
+      <tr><td>目标方向</td><td><span class="math">\min\ \mathbf{c}^{\mathsf T}\mathbf{x}</span></td><td><span class="math">\max\ \mathbf{b}^{\mathsf T}\mathbf{w}</span></td></tr>
+      <tr><td>系数矩阵</td><td><span class="math">A\in\mathbb{R}^{m\times n}</span></td><td><span class="math">A^{\mathsf T}\in\mathbb{R}^{n\times m}</span></td></tr>
+      <tr><td>目标系数 ↔ 右端项</td><td>目标系数 <span class="math">\mathbf{c}</span> / 右端项 <span class="math">\mathbf{b}</span></td><td>右端项 <span class="math">\mathbf{c}</span> / 目标系数 <span class="math">\mathbf{b}</span></td></tr>
+      <tr><td>原约束 <span class="math">i</span> ↔ 对偶变量 <span class="math">w_i</span></td><td>第 <span class="math">i</span> 行 <span class="math">\ge b_i</span><br>第 <span class="math">i</span> 行 <span class="math">\le b_i</span><br>第 <span class="math">i</span> 行 <span class="math">= b_i</span></td><td><span class="math">w_i \ge 0</span>（合理）<br><span class="math">w_i \le 0</span>（反向）<br><span class="math">w_i</span> 自由（无限制）</td></tr>
+      <tr><td>原变量 <span class="math">x_j</span> ↔ 对偶约束 <span class="math">j</span></td><td><span class="math">x_j \ge 0</span><br><span class="math">x_j \le 0</span><br><span class="math">x_j</span> 自由（无限制）</td><td>第 <span class="math">j</span> 行 <span class="math">\le c_j</span><br>第 <span class="math">j</span> 行 <span class="math">\ge c_j</span><br>第 <span class="math">j</span> 行 <span class="math">= c_j</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <details>
+    <summary>建议学会 · 为什么这张表长这样？3 步从对称形式推导，考试忘表也能 10 秒现场推出来</summary>
+    <p>只需死记最对称的一句：<strong><span class="math">\min</span> 配 <span class="math">\ge</span>（正常约束）、<span class="math">\max</span> 配 <span class="math">\le</span>（正常约束），变量都 <span class="math">\ge 0</span></strong>。遇到任何“不正常”的约束或变量，先等价拆回对称形式再取对偶：</p>
+    <ol>
+      <li><strong>为什么 <span class="math">\min</span> 中的“<span class="math">=</span>”约束对应自由变量 <span class="math">w_i</span>？</strong>把 <span class="math">\mathbf{a}_i^{\mathsf T}\mathbf{x} = b_i</span> 拆成 <span class="math">\mathbf{a}_i^{\mathsf T}\mathbf{x} \ge b_i</span> 和 <span class="math">-\mathbf{a}_i^{\mathsf T}\mathbf{x} \ge -b_i</span> 两条正常约束，分别引入非负对偶变量 <span class="math">u_i, v_i \ge 0</span>，合并后处处只出现 <span class="math">w_i = u_i - v_i</span>，它正好无符号限制！</li>
+      <li><strong>为什么 <span class="math">\min</span> 中的“<span class="math">\le</span>”约束对应 <span class="math">w_i \le 0</span>？</strong>把 <span class="math">\mathbf{a}_i^{\mathsf T}\mathbf{x} \le b_i</span> 两边乘 <span class="math">-1</span> 变成正常约束 <span class="math">-\mathbf{a}_i^{\mathsf T}\mathbf{x} \ge -b_i</span>，引入 <span class="math">u_i \ge 0</span> 后处处出现 <span class="math">-u_i</span>，令 <span class="math">w_i = -u_i</span> 即得 <span class="math">w_i \le 0</span>！</li>
+      <li><strong>为什么原自由变量 <span class="math">x_j</span> 对应对偶的“<span class="math">=</span>”约束？</strong>把 <span class="math">x_j = x'_j - x''_j</span>（<span class="math">x'_j, x''_j \ge 0</span>）代入对称形式，对偶问题就同时出现 <span class="math">\mathbf{p}_j^{\mathsf T}\mathbf{w} \le c_j</span> 和 <span class="math">-\mathbf{p}_j^{\mathsf T}\mathbf{w} \le -c_j</span>，两式合起来正是等式 <span class="math">\mathbf{p}_j^{\mathsf T}\mathbf{w} = c_j</span>！</li>
+    </ol>
+    <p>顺带也能立刻验证一条基本性质：<strong>对偶问题的对偶就是原问题本身</strong>（把 (DP) 的 <span class="math">\max \mathbf{b}^{\mathsf T}\mathbf{w}</span> 改写成 <span class="math">\min(-\mathbf{b}^{\mathsf T}\mathbf{w})</span>、把 <span class="math">A^{\mathsf T}\mathbf{w}\le\mathbf{c}</span> 改写成 <span class="math">-A^{\mathsf T}\mathbf{w}\ge -\mathbf{c}</span> 再取一次对偶，负号和转置双双抵消，完好回到原问题）。</p>
+  </details>
+
+  <h3>3. 原例 1 与原例 2：按表逐行写出对偶规划（PDF 第 177—178 页）</h3>
+  <div class="board-step">
+    <p><strong>原例 1（PDF 第 177 页）：</strong>写出下列问题的对偶规划：</p>
+    <div class="formula">\begin{aligned}
+    \min\quad & 5x_1 + 6x_2 \\
+    \text{s.t.}\quad & 3x_1 - 2x_2 = 7, \qquad (\text{对应 }w_1)\\
+    & 4x_1 + x_2 \le 9, \qquad (\text{对应 }w_2)\\
+    & x_1, x_2 \ge 0.
+    \end{aligned}</div>
+    <p><strong>板书拆解：</strong>原问题是 <span class="math">\min</span>，有 2 条约束（所以对偶有 <span class="math">w_1, w_2</span>）、2 个变量（所以对偶有 2 条约束）。</p>
+    <ul>
+      <li>目标：取原右端 <span class="math">(7, 9)</span> 改极大化，得 <span class="math">\max\ 7w_1 + 9w_2</span>。</li>
+      <li>约束（竖着读原问题每一列！）：<span class="math">x_1 \ge 0</span> 正常，故第 1 列写 <span class="math">3w_1 + 4w_2 \le 5</span>；<span class="math">x_2 \ge 0</span> 正常，故第 2 列写 <span class="math">-2w_1 + w_2 \le 6</span>。</li>
+      <li>变量符号：原第 1 行是“<span class="math">=</span>”，故 <span class="math">w_1</span> 自由；原第 2 行是“<span class="math">\le</span>”（对 <span class="math">\min</span> 是反向），故 <span class="math">w_2 \le 0</span>。</li>
+    </ul>
+    <div class="formula">\max\ 7w_1 + 9w_2 \qquad\text{s.t.}\qquad
+    \begin{cases}
+    3w_1 + 4w_2 \le 5,\\
+    -2w_1 + w_2 \le 6,\\
+    w_1\text{ 无限制},\ w_2 \le 0.
+    \end{cases}</div>
+  </div>
+
+  <div class="board-step">
+    <p><strong>原例 2（PDF 第 178 页）：</strong>注意此题没有写 <span class="math">x_1 \ge 0</span>，即 <strong><span class="math">x_1</span> 是自由变量</strong>！</p>
+    <div class="formula">\begin{aligned}
+    \min\quad & 4x_1 + 2x_2 - 3x_3 \\
+    \text{s.t.}\quad & -x_1 + 2x_2 \le 6, \qquad (\text{反向}\implies w_1 \le 0)\\
+    & 2x_1 + 3x_3 \ge 9, \qquad (\text{正常}\implies w_2 \ge 0)\\
+    & x_1 + 5x_2 - 2x_3 = 4, \qquad (\text{等式}\implies w_3\text{ 自由})\\
+    & x_2, x_3 \ge 0\quad (x_1\text{ 自由}).
+    \end{aligned}</div>
+    <p>竖着逐列读系数：<span class="math">x_1</span> 自由对应等式，<span class="math">x_2, x_3 \ge 0</span> 对应“<span class="math">\le</span>”，立得对偶规划：</p>
+    <div class="formula">\max\ 6w_1 + 9w_2 + 4w_3 \qquad\text{s.t.}\qquad
+    \begin{cases}
+    -w_1 + 2w_2 + w_3 = 4,\\
+    2w_1 + 5w_3 \le 2,\\
+    3w_2 - 2w_3 \le -3,\\
+    w_1 \le 0,\ w_2 \ge 0,\ w_3\text{ 自由}.
+    \end{cases}</div>
+    <p class="caption"><strong>真题避坑贴士（2022 下第六题）：</strong>把 <span class="math">\min \|\mathbf{x}\|_\infty,\ A\mathbf{x}=\mathbf{b}</span> 写成 LP 时（上一章已学：<span class="math">\min t</span>，满足 <span class="math">-t\mathbf{e}\le\mathbf{x}\le t\mathbf{e}</span> 即 <span class="math">\mathbf{x}+t\mathbf{e}\ge\mathbf{0}</span>、<span class="math">-\mathbf{x}+t\mathbf{e}\ge\mathbf{0}</span> 及 <span class="math">A\mathbf{x}=\mathbf{b}</span>，<span class="math">\mathbf{x}</span> 自由，<span class="math">t\ge 0</span>），直接按上面的对应表给三组约束分别配对偶变量 <span class="math">\mathbf{u}\ge\mathbf{0}</span>、<span class="math">\mathbf{v}\ge\mathbf{0}</span>、<span class="math">\mathbf{w}</span> 自由，就能 30 秒干净写出它的对偶规划，绝不出错！</p>
+  </div>
+</section>
+
+<section id="theorems">
+  <h2><small>§2 · PDF 第 179—185 页</small>弱对偶、强对偶与最优基定理</h2>
+  <p>不同形式的对偶可以互相等价转化，因此课件以<strong>对称形式</strong>（<span class="math">\min\ \mathbf{c}^{\mathsf T}\mathbf{x},\ A\mathbf{x}\ge\mathbf{b},\ \mathbf{x}\ge\mathbf{0}</span> 与 <span class="math">\max\ \mathbf{b}^{\mathsf T}\mathbf{w},\ A^{\mathsf T}\mathbf{w}\le\mathbf{c},\ \mathbf{w}\ge\mathbf{0}</span>）为主陈述以下核心定理，结论对非对称形式和一般形式全部成立。</p>
+
+  <h3>1. 定理 2.1（弱对偶定理）与两个推论（PDF 第 180—183 页）</h3>
+  <div class="badge-row"><span class="badge key">重点掌握：结论与 3 行证明</span><span class="badge src">PDF 第 180—183 页</span></div>
+  <p><strong>直观含义：</strong>回到饮食问题与合成药定价——不管你怎么搭配食物（原可行解 <span class="math">\mathbf{x}^{(0)}</span>），也不管药厂怎么在限价内定营养素价格（对偶可行解 <span class="math">\mathbf{w}^{(0)}</span>），<strong>买食物的总花费 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^{(0)}</span> 永远不会小于合成药的总产值 <span class="math">\mathbf{b}^{\mathsf T}\mathbf{w}^{(0)}</span></strong>。极小化目标的所有可行值都在右边，极大化目标的所有可行值都在左边，两军永远无法越雷池一步！</p>
+  <p><strong>定理 2.1（弱对偶定理）：</strong>设 <span class="math">\mathbf{x}^{(0)}</span> 和 <span class="math">\mathbf{w}^{(0)}</span> 分别是 (P) 和 (DP) 的任意可行解，则必有：</p>
+  <div class="formula">\mathbf{c}^{\mathsf T}\mathbf{x}^{(0)} \ge \mathbf{b}^{\mathsf T}\mathbf{w}^{(0)}.</div>
+
+  <details open>
+    <summary>重点掌握 · 弱对偶定理及推论 1、推论 2 的完整证明（课件证明的详细展开）</summary>
+    <p><strong>定理 2.1 证明（PDF 第 180 页）：</strong>只需利用两个可行性条件与非负向量内积保号性：</p>
+    <ol>
+      <li>因为 <span class="math">\mathbf{x}^{(0)}</span> 满足 <span class="math">A\mathbf{x}^{(0)} \ge \mathbf{b}</span>（逐分量大于等于），且 <span class="math">\mathbf{w}^{(0)} \ge \mathbf{0}</span>，用非负行向量 <span class="math">(\mathbf{w}^{(0)})^{\mathsf T}</span> 左乘不等式两边，不等号不翻转：
+        <div class="formula">(\mathbf{w}^{(0)})^{\mathsf T}A\mathbf{x}^{(0)} \ge (\mathbf{w}^{(0)})^{\mathsf T}\mathbf{b} = \mathbf{b}^{\mathsf T}\mathbf{w}^{(0)}.</div>
+      </li>
+      <li>又因为 <span class="math">\mathbf{w}^{(0)}</span> 满足 <span class="math">\mathbf{c} \ge A^{\mathsf T}\mathbf{w}^{(0)}</span>，且 <span class="math">\mathbf{x}^{(0)} \ge \mathbf{0}</span>，用非负列向量 <span class="math">\mathbf{x}^{(0)}</span> 与两端作内积（利用 <span class="math">(A^{\mathsf T}\mathbf{w}^{(0)})^{\mathsf T} = (\mathbf{w}^{(0)})^{\mathsf T}A</span>）：
+        <div class="formula">\mathbf{c}^{\mathsf T}\mathbf{x}^{(0)} \ge (A^{\mathsf T}\mathbf{w}^{(0)})^{\mathsf T}\mathbf{x}^{(0)} = (\mathbf{w}^{(0)})^{\mathsf T}A\mathbf{x}^{(0)}.</div>
+      </li>
+      <li>把两步不等式串起来，立得 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^{(0)} \ge (\mathbf{w}^{(0)})^{\mathsf T}A\mathbf{x}^{(0)} \ge \mathbf{b}^{\mathsf T}\mathbf{w}^{(0)}</span>。（若是非对称形式，<span class="math">A\mathbf{x}^{(0)}=\mathbf{b}</span> 本身就是等式，第 1 步直接取等号，不再要求 <span class="math">\mathbf{w}^{(0)}\ge\mathbf{0}</span>，完全同样成立！）</li>
+    </ol>
+    <p><strong>推论 1（目标相等即双最优，PDF 第 182 页）：</strong>若可行解 <span class="math">\mathbf{x}^{(0)}</span> 和 <span class="math">\mathbf{w}^{(0)}</span> 恰好满足 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^{(0)} = \mathbf{b}^{\mathsf T}\mathbf{w}^{(0)}</span>，则它们分别是 (P) 和 (DP) 的<strong>最优解</strong>。</p>
+    <p><em>证明：</em>对 (P) 的任意可行解 <span class="math">\mathbf{x}</span>，由定理 2.1 有 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x} \ge \mathbf{b}^{\mathsf T}\mathbf{w}^{(0)} = \mathbf{c}^{\mathsf T}\mathbf{x}^{(0)}</span>，故 <span class="math">\mathbf{x}^{(0)}</span> 是 (P) 的极小点；对 (DP) 的任意可行解 <span class="math">\mathbf{w}</span>，同理有 <span class="math">\mathbf{b}^{\mathsf T}\mathbf{w} \le \mathbf{c}^{\mathsf T}\mathbf{x}^{(0)} = \mathbf{b}^{\mathsf T}\mathbf{w}^{(0)}</span>，故 <span class="math">\mathbf{w}^{(0)}</span> 是 (DP) 的极大点。</p>
+    <p><strong>推论 2（一方无界 <span class="math">\implies</span> 另一方无可行解，PDF 第 183 页）：</strong>若 (P) 目标在可行域上无下界，则 (DP) 必无可行解；反之，若 (DP) 目标在可行域上无上界，则 (P) 必无可行解。</p>
+    <p><em>证明（反证）：</em>假如 (P) 无下界但 (DP) 存在一个可行解 <span class="math">\mathbf{w}^{(0)}</span>，由定理 2.1 对一切原可行解 <span class="math">\mathbf{x}</span> 都有 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x} \ge \mathbf{b}^{\mathsf T}\mathbf{w}^{(0)}</span>，即常数 <span class="math">\mathbf{b}^{\mathsf T}\mathbf{w}^{(0)}</span> 就是 (P) 的一个有限下界，与 (P) 无下界矛盾！反之同理。</p>
+    <p class="origin">课件第 180—183 页证明的完整展开。勘误提醒：第 182、183 页两处将“由定理 2.1”误印为“由定理 1.1”。</p>
+  </details>
+
+  <figure class="concept-fig">
+    <svg viewBox="0 0 640 165" role="img" aria-labelledby="weak-fig-title weak-fig-desc">
+      <title id="weak-fig-title">弱对偶与强对偶的数轴几何图像</title>
+      <desc id="weak-fig-desc">对偶问题所有可行目标值位于最优值左侧，原问题所有可行目标值位于最优值右侧，强对偶时两者在共同的最优值处无缝相接。</desc>
+      <line x1="36" y1="88" x2="604" y2="88" stroke="currentColor" stroke-width="1.5"/>
+      <!-- Dual feasible objective range -->
+      <rect x="60" y="76" width="258" height="24" rx="4" fill="var(--soft)" stroke="var(--accent)" stroke-width="1.3"/>
+      <text x="188" y="62" text-anchor="middle" font-size="13" font-weight="600" fill="var(--accent)">对偶问题 (DP) 可行值 bᵀw（极大化 →）</text>
+      <circle cx="145" cy="88" r="4.5" fill="var(--accent)"/>
+      <text x="145" y="120" text-anchor="middle" font-size="12" fill="var(--muted)">任一 bᵀw⁽⁰⁾（下界）</text>
+      <!-- Primal feasible objective range -->
+      <rect x="322" y="76" width="258" height="24" rx="4" fill="color-mix(in srgb, var(--warm) 14%, var(--paper))" stroke="var(--warm)" stroke-width="1.3"/>
+      <text x="451" y="62" text-anchor="middle" font-size="13" font-weight="600" fill="var(--warm)">原问题 (P) 可行值 cᵀx（← 极小化）</text>
+      <circle cx="492" cy="88" r="4.5" fill="var(--warm)"/>
+      <text x="492" y="120" text-anchor="middle" font-size="12" fill="var(--muted)">任一 cᵀx⁽⁰⁾（上界）</text>
+      <!-- Meeting point: Strong duality -->
+      <line x1="320" y1="30" x2="320" y2="145" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="320" cy="88" r="6.5" fill="var(--ink)"/>
+      <text x="320" y="22" text-anchor="middle" font-size="13" font-weight="700">强对偶会师点：cᵀx* = bᵀw*</text>
+      <text x="320" y="156" text-anchor="middle" font-size="12" fill="var(--muted)">弱对偶保证左段永不越过右段；强对偶保证最优时无间隙</text>
+    </svg>
+    <figcaption>图 7.1　弱对偶定理指出任意 <span class="math">\mathbf{b}^{\mathsf T}\mathbf{w}^{(0)} \le \mathbf{c}^{\mathsf T}\mathbf{x}^{(0)}</span>；强对偶定理进一步保证线性规划在有最优解时两者<strong>对偶间隙为零</strong>，恰好在同一点会师。</figcaption>
+  </figure>
+
+  <div class="callout caution">
+    <b>高频易错点：推论 2 的逆命题不成立！</b>
+    <p>“原问题无可行解”<strong>不能</strong>推出“对偶问题无上界”——<strong>原问题和对偶问题完全可能同时无可行解！</strong>看一个 2 变量反例：原问题 <span class="math">\min\ x_1 - x_2</span>，满足 <span class="math">x_1 - x_2 \ge 1</span>、<span class="math">-x_1 + x_2 \ge 1</span>（<span class="math">x_1, x_2 \ge 0</span>），两式相加得 <span class="math">0 \ge 2</span> 矛盾，故原问题无可行解；写它的对偶问题 <span class="math">\max\ w_1 + w_2</span>，满足 <span class="math">w_1 - w_2 \le 1</span>、<span class="math">-w_1 + w_2 \le -1</span>（<span class="math">w_1, w_2 \ge 0</span>），第 2 式即 <span class="math">w_1 - w_2 \ge 1</span>，而若把右端稍改为 <span class="math">-2</span>（即原目标改为 <span class="math">\min\ x_1 - 2x_2</span>），对偶约束 <span class="math">w_1 - w_2 \le 1</span> 与 <span class="math">-w_1 + w_2 \le -2</span> 相加得 <span class="math">0 \le -1</span>，<strong>双方同时无可行解</strong>！</p>
+  </div>
+
+  <h3>2. 定理 2.2（强对偶定理）与定理 2.3（最优基导出对偶解）（PDF 第 184—185 页）</h3>
+  <div class="badge-row"><span class="badge key">重点掌握：结论与由最优基求 w*</span><span class="badge">建议学会：单纯形证明</span><span class="badge src">PDF 第 184—185 页</span></div>
+  <ul>
+    <li><strong>定理 2.2（强对偶定理，PDF 第 184 页）：</strong>设原问题 (P) 和对偶问题 (DP) 中有一个存在最优解，则另一个也必然存在最优解，且两者的最优目标函数值相等（<span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^* = \mathbf{b}^{\mathsf T}\mathbf{w}^*</span>）。</li>
+    <li><strong>定理 2.3（最优基定理，PDF 第 185 页）：</strong>对于标准型 (P)（<span class="math">\min\ \mathbf{c}^{\mathsf T}\mathbf{x},\ A\mathbf{x}=\mathbf{b},\ \mathbf{x}\ge\mathbf{0}</span>）及其非对称对偶 (DP)（<span class="math">\max\ \mathbf{b}^{\mathsf T}\mathbf{w},\ A^{\mathsf T}\mathbf{w}\le\mathbf{c}</span>），若 <span class="math">B</span> 是 (P) 的一个最优基本可行解对应的最优基（称 <span class="math">B</span> 为<strong>对偶最优基</strong>），则：
+      <div class="formula">\mathbf{x}^* = \begin{bmatrix}B^{-1}\mathbf{b}\\\mathbf{0}\end{bmatrix},\qquad \mathbf{w}^* = (\mathbf{c}_B^{\mathsf T}B^{-1})^{\mathsf T}</div>
+      分别是原规划 (P) 和对偶规划 (DP) 的最优解！（注意 <span class="math">\mathbf{w}^*</span> 正是上一章单纯形法终表的<strong>单纯形乘子</strong>！）
+    </li>
+  </ul>
+  <details open>
+    <summary>建议学会 · 4 行证完定理 2.3（同时顺带理解强对偶为何成立，补充证明）</summary>
+    <p>把上一章单纯形法的最优判别条件直接翻译成对偶语言，证明短到令人惊叹：</p>
+    <ol>
+      <li>因为 <span class="math">B</span> 是 (P) 用单纯形法（配防循环规则）达到的最优基，所有变量（基与非基）的检验数均满足 <span class="math">\mathbf{c}_B^{\mathsf T}B^{-1}A - \mathbf{c}^{\mathsf T} \le \mathbf{0}^{\mathsf T}</span>。</li>
+      <li>令 <span class="math">(\mathbf{w}^*)^{\mathsf T} = \mathbf{c}_B^{\mathsf T}B^{-1}</span>，上式立即改写成 <span class="math">(\mathbf{w}^*)^{\mathsf T}A \le \mathbf{c}^{\mathsf T}</span>，两边转置即 <span class="math">A^{\mathsf T}\mathbf{w}^* \le \mathbf{c}</span>——这说明 <strong><span class="math">\mathbf{w}^*</span> 是对偶问题 (DP) 的一个可行解</strong>！</li>
+      <li>再算两边的目标函数值：
+        <div class="formula">\mathbf{b}^{\mathsf T}\mathbf{w}^* = (\mathbf{w}^*)^{\mathsf T}\mathbf{b} = \mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{b} = \mathbf{c}_B^{\mathsf T}\mathbf{x}_B^* + \mathbf{c}_N^{\mathsf T}\mathbf{0} = \mathbf{c}^{\mathsf T}\mathbf{x}^*.</div>
+      </li>
+      <li>两个可行解的目标值完全相等！直接调用<strong>推论 1</strong>，立得 <span class="math">\mathbf{w}^* = (\mathbf{c}_B^{\mathsf T}B^{-1})^{\mathsf T}</span> 必为 (DP) 的最优解，且最优值相等！</li>
+    </ol>
+    <p class="origin">对 PDF 第 184—185 页定理 2.2、2.3 的补充证明（基于单纯形法有限终止性；课件正文亦标注可参见陈宝林书第 163 页的凸集分离定理证明与陈开周书第 164 页）。</p>
+  </details>
+</section>
+
+<section id="complementary">
+  <h2><small>§3 · PDF 第 186—189 页</small>互补松弛定理：不用重算就能验优与反求对偶解</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：判别与反求计算</span><span class="badge">建议学会：充要性证明</span><span class="badge src">PDF 第 186—189 页</span></div>
+  <p>前面推论 1 说“可行解目标相等 <span class="math">\iff</span> 同时最优”。把“目标相等”再往深挖一层，就会挖出一组极其好用的逐分量乘积为零的关系——<strong>互补松弛条件</strong>。一句话口诀：<strong>“谁有松弛（严格不等），对应另一边的变量必须为 0；谁严格大于 0，对应另一边的约束必须取等号！”</strong></p>
+
+  <h3>1. 两种形式的互补松弛定理（PDF 第 186—189 页）</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>形式</th><th>定理条件（前提：<span class="math">\mathbf{x}, \mathbf{w}</span> 分别是 (P)、(DP) 的可行解）</th><th>逐分量等价写法（推论 4 / 推论 5）</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>非对称形式</strong><br>定理 2.4 &amp; 推论 4<br>（P186—187）</td>
+        <td><span class="math">(A^{\mathsf T}\mathbf{w} - \mathbf{c})^{\mathsf T}\mathbf{x} = 0</span></td>
+        <td>对每个列 <span class="math">j</span>（<span class="math">\mathbf{p}_j</span> 为 <span class="math">A</span> 第 <span class="math">j</span> 列）：<br>• 若 <span class="math">x_j &gt; 0</span>，则 <span class="math">\mathbf{w}^{\mathsf T}\mathbf{p}_j = c_j</span>；<br>• 若 <span class="math">\mathbf{w}^{\mathsf T}\mathbf{p}_j &lt; c_j</span>，则 <span class="math">x_j = 0</span>。<br><span class="caption">（原等式约束 <span class="math">A\mathbf{x}=\mathbf{b}</span> 天然无松弛，故不含行条件；P187 末行多印了“<span class="math">\mathbf{a}_i</span> 是 <span class="math">A</span> 第 <span class="math">i</span> 行”。）</span></td>
+      </tr>
+      <tr>
+        <td><strong>对称形式</strong><br>定理 2.5 &amp; 推论 5<br>（P188—189）</td>
+        <td><span class="math">\begin{cases}(A^{\mathsf T}\mathbf{w} - \mathbf{c})^{\mathsf T}\mathbf{x} = 0,\\ \mathbf{w}^{\mathsf T}(A\mathbf{x} - \mathbf{b}) = 0\end{cases}</span></td>
+        <td>同时满足上面两句，外加对每个行 <span class="math">i</span>（<span class="math">\mathbf{a}_i^{\mathsf T}</span> 为 <span class="math">A</span> 第 <span class="math">i</span> 行）：<br>• 若 <span class="math">w_i &gt; 0</span>，则 <span class="math">\mathbf{a}_i^{\mathsf T}\mathbf{x} = b_i</span>；<br>• 若 <span class="math">\mathbf{a}_i^{\mathsf T}\mathbf{x} &gt; b_i</span>，则 <span class="math">w_i = 0</span>。</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <details>
+    <summary>建议学会 · 对称形式互补松弛定理（定理 2.5）与推论 5 的完整证明（补充证明）</summary>
+    <p>对任意原可行解 <span class="math">\mathbf{x}</span>（满足 <span class="math">A\mathbf{x}-\mathbf{b}\ge\mathbf{0},\ \mathbf{x}\ge\mathbf{0}</span>）与对偶可行解 <span class="math">\mathbf{w}</span>（满足 <span class="math">\mathbf{c}-A^{\mathsf T}\mathbf{w}\ge\mathbf{0},\ \mathbf{w}\ge\mathbf{0}</span>），把目标差值拆成两项非负内积之和：</p>
+    <div class="formula">\mathbf{c}^{\mathsf T}\mathbf{x} - \mathbf{b}^{\mathsf T}\mathbf{w} = \underbrace{(\mathbf{c} - A^{\mathsf T}\mathbf{w})^{\mathsf T}\mathbf{x}}_{\ge 0} + \underbrace{\mathbf{w}^{\mathsf T}(A\mathbf{x} - \mathbf{b})}_{\ge 0}.</div>
+    <ol>
+      <li><strong>为什么两项都非负？</strong>第一项展开为 <span class="math">\sum_{j=1}^n (c_j - \mathbf{w}^{\mathsf T}\mathbf{p}_j)x_j</span>，每个括号 <span class="math">\ge 0</span> 且 <span class="math">x_j \ge 0</span>；第二项展开为 <span class="math">\sum_{i=1}^m w_i(\mathbf{a}_i^{\mathsf T}\mathbf{x} - b_i)</span>，同样每项 <span class="math">\ge 0</span>。</li>
+      <li><strong>双向充要性：</strong>由强对偶定理（定理 2.2）与推论 1，<span class="math">\mathbf{x}, \mathbf{w}</span> 同时最优 <span class="math">\iff \mathbf{c}^{\mathsf T}\mathbf{x} - \mathbf{b}^{\mathsf T}\mathbf{w} = 0</span>。因为两个非负和相加等于 0 当且仅当<strong>每一个非负小项各自等于 0</strong>，立得：
+        <div class="formula">(c_j - \mathbf{w}^{\mathsf T}\mathbf{p}_j)x_j = 0\quad(\forall j),\qquad w_i(\mathbf{a}_i^{\mathsf T}\mathbf{x} - b_i) = 0\quad(\forall i).</div>
+        两个数相乘等于 0，只要其中一个严格大于 0，另一个就必须等于 0——这就立刻推出了推论 5 的全部四句话！
+      </li>
+    </ol>
+    <p class="origin">对 PDF 第 186—189 页定理 2.4、2.5 与推论 4、5 的补充证明；非对称形式只需令 <span class="math">A\mathbf{x}-\mathbf{b}=\mathbf{0}</span> 消去第二项即得。</p>
+  </details>
+</section>
+
+<section id="dual-simplex">
+  <h2><small>§4 · PDF 第 190—212 页</small>对偶单纯形法：先保对偶可行，再逐步消去负右端</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：考试核心手算方法</span><span class="badge">建议学会：双路径对称与比值推导</span><span class="badge src">PDF 第 190—212 页</span></div>
+
+  <div class="callout caution">
+    <b>第一句话先破除误区（PDF 第 190 页）</b>
+    <p><strong>对偶单纯形法不是“先写出对偶问题再对它跑普通单纯形法”！</strong>它是直接站在<strong>原问题的单纯形表</strong>上，用一套与原单纯形法“对偶”的选主元规则，一步步算出原问题（并顺手读出对偶问题）的最优解。</p>
+  </div>
+
+  <h3>1. 站在更高视角统一两种单纯形法（PDF 第 191—195 页）</h3>
+  <p>上一章第 6 节我们曾把目标函数展开为 <span class="math">f = \mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{b} - (\mathbf{c}_B^{\mathsf T}B^{-1}N - \mathbf{c}_N^{\mathsf T})\mathbf{x}_N</span>。在右端加上恒等于零的项 <span class="math">(\mathbf{c}_B^{\mathsf T} - \mathbf{c}_B^{\mathsf T}B^{-1}B)\mathbf{x}_B = 0</span>，并记单纯形乘子 <span class="math">\mathbf{w}^{\mathsf T} = \mathbf{c}_B^{\mathsf T}B^{-1}</span>，整个目标公式变得极其对称（PDF 第 193 页）：</p>
+  <div class="formula">f = \mathbf{w}^{\mathsf T}\mathbf{b} + (\mathbf{c}^{\mathsf T} - \mathbf{w}^{\mathsf T}A)\mathbf{x}.</div>
+  <p>这一下把两件事彻底打通了：</p>
+  <ul>
+    <li><strong>原始可行</strong> <span class="math">\iff</span> 右端列 <span class="math">\bar{\mathbf{b}} = B^{-1}\mathbf{b} \ge \mathbf{0}</span>（对应 <span class="math">B</span> 是原始可行基）。</li>
+    <li><strong>对偶可行</strong> <span class="math">\iff</span> 全部检验数 <span class="math">\sigma_j = z_j - c_j = \mathbf{w}^{\mathsf T}\mathbf{p}_j - c_j \le 0</span>，即 <span class="math">A^{\mathsf T}\mathbf{w} \le \mathbf{c}</span>（对应 <span class="math">B</span> 是对偶可行基）。</li>
+    <li><strong>最优基充要条件（PDF 第 192 页，课件亦编号为定理 2.5，注意与第 188 页重号）：</strong>基 <span class="math">B</span> 是最优基，当且仅当它<strong>既是原始可行基，又是对偶可行基</strong>！</li>
+  </ul>
+
+  <figure class="concept-fig">
+    <svg viewBox="0 0 650 205" role="img" aria-labelledby="dual-path-title dual-path-desc">
+      <title id="dual-path-title">原单纯形法与对偶单纯形法的双路径对比</title>
+      <desc id="dual-path-desc">原单纯形法保持右端大于等于 0，通过迭代消除正检验数直到检验数全小于等于 0；对偶单纯形法保持检验数全小于等于 0，通过迭代消除负右端直到右端全大于等于 0。</desc>
+      <defs>
+        <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1 L9 5 L0 9 Z" fill="var(--accent)"/>
+        </marker>
+        <marker id="arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1 L9 5 L0 9 Z" fill="var(--warm)"/>
+        </marker>
+      </defs>
+      <!-- Top path: Primal Simplex -->
+      <rect x="18" y="20" width="205" height="58" rx="7" fill="var(--soft)" stroke="var(--accent)" stroke-width="1.5"/>
+      <text x="120" y="43" text-anchor="middle" font-weight="700" font-size="14" fill="var(--accent)">原单纯形法起点</text>
+      <text x="120" y="64" text-anchor="middle" font-size="12">原始可行 (b̄ ≥ 0)，但有 σⱼ &gt; 0</text>
+      <path d="M223 49 L410 88" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#arr-p)"/>
+      <text x="318" y="46" text-anchor="middle" font-size="12" fill="var(--accent)">保 b̄ ≥ 0，消正 σⱼ（f 单调下降 ↓）</text>
+
+      <!-- Bottom path: Dual Simplex -->
+      <rect x="18" y="124" width="205" height="58" rx="7" fill="color-mix(in srgb, var(--warm) 10%, var(--paper))" stroke="var(--warm)" stroke-width="1.5"/>
+      <text x="120" y="147" text-anchor="middle" font-weight="700" font-size="14" fill="var(--warm)">对偶单纯形法起点</text>
+      <text x="120" y="168" text-anchor="middle" font-size="12">对偶可行 (σⱼ ≤ 0)，但有 b̄ᵢ &lt; 0</text>
+      <path d="M223 153 L410 116" stroke="var(--warm)" stroke-width="2" fill="none" marker-end="url(#arr-d)"/>
+      <text x="318" y="168" text-anchor="middle" font-size="12" fill="var(--warm)">保 σⱼ ≤ 0，消负 b̄ᵢ（f 单调上升 ↑）</text>
+
+      <!-- Right target: Optimal -->
+      <rect x="418" y="62" width="214" height="80" rx="8" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
+      <text x="525" y="88" text-anchor="middle" font-weight="700" font-size="15">最优基 B*</text>
+      <text x="525" y="109" text-anchor="middle" font-size="13" fill="var(--accent)">原始可行：b̄ ≥ 0 ✓</text>
+      <text x="525" y="129" text-anchor="middle" font-size="13" fill="var(--warm)">对偶可行：σⱼ ≤ 0 ✓</text>
+    </svg>
+    <figcaption>图 7.2　什么时候用对偶单纯形法最爽？当所有约束都是“<span class="math">\ge</span>”且目标系数 <span class="math">\mathbf{c}\ge\mathbf{0}</span> 时，减去剩余变量再两边乘 <span class="math">-1</span>，立刻得到天然全非正的检验数 <span class="math">\sigma_j = -c_j \le 0</span> 和负右端 <span class="math">-\mathbf{b}</span>——<strong>完全不用引入人工变量，省去大 M 法或两阶段法！</strong></figcaption>
+  </figure>
+
+  <h3>2. 对偶单纯形法步骤与“为什么还是最小比值”（PDF 第 195—200 页）</h3>
+  <div class="algorithm">
+    <strong>对偶单纯形法实施步骤（极小化问题，PDF 第 195—200 页）</strong>
+    <p><strong>适用条件：</strong>① 全部检验数 <span class="math">\sigma_j = z_j - c_j \le 0</span>（对偶可行）；② 右端列至少有一个 <span class="math">\bar{b}_i &lt; 0</span>（原始不可行）。</p>
+    <ol>
+      <li><strong>检查停止：</strong>若右端列全部 <span class="math">\bar{b}_i \ge 0</span>，则已双可行，当前解即最优解，停止！</li>
+      <li><strong>先选换出变量（离基行 <span class="math">r</span>）：</strong>在右端负分量中选<strong>最小（最负）</strong>的那一行对应基变量 <span class="math">x_{B_r}</span> 出基：
+        <div class="formula">\bar{b}_r = \min_i\left\{\bar{b}_i \mid \bar{b}_i &lt; 0\right\}.</div>
+        <strong>无可行解判别：</strong>检查第 <span class="math">r</span> 行的所有系数 <span class="math">y_{rj}</span>。如果<strong>该行全部 <span class="math">y_{rj} \ge 0</span></strong>（没有任何负数！），则停止计算——<strong>原问题无可行解</strong>！（理由：该行方程为 <span class="math">x_{B_r} + \sum_{j\in R_N}y_{rj}x_j = \bar{b}_r &lt; 0</span>，左边每一项都非负，不可能等于负数！）
+      </li>
+      <li><strong>再选换入变量（进基列 <span class="math">k</span>）：</strong>在主元行所有<strong>负系数 <span class="math">y_{rj} &lt; 0</span></strong> 中，按<strong>最小比值原则</strong>选列 <span class="math">k</span>：
+        <div class="formula">\frac{z_k - c_k}{y_{rk}} = \min_j\left\{\frac{z_j - c_j}{y_{rj}}\ \Big|\ y_{rj} &lt; 0\right\} \ge 0.</div>
+        （注意分子 <span class="math">\sigma_j \le 0</span>、分母 <span class="math">y_{rj} &lt; 0</span>，负负得正，比值一定非负！）交叉处的<strong>负数 <span class="math">y_{rk} &lt; 0</span></strong> 就是主元素。
+      </li>
+      <li><strong>旋转迭代：</strong>以 <span class="math">y_{rk}</span> 为主元素作完全一样的高斯行初等变换（第 <span class="math">r</span> 行除以 <span class="math">y_{rk}</span> 恰好把 <span class="math">\bar{b}_r &lt; 0</span> 翻成正数 <span class="math">\bar{b}_r/y_{rk} &gt; 0</span>！），把第 <span class="math">k</span> 列化成单位列，返回第 1 步。</li>
+    </ol>
+  </div>
+
+  <details>
+    <summary>建议学会 · 3 行推导：为什么对偶单纯形法的进基规则必须是 <span class="math">\min\{\sigma_j/y_{rj} \mid y_{rj}&lt;0\}</span>？（补充展开）</summary>
+    <p>旋转后，第 <span class="math">j</span> 列的新检验数按行变换公式为：</p>
+    <div class="formula">\sigma'_j = \sigma_j - \frac{\sigma_k}{y_{rk}} y_{rj}.</div>
+    <p>为了<strong>保持对偶可行</strong>，我们要求旋转后每一个新检验数仍满足 <span class="math">\sigma'_j \le 0</span>：</p>
+    <ul>
+      <li>若 <span class="math">y_{rj} \ge 0</span>：因为 <span class="math">\sigma_k \le 0</span> 且 <span class="math">y_{rk} &lt; 0</span>，有 <span class="math">\frac{\sigma_k}{y_{rk}} \ge 0</span>，故 <span class="math">\sigma'_j = \sigma_j - (\ge 0)\cdot(\ge 0) \le \sigma_j \le 0</span>，自动成立！</li>
+      <li>若 <span class="math">y_{rj} &lt; 0</span>：要求 <span class="math">\sigma_j - \frac{\sigma_k}{y_{rk}} y_{rj} \le 0</span>，移项得 <span class="math">\sigma_j \le \frac{\sigma_k}{y_{rk}} y_{rj}</span>。两边同时除以<strong>负数</strong> <span class="math">y_{rj}</span>，<strong>不等号必须翻转</strong>：
+        <div class="formula">\frac{\sigma_j}{y_{rj}} \ge \frac{\sigma_k}{y_{rk}}\qquad(\forall\ j:\ y_{rj}&lt;0).</div>
+      </li>
+    </ul>
+    <p>所以 <span class="math">\frac{\sigma_k}{y_{rk}}</span> 必须是所有负系数比值中的<strong>最小值</strong>！同时看目标值的变化：<span class="math">f_{\text{新}} = f_0 - \sigma_k \frac{\bar{b}_r}{y_{rk}} = f_0 + (-\sigma_k)\frac{\bar{b}_r}{y_{rk}} \ge f_0</span>（因为 <span class="math">-\sigma_k \ge 0</span> 且 <span class="math">\bar{b}_r/y_{rk} &gt; 0</span>），目标值单调上升，从下方逼近真正的极小值。</p>
+  </details>
+
+  <h3>3. 互动推演：对偶单纯形法原例 1 与原例 2 完整演练（PDF 第 201—212 页）</h3>
+  <p>下面把课件中的两道完整例题做成交互步进表，随时切换题目并逐步观察：<strong>对偶可行（绿）始终锁死，原始不可行（橙）如何一步步被消成可行（绿）</strong>，以及终表里用绿色高亮标出的<strong>对偶最优解直接读取位</strong>。</p>
+  <ul>
+    <li><strong>原例 1（PDF 第 201—206 页）：</strong><span class="math">\min\ 3x_1 + 9x_2</span>，满足 <span class="math">x_1+x_2\ge 2</span>、<span class="math">x_1+4x_2\ge 3</span>、<span class="math">x_1+7x_2\ge 3</span>，<span class="math">x_1, x_2\ge 0</span>。减剩余变量 <span class="math">x_3, x_4, x_5</span> 后三行同乘 <span class="math">-1</span> 入表。</li>
+    <li><strong>原例 2（PDF 第 207—212 页）：</strong><span class="math">\min\ 12x_1 + 8x_2 + 16x_3 + 12x_4</span>，满足 <span class="math">2x_1+x_2+4x_3\ge 2</span>、<span class="math">2x_1+2x_2+4x_4\ge 3</span>，<span class="math">x_1,\dots,x_4\ge 0</span>。减剩余变量 <span class="math">x_5, x_6</span> 后两行同乘 <span class="math">-1</span> 入表。</li>
+  </ul>
+
+  <figure class="lab" id="dual-simplex-lab">
+    <div class="ds-controls">
+      <button id="ds-prev" type="button">← 上一步</button>
+      <button id="ds-next" type="button">下一步 →</button>
+      <button id="ds-reset" type="button">重置</button>
+      <div class="ex-group" role="group" aria-label="切换例题">
+        <button id="ds-ex1" type="button" aria-pressed="true">原例 1（P201—206）</button>
+        <button id="ds-ex2" type="button" aria-pressed="false">原例 2（P207—212）</button>
+      </div>
+    </div>
+    <div class="metrics">
+      <div>当前步骤<strong id="ds-metric-step">0 / 2</strong></div>
+      <div>目标值 <span class="math">f</span>（单调上升 ↑）<strong id="ds-metric-f">0</strong></div>
+    </div>
+    <div class="feas-bar" aria-live="polite">
+      <span id="ds-pill-primal" class="feas-pill no">原始不可行（右端有负数）✗</span>
+      <span id="ds-pill-dual" class="feas-pill ok">对偶可行（检验数全 ≤ 0）✓</span>
+    </div>
+    <h3 id="ds-step-title" style="margin-top:8px">初始表（迭代 0）</h3>
+    <div class="tableau-wrap">
+      <table class="simplex-tab">
+        <thead><tr id="ds-thead-row"></tr></thead>
+        <tbody id="ds-tbody"></tbody>
+      </table>
+    </div>
+    <div class="ds-ratio-box" id="ds-ratio" aria-live="polite"></div>
+    <div class="ds-status" id="ds-status" aria-live="polite"></div>
+    <figcaption class="caption">图例：淡橙行为离基行（最负右端），淡绿列为进基列，橙框为负主元；到达终表时，底行淡绿加粗格为直接读出对偶最优解的剩余变量列。</figcaption>
+  </figure>
+
+  <div class="errata-box">
+    <strong>课件第 202—211 页精确核对勘误（均已用精确分数验算）</strong>：<br>
+    1. 第 202、204 页将“看离基行 <span class="math">x_4</span>（或 <span class="math">x_3</span>）中的负分量”误写作“<span class="math">\mathbf{p}_4</span>（或 <span class="math">\mathbf{p}_3</span>）的坐标有负分量”，且第 202 页分母下标误印为 <span class="math">y_{42}</span>（应为第 2 行 <span class="math">y_{22}</span>）。<br>
+    2. <strong>第 205 页（原例 1 终表）三处数值印错：</strong>以 <span class="math">-3/4</span> 为主元消元后，第 2 行（<span class="math">x_2</span> 行）的 <span class="math">x_3, x_4</span> 列应为 <strong><span class="math">1/3,\ -1/3</span></strong>（原页印作 <span class="math">-1/4,\ -1/12</span>）；第 3 行（<span class="math">x_5</span> 行）的 <span class="math">x_3</span> 列应为 <strong><span class="math">1</span></strong>（原页印作 <span class="math">-3/4</span>）。右端列 <span class="math">(5/3, 1/3, 1)^{\mathsf T}</span> 与检验数行均正确。<br>
+    3. <strong>第 211 页（原例 2 终表）一处右端印错：</strong>第 1 行（<span class="math">x_2</span> 行）右端应为 <span class="math">2 - 2\times\frac{1}{2} = \mathbf{1}</span>（原页误印为 2，但第 212 页最终结论 <span class="math">\mathbf{x}^* = (1/2, 1, 0, 0)^{\mathsf T},\ f^* = 14</span> 写的是正确的 1）。
+  </div>
+
+  <h3>4. 解答课件第 206、212 页思考题：如何求对偶问题的最优解？（必考！）</h3>
+  <p>课件在两道例题末尾都留了一句红字追问：“注：对偶问题的最优解为 <span class="math">\mathbf{w}^*=(1,2,0)^{\mathsf T}</span>（例 2 为 <span class="math">(4,2)^{\mathsf T}</span>），<strong>如何求？</strong>” 考试遇到 20 分综合题“求原问题并给出对偶最优解”时，以下三种方法全部通用、互相验算：</p>
+  <ol>
+    <li><strong>方法一（终表一眼读出——考场最快）：</strong>
+      <p>在原例 1、2 中，原约束是 <span class="math">A\mathbf{x} \ge \mathbf{b}</span>，我们写成 <span class="math">-A\mathbf{x} + \mathrm{I}_m\mathbf{s} = -\mathbf{b}</span> 后建表（其中剩余变量 <span class="math">\mathbf{s}</span> 的费用系数 <span class="math">\mathbf{c}_s = \mathbf{0}</span>，初始列构成 <span class="math">+\mathrm{I}_m</span>）。注意此表对应的基矩阵是 <span class="math">\bar{B} = -B_{\text{原}}</span>，因此终表里第 <span class="math">i</span> 个剩余变量 <span class="math">s_i</span> 列的检验数为：</p>
+      <div class="formula">\sigma_{s_i} = \mathbf{c}_B^{\mathsf T}\bar{B}^{-1}\mathbf{e}_i - 0 = -\mathbf{c}_B^{\mathsf T}B_{\text{原}}^{-1}\mathbf{e}_i = -w_i^* \implies w_i^* = -\sigma_{s_i}.</div>
+      <p>立刻核对：例 1 终表 <span class="math">(x_3, x_4, x_5)</span> 列的检验数是 <span class="math">(-1, -2, 0)</span>，取相反数得 <strong><span class="math">\mathbf{w}^* = (1, 2, 0)^{\mathsf T}</span></strong>；例 2 终表 <span class="math">(x_5, x_6)</span> 列的检验数是 <span class="math">(-4, -2)</span>，取相反数得 <strong><span class="math">\mathbf{w}^* = (4, 2)^{\mathsf T}</span></strong>！</p>
+      <p class="caption"><strong>符号防错提醒：</strong>若原问题是 <span class="math">\min\ \mathbf{c}^{\mathsf T}\mathbf{x},\ A\mathbf{x}\le\mathbf{b}</span>（加松弛变量 <span class="math">+s_i</span>，没有乘 <span class="math">-1</span>），则 <span class="math">\bar{B} = B_{\text{原}}</span>，此时对偶变量 <span class="math">w_i^*\le 0</span> 且直接等于 <span class="math">+\sigma_{s_i}</span>！如果不确定正负号，代入对偶目标 <span class="math">\mathbf{b}^{\mathsf T}\mathbf{w}^*</span> 检查是否等于 <span class="math">f^*</span>，一秒就能抓出错号！</p>
+    </li>
+    <li><strong>方法二（定理 2.3 公式 <span class="math">\mathbf{w}^{*\mathsf T} = \mathbf{c}_B^{\mathsf T}B^{-1}</span>）：</strong>
+      <p>对例 1，回到未乘 <span class="math">-1</span> 的原标准方程 <span class="math">A\mathbf{x}-\mathbf{s}=\mathbf{b}</span>，最优基为：</p>
+      <div class="formula">B = (\mathbf{p}_1, \mathbf{p}_2, -\mathbf{e}_3) = \begin{bmatrix}1 &amp; 1 &amp; 0\\ 1 &amp; 4 &amp; 0\\ 1 &amp; 7 &amp; -1\end{bmatrix},\qquad \mathbf{c}_B^{\mathsf T} = (3, 9, 0).</div>
+      <p>解 <span class="math">\mathbf{w}^{\mathsf T}B = \mathbf{c}_B^{\mathsf T}</span>（即 <span class="math">-w_3 = 0</span>、<span class="math">w_1+w_2+w_3=3</span>、<span class="math">w_1+4w_2+7w_3=9</span>）立得 <span class="math">\mathbf{w}^* = (1, 2, 0)^{\mathsf T}</span>。</p>
+    </li>
+    <li><strong>方法三（互补松弛定理 2.5 直接列方程）：</strong>
+      <p>已知例 1 原最优解 <span class="math">x_1^* = \frac{5}{3} &gt; 0,\ x_2^* = \frac{1}{3} &gt; 0</span>，且第 3 条约束 <span class="math">\frac{5}{3} + 7\cdot\frac{1}{3} = 4 &gt; 3</span> 严格不等。由推论 5：立刻有 <span class="math">w_3^* = 0</span>，且两条对偶约束均取等号（<span class="math">w_1+w_2+w_3=3</span> 与 <span class="math">w_1+4w_2+7w_3=9</span>），口算即得 <span class="math">w_1^*=1,\ w_2^*=2,\ w_3^*=0</span>！</p>
+    </li>
+  </ol>
+</section>
+
+<section id="dual-init">
+  <h2><small>§5 · PDF 第 213—214 页</small>初始检验数不全 ≤ 0 怎么办？构造初始对偶可行解</h2>
+  <div class="badge-row"><span class="badge">建议学会：一步构造思想</span><span class="badge">可暂缓：完整含 M 手算</span><span class="badge src">PDF 第 213—214 页</span></div>
+  <p>前面两道例题能直接开对偶单纯形表，是因为原目标系数全非负（<span class="math">\mathbf{c}\ge\mathbf{0}</span>），使得初始检验数 <span class="math">\sigma_j = -c_j \le 0</span> 天然满足对偶可行。如果初始表里<strong>既有负右端，又有正检验数</strong>（原始与对偶两边都不可行），该如何给对偶单纯形法造一个初始对偶可行基？</p>
+  <p>课件给出一个非常巧妙的<strong>单条人工大约束法（扩充问题）</strong>：把已有方程组写成基与非基的等价形式 <span class="math">\mathbf{x}_B + B^{-1}N\mathbf{x}_N = B^{-1}\mathbf{b}</span>，再人为补加<strong>唯一一个非负松弛变量 <span class="math">x_{n+1}\ge 0</span></strong> 和<strong>唯一一条大上界约束</strong>（<span class="math">M</span> 为充分大的正数，<span class="math">\mathbf{e}</span> 为全 1 列向量）：</p>
+  <div class="formula">\begin{aligned}
+  \min\quad & \mathbf{c}^{\mathsf T}\mathbf{x} \\
+  \text{s.t.}\quad & \mathbf{x}_B + B^{-1}N\mathbf{x}_N = B^{-1}\mathbf{b}, \\
+  & \mathbf{e}^{\mathsf T}\mathbf{x}_N + x_{n+1} = M, \qquad \mathbf{x}_B \ge \mathbf{0},\ \mathbf{x}_N \ge \mathbf{0},\ x_{n+1} \ge 0.
+  \end{aligned}</div>
+  <p><strong>为什么只旋转一次就能把所有检验数全部压到 <span class="math">\le 0</span>？</strong>在当前非基检验数中挑出<strong>最大的正检验数 <span class="math">\sigma_k = \max_{j\in R_N}\sigma_j &gt; 0</span></strong>，直接以新增行 <span class="math">x_{n+1}</span> 与第 <span class="math">k</span> 列交叉处的 <strong>1</strong> 作为主元素做一次高斯行变换！</p>
+  <ul>
+    <li>新增行在每个非基变量 <span class="math">x_j</span> 下的系数都是 1，在 <span class="math">x_{n+1}</span> 下的系数也是 1；</li>
+    <li>检验数行减去 <span class="math">\sigma_k \times</span>（新增行）后，新检验数变为：
+      <div class="formula">\sigma'_j = \sigma_j - \sigma_k \le 0\quad(\forall j\in R_N),\qquad \sigma'_{n+1} = 0 - \sigma_k &lt; 0!</div>
+    </li>
+    <li>一刀下去，<strong>全部检验数瞬间非正</strong>，立刻得到扩充问题的初始对偶可行基，接下来就可以直接跑对偶单纯形法！（由于 <span class="math">M</span> 充分大，若原问题有有限最优解，则最终必有 <span class="math">x_{n+1}^* &gt; 0</span> 在基中，丢掉这条松弛约束即可得到原最优解；若最终 <span class="math">x_{n+1}^* = 0</span> 且解依赖 <span class="math">M</span>，说明原问题目标无下界。）</li>
+  </ul>
+  <details>
+    <summary>小例子现场验算：1 步把 (σ₁, σ₂) = (2, 1) 变成全非正</summary>
+    <p>考虑 <span class="math">\min\ -2x_1 - x_2</span>，满足 <span class="math">-x_1-x_2+x_3=-2</span>、<span class="math">-x_1+x_2+x_4=-1</span>。此时 <span class="math">\sigma = (2, 1, 0, 0)</span> 不满足对偶可行。添加人工约束 <span class="math">x_1 + x_2 + x_5 = M</span>，选最大正检验数 <span class="math">\sigma_1 = 2</span>，以 <span class="math">x_5</span> 行 <span class="math">x_1</span> 列的 1 为主元旋转 1 次：</p>
+    <p>新检验数行变为 <span class="math">(2, 1, 0, 0, 0) - 2(1, 1, 0, 0, 1) = (0, -1, 0, 0, -2) \le \mathbf{0}</span>，立刻进入对偶可行状态！</p>
+  </details>
+</section>
+
+<section id="review">
+  <h2><small>复习总结 · PDF 第 156—215 页</small>双方法总对照、自测与课件作业</h2>
+
+  <h3>1. 原单纯形法 vs 对偶单纯形法核心对照表</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>比较维度</th><th>原单纯形法（第 6 章）</th><th>对偶单纯形法（本章 §4）</th></tr></thead>
+    <tbody>
+      <tr><td>始终保持的可行性</td><td><strong>原始可行</strong>（右端列 <span class="math">\bar{\mathbf{b}}\ge\mathbf{0}</span>）</td><td><strong>对偶可行</strong>（检验数行 <span class="math">\sigma_j\le 0</span>）</td></tr>
+      <tr><td>迭代目标</td><td>消去正检验数，逼近对偶可行</td><td>消去负右端，逼近原始可行</td></tr>
+      <tr><td>极小化目标 <span class="math">f</span> 趋势</td><td>单调不增（往下压 ↓）</td><td>单调不减（往上爬 ↑）</td></tr>
+      <tr><td>选主元顺序</td><td><strong>先进基</strong>（最大正 <span class="math">\sigma_k</span>），<strong>再离基</strong>（<span class="math">\min\{\bar{b}_i/y_{ik}\mid y_{ik}&gt;0\}</span>）</td><td><strong>先离基</strong>（最负 <span class="math">\bar{b}_r</span>），<strong>再进基</strong>（<span class="math">\min\{\sigma_j/y_{rj}\mid y_{rj}&lt;0\}</span>）</td></tr>
+      <tr><td>主元素符号</td><td>严格为正（<span class="math">y_{rk} &gt; 0</span>）</td><td>严格为负（<span class="math">y_{rk} &lt; 0</span>）</td></tr>
+      <tr><td>提前异常终止</td><td>进基列全 <span class="math">y_{ik}\le 0</span> <span class="math">\implies</span> <strong>原问题无界</strong>（对偶无可行解）</td><td>离基行全 <span class="math">y_{rj}\ge 0</span> <span class="math">\implies</span> <strong>原问题无可行解</strong>（对偶无界）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>2. 交互自测（先独立思考，再点击核对数学理由）</h3>
+  <div class="quiz">
+    <p><strong>重点掌握 · 题 1</strong>　原问题为极小化 <span class="math">\min\ \mathbf{c}^{\mathsf T}\mathbf{x}</span>，其中第 2 条约束是“<span class="math">\le</span>”，第 3 个变量 <span class="math">x_3</span> 无符号限制（自由）。则在它的对偶问题（极大化）中，对应的对偶变量 <span class="math">w_2</span> 与第 3 条对偶约束分别是什么类型？</p>
+    <button type="button" data-feedback="不对。对极小化原问题，正常约束是 ≥（对应 wᵢ ≥ 0），这里的 ≤ 是反向约束，故 w₂ ≤ 0。">w₂ ≥ 0，第 3 条约束为 =</button>
+    <button type="button" data-feedback="正确！极小化原问题中 ≤ 为反向约束，对应 w₂ ≤ 0；原自由变量 x₃ 对应对偶的第 3 条等式（=）约束。">w₂ ≤ 0，第 3 条约束为 =</button>
+    <button type="button" data-feedback="不对。原变量无符号限制时，对偶对应约束一定是等式（=），而不是 ≤。">w₂ ≤ 0，第 3 条约束为 ≤</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>重点掌握 · 题 2</strong>　若已证明原线性规划 (P)（极小化）无可行解，那么关于它的对偶规划 (DP)（极大化），下列哪项结论一定正确？</p>
+    <button type="button" data-feedback="不对！这是最经典的陷阱——反例已在本章 §2 给出，(P) 与 (DP) 完全可能同时无可行解。">(DP) 一定无上界</button>
+    <button type="button" data-feedback="不对。由强对偶定理（定理 2.2），如果 (DP) 存在有限最优解，则 (P) 也必须存在有限最优解，与 (P) 无可行解矛盾！">(DP) 一定存在有限最优解</button>
+    <button type="button" data-feedback="正确！由强对偶定理，(DP) 绝不可能有有限最优解，因此 (DP) 只剩下两种可能：要么目标无上界，要么同样无可行解。">(DP) 不可能有有限最优解（只能无上界，或同样无可行解）</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>重点掌握 · 题 3</strong>　在对偶单纯形法的某一步中，已选定最负右端 <span class="math">\bar{b}_2 = -3</span> 对应的第 2 行为离基行。若该行在所有变量列上的系数为 <span class="math">(0,\ 2,\ 1,\ 0,\ 3)</span>（全部非负），这说明什么？</p>
+    <button type="button" data-feedback="不对。没有负系数 y₂ⱼ < 0 就无法做比值测试，且这一行本身已经暴露了原约束的逻辑矛盾。">改选下一个负右端行继续迭代</button>
+    <button type="button" data-feedback="正确！该行方程读作 2x₂ + x₃ + 3x₅ = −3，在所有变量非负的条件下左端恒 ≥ 0，绝不可能等于 −3，因此原问题无可行解！">原问题无可行解，立即停止</button>
+    <button type="button" data-feedback="不对。原问题无界对应原单纯形法中某正检验数列全部非正；这里是对偶单纯形法离基行全部非负，推出原问题无可行解（对偶无界）。">原问题目标无下界</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>重点掌握 · 题 4</strong>　某对称形式极小化问题（<span class="math">A\mathbf{x}\ge\mathbf{b},\ \mathbf{x}\ge\mathbf{0}</span>）在最优解 <span class="math">\mathbf{x}^*</span> 处，第 2 条约束满足 <span class="math">\mathbf{a}_2^{\mathsf T}\mathbf{x}^* = 10 &gt; b_2 = 7</span>（严格不等，有 3 单位富余）。由互补松弛定理（推论 5），对偶最优解 <span class="math">\mathbf{w}^*</span> 必满足什么？</p>
+    <button type="button" data-feedback="正确！第 2 条约束有松弛（严格大于 7），由 w₂*(a₂ᵀx* − b₂) = 0 必推出 w₂* = 0（该项需求已超额满足，边际影子价格为 0）。">w₂* = 0</button>
+    <button type="button" data-feedback="不对。w₂* &gt; 0 会反过来要求第 2 条约束必须取等号，与 10 &gt; 7 矛盾。">w₂* &gt; 0</button>
+    <button type="button" data-feedback="不对。推论 5 直接锁定了 w₂* 必须为 0，与目标函数具体数值无关。">无法判断 w₂* 是否为零</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <h3>3. 课件作业（PDF 第 215 页）</h3>
+  <ul>
+    <li><strong>课本第 180 页：</strong>习题 6.2、6.7（练习写对偶规划、互补松弛与对偶单纯形计算）。</li>
+    <li><strong>课本第 176 页：</strong>精读并独立复述书中<strong>定理 6.15</strong>。</li>
+    <li><strong>结合真题自查：</strong>对照 <code>notes/exam-reference.md</code> 中的 2022 上、2022 下、2023 上、2023 下线性规划大题，亲手演练“标准型 → 写对偶 → 大 M / 两阶段求解 → 从终表或最优基写出对偶最优解并用互补松弛验算”全链路。</li>
+  </ul>
+
+  <h3>4. PDF 页码与讲义位置对照表</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>PDF 页码</th><th>对应讲义位置</th></tr></thead>
+    <tbody>
+      <tr><td>156—168</td><td><a href="#dual-intro">§1 生产计划与饮食问题对偶引例、影子价格、对称形式</a></td></tr>
+      <tr><td>169—178</td><td><a href="#write-dual">§1.1—1.2 对偶定义、对应关系表、原例 1 与原例 2</a></td></tr>
+      <tr><td>179—185</td><td><a href="#theorems">§2 定理 2.1（弱对偶）、推论 1—2、定理 2.2（强对偶）、定理 2.3（最优基）</a></td></tr>
+      <tr><td>186—189</td><td><a href="#complementary">§3 互补松弛定理 2.4、2.5 及推论 4、5</a></td></tr>
+      <tr><td>190—200</td><td><a href="#dual-simplex">§4 对偶单纯形法思想、双可行定理、适用条件与算法步骤</a></td></tr>
+      <tr><td>201—212</td><td><a href="#dual-simplex">对偶单纯形法原例 1、原例 2（交互推演）、求对偶最优解三种方法与勘误</a></td></tr>
+      <tr><td>213—214</td><td><a href="#dual-init">§5 扩充人工约束构造初始对偶可行解</a></td></tr>
+      <tr><td>215</td><td><a href="#review">课件作业清单</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="source">页码以 PDF 从封面起计数为准。<span class="source-local">原课件：线性规划（工程优化）<small>（本地参考资料）</small></span></p>
+  <nav class="bottom-nav" aria-label="课程导航">
+    <a href="chapter06.html">← 上一章：单纯形法、大 M 法与两阶段法</a>
+    <a href="../index.html">课程目录</a>
+    <a href="#start">回到本章开头 ↑</a>
+  </nav>
+</section>
+
+</main>
+</div>
+</body>
+</html>
