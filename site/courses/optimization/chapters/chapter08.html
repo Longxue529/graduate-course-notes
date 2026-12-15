@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>约束优化问题的最优性条件：F-J 与 K-T 条件 | 工程优化方法</title>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/textbook.css">
+  <link rel="stylesheet" href="../assets/css/chapter-methods.css">
+  <link rel="stylesheet" href="../assets/css/chapter08.css">
+  <script defer src="../assets/vendor/katex.min.js"></script>
+  <script defer src="../assets/js/textbook.js"></script>
+  <script defer src="../assets/js/chapter08.js"></script>
+<link rel="stylesheet" href="../../../portal/reader.css"></head>
+<body class="kkt-chapter"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header>
+  <div><strong>工程优化方法</strong><span>交互式教材 / 约束优化问题的最优性条件</span></div>
+  <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
+</header>
+<div class="layout">
+<aside>
+  <div class="label">约束最优性条件</div>
+  <nav aria-label="章节目录">
+    <a href="#start">导读与考试重点</a>
+    <a href="#unconstrained-review">§1 无约束回顾与约束问题</a>
+    <a href="#directions">§2 可行方向与起作用约束</a>
+    <a href="#fj-kt">§3 F-J 条件与 K-T 条件</a>
+    <a href="#lab">交互实验：法锥与尖点退化</a>
+    <a href="#general-nlp">§4 一般约束与 Lagrange 函数</a>
+    <a href="#convex-suff">§5 凸规划充分性定理</a>
+    <a href="#exam-playbook">§6 考试题型、小结与自测</a>
+  </nav>
+  <p><a href="chapter07.html">← 上一章：对偶理论</a></p>
+  <p><a href="../index.html">← 课程目录</a></p>
+</aside>
+<main>
+
+<section id="start">
+  <h1>约束优化问题的最优性条件</h1>
+  <p class="lead">没有约束时，山谷最低点一定平底（<span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span>）。一旦周围筑起围墙（约束），最低点常常紧贴墙根，梯度不再为零——但它必须正好顶在墙的法线上，任何不穿墙的方向都走不下去了。这就是 F-J 与 K-T 条件的全部灵魂。</p>
+  <p>对应《约束优化问题的最优性条件（工优）》PDF 第 1—48 页（原课件编号为“第七章 最优性条件”，本教材按教学进度顺排为第 08 章），紧承<a href="chapter02.html">第 02 章</a>的无约束最优性条件与凸性基础，并为后续的罚函数法与 Zoutendijk 可行方向法提供核心判据。</p>
+
+  <div class="priority">
+    <p><strong>重点掌握</strong>　起作用（积极）约束与不起作用（非积极）约束的判定；下降方向锥 <span class="math">F_0</span>、可行方向锥 <span class="math">D</span> 与线性化锥 <span class="math">G_0</span>；Fritz John（F-J）条件与 Kuhn–Tucker（K-T）条件的完整形式、互补松弛条件与两类符号（<span class="math">g_i\ge 0</span> 与 <span class="math">g_i\le 0</span>）的准确切换；验证给定点是否 F-J / K-T 点、分情况求解未知 K-T 点；凸规划下 K-T 点即全局最优解的充分性判定与证明（定理 7.5、7.9）。</p>
+    <p><strong>建议学会</strong>　由几何条件 <span class="math">F_0\cap D=\varnothing</span> 经 <span class="math">G_0\subset D</span> 与择一性定理推导出 F-J 与 K-T 条件（定理 7.1 → 7.2 → 7.3 → 7.4）的完整逻辑链；理解为何需要“起作用约束梯度线性无关”约束规范（LICQ）以排除 <span class="math">w_0=0</span> 的退化尖点；理解广义 Lagrange 函数中为何不等式乘子非负、等式乘子无符号限制。</p>
+    <p><strong>可暂缓</strong>　择一性定理（Gordan / Motzkin / Farkas）本身基于凸集分离定理的深层证明，以及非线性等式约束切平面 <span class="math">H_0</span> 依赖隐函数定理的严格推导（定理 7.6 完整细节，先掌握几何含义与结论即可）。</p>
+  </div>
+
+  <p class="source">复习与真题依据（见 <code>notes/exam-reference.md</code>）：老师复习单（<code>exam/复习.pdf</code>）第 7 项明确要求掌握“积极/非积极约束；K-T、F-J 条件，求解和验证对应点；凸规划下 K-T 点或驻点与全局最优的关系”。2022 上（第五题，10 分）、2022 下（第三题，10 分）、2023 上（第五题，10 分）、2023 下（第四题，12 分）<strong>全部 4 份真题 100% 直接考查本章</strong>。</p>
+
+  <div class="callout">
+    <b>动笔前先看清：本课件与真题中的“符号约定提醒”</b>
+    <p>本课件主线（PDF 第 7、14、38 页）把不等式约束写成 <strong><span class="math">g_i(\mathbf{x})\ge 0</span></strong>，所以 K-T 梯度方程带<strong>减号</strong>：<span class="math">\boldsymbol{\nabla}f(\bar{\mathbf{x}})-\sum w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})=\mathbf{0}</span>（<span class="math">w_i\ge 0</span>）。但课件第 30 页原例以及多份真题（如 2022 上五、2023 下四）会把部分约束写成 <strong><span class="math">g_i(\mathbf{x})\le 0</span></strong>，此时对应项带<strong>加号</strong>。本章 §3 会给你一条永远不会写反的“统一改写＋外法线几何”保命法则！</p>
+  </div>
+</section>
+
+<section id="unconstrained-review">
+  <h2><small>§1 · PDF 第 3—8 页</small>无约束最优性条件回顾与约束问题的转折</h2>
+  <p>在无约束优化 <span class="math">\min f(\mathbf{x}),\ \mathbf{x}\in\mathbb{R}^n</span> 中，一个点只要在可行集内部，就可以往周围任意方向自由迈步，因此极小点处梯度必须归零。课件第 3—6 页先用四条定理回顾了这一基石：</p>
+
+  <div class="table-wrap"><table class="kkt-table">
+    <thead><tr><th>课件编号与页码</th><th>条件与结论（向量粗体记号）</th><th>一句话几何直觉</th></tr></thead>
+    <tbody>
+      <tr><td><strong>定理 7.1</strong>（P3）<br>一阶必要条件</td><td><span class="math">f</span> 有连续一阶偏导，<span class="math">\mathbf{x}^*</span> 为内点且为局部极小点 <span class="math">\implies \boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span></td><td>站在开阔盆地最低点，四面八方都不能下坡，坡度必为 0</td></tr>
+      <tr><td><strong>定理 7.2</strong>（P4）<br>二阶必要条件</td><td><span class="math">f</span> 有连续<strong>二阶</strong>偏导（<em>勘误见下</em>），<span class="math">\mathbf{x}^*</span> 为内点局部极小点 <span class="math">\implies \boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span> 且 <span class="math">\nabla^2 f(\mathbf{x}^*)</span> 半正定</td><td>最低点不仅平底，而且沿任何方向弯曲度都不能向下拱</td></tr>
+      <tr><td><strong>定理 7.3</strong>（P5）<br>二阶充分条件</td><td><span class="math">f</span> 有连续二阶偏导，<span class="math">\mathbf{x}^*</span> 为内点，若 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span> 且 <span class="math">\nabla^2 f(\mathbf{x}^*)</span> 正定 <span class="math">\implies \mathbf{x}^*</span> 为严格局部极小点</td><td>平底且向所有方向严格向上弯，必是严格谷底</td></tr>
+      <tr><td><strong>定理 7.4</strong>（P6）<br>边界二阶充分</td><td><span class="math">f</span> 二阶可微，对 <span class="math">\mathbf{x}^*</span> 处任何可行方向 <span class="math">\mathbf{h}</span> 都有 <span class="math">\mathbf{h}^{\mathsf T}\boldsymbol{\nabla}f(\mathbf{x}^*)\ge 0</span> 且 <span class="math">\nabla^2 f(\mathbf{x}^*)</span> 正定 <span class="math">\implies \mathbf{x}^*</span> 为严格局部极小点</td><td>即便贴在边界上，只要合法方向都不下坡且处处严格上弯，仍必是严格极小点</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="errata-box">
+    <b>课件细节核查（PDF 第 4 页 · 定理 7.2）</b>
+    <p>原课件第 4 页印作“具有连续的<strong>一阶</strong>偏导数”，而结论中出现了二阶导数矩阵 <span class="math">\nabla^2 f(\mathbf{x}^*)</span>。严谨条件应为“具有连续的<strong>二阶</strong>偏导数”（与第 5 页定理 7.3 一致）。</p>
+  </div>
+
+  <h3>从无约束走向一般约束极值问题 (NLP)（PDF 第 7—8 页）</h3>
+  <p>工程中的设计变量总受材料强度、尺寸上限、物理守恒律等限制。本课件将一般非线性规划问题（NLP）写为标准形式：</p>
+  <div class="formula">(\text{NLP})\qquad \min\ f(\mathbf{x})\qquad \text{s.t.}\quad \begin{cases} g_i(\mathbf{x})\ge 0, & i=1,2,\dots,m \quad(\text{不等式约束}),\\ h_j(\mathbf{x})=0, & j=1,2,\dots,\ell \quad(\text{等式约束}). \end{cases}</div>
+  <p>其中 <span class="math">\mathbf{x}=(x_1,\dots,x_n)^{\mathsf T}\in\mathbb{R}^n</span> 是 <span class="math">n</span> 维决策变量，满足全部约束的点构成<strong>可行域（可行集）</strong> <span class="math">S=\{\mathbf{x}\in\mathbb{R}^n\mid g_i(\mathbf{x})\ge 0,\ i=1,\dots,m;\ h_j(\mathbf{x})=0,\ j=1,\dots,\ell\}</span>（注：为避免小写字母 l 与数字 1 混淆，本章将原课件等式约束个数记为 <span class="math">\ell</span>）。</p>
+
+  <div class="example-box">
+    <div class="box-title"><span>1 维直觉小例：为什么无约束条件 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span> 立刻失效？</span></div>
+    <p>考虑最简单的一元约束问题：<span class="math">\min\ f(x)=x^2</span>，满足 <span class="math">g_1(x)=x-2\ge 0</span>（即 <span class="math">x\ge 2</span>）。抛物线真正的谷底在 <span class="math">x=0</span>，但它落在墙外（不可行）！可行域内最低的点只能贴在边界 <span class="math">x^*=2</span> 处，而此处导数 <span class="math">f'(2)=4\ne 0</span>。为什么它还是最小值？因为唯一能让 <span class="math">f(x)</span> 变小的方向是向左（<span class="math">d&lt;0</span>），但向左一步就穿墙违背 <span class="math">x\ge 2</span>；所有合法方向（<span class="math">d&gt;0</span>，向右）都会让 <span class="math">f(x)</span> 变大！</p>
+  </div>
+</section>
+
+<section id="directions">
+  <h2><small>§2 · PDF 第 9—19 页</small>下降方向、可行方向与起作用约束</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：积极约束判定、F₀/D/G₀ 含义</span><span class="badge">建议学会：定理 7.1—7.2 证明</span><span class="badge src">PDF 第 9—19 页</span></div>
+  <p>把上面的一元直觉严格搬到 <span class="math">n</span> 维空间，只需要给“往哪走能下坡”和“往哪走不穿墙”各起一个数学名字，并把它们写成集合。</p>
+
+  <h3>2.1 下降方向与可行方向锥（PDF 第 9—13 页）</h3>
+  <ul>
+    <li><strong>下降方向（定义 7.1，P9—10）：</strong>站在点 <span class="math">\bar{\mathbf{x}}</span>，沿非零方向 <span class="math">\mathbf{d}\in\mathbb{R}^n</span> 迈出一小步 <span class="math">\lambda&gt;0</span> 走到 <span class="math">\bar{\mathbf{x}}+\lambda\mathbf{d}</span>。如果只要步长足够小（即存在一个正数门槛 <span class="math">\delta&gt;0</span>，对一切 <span class="math">\lambda\in(0,\delta)</span>），函数值都严格变小 <span class="math">f(\bar{\mathbf{x}}+\lambda\mathbf{d})&lt;f(\bar{\mathbf{x}})</span>，就称 <span class="math">\mathbf{d}</span> 为下降方向。由一阶 Taylor 展开 <span class="math">f(\bar{\mathbf{x}}+\lambda\mathbf{d})=f(\bar{\mathbf{x}})+\lambda\boldsymbol{\nabla}f(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}+o(\lambda)</span> 可知，只要内积为负，充分小的正步长必使函数严格下降，于是定义<strong>一阶下降方向锥</strong>：
+      <div class="formula">F_0=\bigl\{\mathbf{d}\in\mathbb{R}^n \bigm| \boldsymbol{\nabla}f(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}&lt;0\bigr\}.</div>
+      <em>几何意思：</em><span class="math">\mathbf{d}</span> 与梯度 <span class="math">\boldsymbol{\nabla}f(\bar{\mathbf{x}})</span> 成钝角（等价于与负梯度 <span class="math">-\boldsymbol{\nabla}f(\bar{\mathbf{x}})</span> 成锐角）。
+    </li>
+    <li><strong>可行方向与可行方向锥（定义 7.2，P10—11）：</strong>站在 <span class="math">\bar{\mathbf{x}}\in\operatorname{cl}S</span>（<span class="math">\operatorname{cl}S</span> 是可行域 <span class="math">S</span> 加上它的边界，保证站立点可以是边界点），如果沿非零方向 <span class="math">\mathbf{d}</span> 只要迈得足够小（存在 <span class="math">\delta&gt;0</span>，对一切 <span class="math">\lambda\in(0,\delta)</span>），落脚点 <span class="math">\bar{\mathbf{x}}+\lambda\mathbf{d}</span> 仍留在可行域 <span class="math">S</span> 内，就称 <span class="math">\mathbf{d}</span> 为可行方向。全部可行方向组成<strong>可行方向锥</strong>：
+      <div class="formula">D=\bigl\{\mathbf{d}\ne\mathbf{0}\bigm| \exists\,\delta&gt;0,\ \forall\,\lambda\in(0,\delta),\ \bar{\mathbf{x}}+\lambda\mathbf{d}\in S\bigr\}.</div>
+      <em>注意（P12）：</em>若 <span class="math">\bar{\mathbf{x}}</span> 在 <span class="math">S</span> 内部，任意非零方向都是可行方向；若 <span class="math">\bar{\mathbf{x}}</span> 在边界上，只有朝墙内或沿墙边切入的方向才是可行方向。
+    </li>
+  </ul>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 7.1（几何一阶必要条件，PDF 第 13 页）</span><span class="badge">建议学会证明 · 补充板书展开</span></div>
+    <p><strong>它想表达什么：</strong>如果 <span class="math">\bar{\mathbf{x}}</span> 已经是局部最低点，那么不可能存在一个方向，既让你不穿墙（<span class="math">\mathbf{d}\in D</span>），又能让你继续下坡（<span class="math">\mathbf{d}\in F_0</span>）。</p>
+    <p><strong>严格陈述：</strong>考虑 (NLP)，设 <span class="math">S\subset\mathbb{R}^n</span> 非空，<span class="math">\bar{\mathbf{x}}\in S</span>，<span class="math">f</span> 在 <span class="math">\bar{\mathbf{x}}</span> 处可微。若 <span class="math">\bar{\mathbf{x}}</span> 是局部最优解，则</p>
+    <div class="formula">F_0 \cap D = \varnothing.</div>
+    <details>
+      <summary>展开逐步板书证明（反证法 · 补充证明，对照陈宝林 p.236）</summary>
+      <ol class="step-list">
+        <li><strong>反设目标：</strong>假设 <span class="math">F_0\cap D\ne\varnothing</span>，也就是能挑出一个非零向量 <span class="math">\mathbf{d}\in F_0\cap D</span>，同时满足两件事：① <span class="math">\boldsymbol{\nabla}f(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}&lt;0</span>；② 存在 <span class="math">\delta_1&gt;0</span>，使一切 <span class="math">\lambda\in(0,\delta_1)</span> 都有 <span class="math">\bar{\mathbf{x}}+\lambda\mathbf{d}\in S</span>。</li>
+        <li><strong>引入一阶 Taylor 展开：</strong>因 <span class="math">f</span> 在 <span class="math">\bar{\mathbf{x}}</span> 处可微，沿 <span class="math">\mathbf{d}</span> 有 <span class="math">f(\bar{\mathbf{x}}+\lambda\mathbf{d})-f(\bar{\mathbf{x}})=\lambda\bigl[\boldsymbol{\nabla}f(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}+\frac{o(\lambda)}{\lambda}\bigr]</span>。当 <span class="math">\lambda\to 0^+</span> 时，<span class="math">\frac{o(\lambda)}{\lambda}\to 0</span>，而常数 <span class="math">\boldsymbol{\nabla}f(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}&lt;0</span> 严格为负，故必存在 <span class="math">\delta_2&gt;0</span>，使对一切 <span class="math">\lambda\in(0,\delta_2)</span> 方括号整体严格小于 0，从而 <span class="math">f(\bar{\mathbf{x}}+\lambda\mathbf{d})&lt;f(\bar{\mathbf{x}})</span>。</li>
+        <li><strong>取公共小步长导出矛盾：</strong>设 <span class="math">\bar{\mathbf{x}}</span> 的局部最优邻域半径为 <span class="math">\varepsilon&gt;0</span>，取 <span class="math">\delta=\min\bigl\{\delta_1,\delta_2,\frac{\varepsilon}{\|\mathbf{d}\|_2}\bigr\}&gt;0</span>。则对任意 <span class="math">\lambda\in(0,\delta)</span>，点 <span class="math">\bar{\mathbf{x}}+\lambda\mathbf{d}</span> 既在可行域 <span class="math">S</span> 内、又落在 <span class="math">\bar{\mathbf{x}}</span> 的局部最优邻域内，函数值却严格更小，这与 <span class="math">\bar{\mathbf{x}}</span> 是局部最优解矛盾！因此必有 <span class="math">F_0\cap D=\varnothing</span>。</li>
+      </ol>
+    </details>
+  </div>
+
+  <h3>2.2 起作用约束（积极约束）与线性化方向锥 <span class="math">G_0</span>（PDF 第 14—19 页）</h3>
+  <p>定理 7.1 很漂亮，但集合 <span class="math">D</span> 是按弯曲边界定义的，没法直接写成线性方程组来算。我们先专注纯不等式约束问题 <span class="math">(\text{NLP1}):\ \min f(\mathbf{x})\ \text{s.t.}\ g_i(\mathbf{x})\ge 0\ (i=1,\dots,m)</span>，把站在可行点 <span class="math">\bar{\mathbf{x}}\in S</span> 时脚下的约束分成两类（PDF 第 15—18 页）：</p>
+  <ul>
+    <li><strong>起作用约束（积极约束）：</strong>恰好取等号的约束，<span class="math">g_i(\bar{\mathbf{x}})=0</span>，下标集记为 <span class="math">I=I(\bar{\mathbf{x}})=\{i\mid g_i(\bar{\mathbf{x}})=0\}</span>。它们就像贴在身边的墙，只要往墙外挪一点就会违背。</li>
+    <li><strong>不起作用约束（非积极约束）：</strong>严格大于零的约束，<span class="math">g_i(\bar{\mathbf{x}})&gt;0</span>（即 <span class="math">i\notin I</span>）。只要 <span class="math">g_i</span> 连续，离墙还有一段正距离，朝任何方向迈出一小步都不会撞上它——研究局部可行方向时可以暂时把它们放到一边！</li>
+  </ul>
+
+  <figure>
+    <svg viewBox="0 0 715 225" role="img" aria-label="起作用约束与不起作用约束几何示意图">
+      <defs>
+        <marker id="ch8-a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="var(--accent)"/></marker>
+        <marker id="ch8-a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="var(--warm)"/></marker>
+      </defs>
+      <path d="M120 170 Q215 198 305 155 Q340 105 265 55 Q165 38 110 105 Z" fill="rgba(29,91,138,0.12)" stroke="none"/>
+      <path d="M85 162 Q210 202 340 132" fill="none" stroke="var(--warm)" stroke-width="2.4"/>
+      <path d="M245 36 Q335 88 302 186" fill="none" stroke="var(--warm)" stroke-width="2.4"/>
+      <path d="M132 32 Q88 102 130 192" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <circle cx="305" cy="155" r="5.5" fill="var(--warm)"/>
+      <!-- Inward gradients grad g1, grad g2 -->
+      <line x1="305" y1="155" x2="274" y2="95" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#ch8-a1)"/>
+      <line x1="305" y1="155" x2="238" y2="142" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#ch8-a1)"/>
+      <!-- Feasible direction d inside G0 -->
+      <line x1="305" y1="155" x2="232" y2="105" stroke="var(--warm)" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#ch8-a2)"/>
+      <g style="font-family:Cambria,Microsoft YaHei,serif">
+        <text x="168" y="132" style="font-size:14px;font-weight:700;fill:var(--accent)">可行域 S</text>
+        <text x="316" y="168" style="font-size:13px;font-weight:700;fill:var(--warm)">x̄（边界交点）</text>
+        <text x="145" y="206" style="font-size:12.5px;fill:var(--warm)">g₁(x)=0（起作用）</text>
+        <text x="296" y="50" style="font-size:12.5px;fill:var(--warm)">g₂(x)=0（起作用）</text>
+        <text x="14" y="64" style="font-size:12.5px;fill:var(--muted)">g₃(x)=0（不起作用）</text>
+        <text x="268" y="88" style="font-size:12px;font-weight:700;fill:var(--accent)">∇g₁(x̄)</text>
+        <text x="190" y="152" style="font-size:12px;font-weight:700;fill:var(--accent)">∇g₂(x̄)</text>
+        <text x="196" y="96" style="font-size:12px;font-weight:700;fill:var(--warm)">d ∈ G₀</text>
+        <text x="442" y="56" style="font-size:13.5px;font-weight:700;fill:var(--ink)">为什么用 G₀ 替代可行方向锥 D？</text>
+        <text x="442" y="86" style="font-size:12.5px;fill:var(--muted)">1. 对 gᵢ(x)≥0，梯度 ∇gᵢ(x̄) 指向可行域内部</text>
+        <text x="442" y="114" style="font-size:12.5px;fill:var(--muted)">2. 若对所有 i∈I 都有 ∇gᵢ(x̄)ᵀd &gt; 0，</text>
+        <text x="442" y="138" style="font-size:12.5px;fill:var(--muted)">　 沿 d 迈小步会使起作用约束严格变正</text>
+        <text x="442" y="166" style="font-size:12.5px;fill:var(--muted)">3. 非积极约束 g₃(x̄)&gt;0 靠连续性保持 &gt;0</text>
+        <text x="442" y="194" style="font-size:12.5px;font-weight:700;fill:var(--accent)">因此必有 G₀ ⊂ D ⇒ F₀ ∩ G₀ = ∅！</text>
+      </g>
+    </svg>
+    <figcaption>图 8.1　对照原课件第 17—19 页重绘：在点 <span class="math">\bar{\mathbf{x}}</span> 处，<span class="math">g_1,g_2</span> 为起作用约束，<span class="math">g_3</span> 为不起作用约束；集合 <span class="math">G_0</span> 用线性不等式刻画指向可行域内部的方向。</figcaption>
+  </figure>
+
+  <p>于是我们用起作用约束的梯度构造出一个<strong>纯线性不等式集合</strong>（PDF 第 18 页）：</p>
+  <div class="formula">G_0 = \bigl\{\mathbf{d}\in\mathbb{R}^n \bigm| \boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}&gt;0,\ i\in I\bigr\}.</div>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 7.2（不等式约束线性化一阶必要条件，PDF 第 19 页）</span><span class="badge">建议学会证明 · 课件提示详细展开</span></div>
+    <p><strong>陈述：</strong>考虑 (NLP1)，设 <span class="math">\bar{\mathbf{x}}\in S</span>，<span class="math">f</span> 与起作用约束 <span class="math">g_i\ (i\in I)</span> 在 <span class="math">\bar{\mathbf{x}}</span> 处可微，不起作用约束 <span class="math">g_i\ (i\notin I)</span> 在 <span class="math">\bar{\mathbf{x}}</span> 处连续。若 <span class="math">\bar{\mathbf{x}}</span> 是局部最优解，则</p>
+    <div class="formula">F_0 \cap G_0 = \varnothing.</div>
+    <details>
+      <summary>展开完整证明（按课件第 19 页提示“证明 G₀ ⊂ D”，对照陈宝林 p.238）</summary>
+      <ol class="step-list">
+        <li><strong>目标：</strong>只要证出 <span class="math">G_0\subset D</span>，再结合定理 7.1（<span class="math">F_0\cap D=\varnothing</span>），立刻就有 <span class="math">F_0\cap G_0\subset F_0\cap D=\varnothing</span>。</li>
+        <li><strong>任取 <span class="math">\mathbf{d}\in G_0</span>，先检查起作用约束 <span class="math">i\in I</span>：</strong>此时 <span class="math">g_i(\bar{\mathbf{x}})=0</span> 且 <span class="math">\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}&gt;0</span>。由可微展开 <span class="math">g_i(\bar{\mathbf{x}}+\lambda\mathbf{d})=0+\lambda\bigl[\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}+\frac{o(\lambda)}{\lambda}\bigr]</span>。因 <span class="math">\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}&gt;0</span>，存在 <span class="math">\delta_i&gt;0</span> 使对一切 <span class="math">\lambda\in(0,\delta_i)</span> 都有 <span class="math">g_i(\bar{\mathbf{x}}+\lambda\mathbf{d})&gt;0</span>。</li>
+        <li><strong>再检查不起作用约束 <span class="math">i\notin I</span>：</strong>此时 <span class="math">g_i(\bar{\mathbf{x}})&gt;0</span>。由连续性的局部保号性，存在 <span class="math">\delta_i&gt;0</span>，使对一切 <span class="math">\lambda\in(0,\delta_i)</span> 仍保持 <span class="math">g_i(\bar{\mathbf{x}}+\lambda\mathbf{d})&gt;0</span>。</li>
+        <li><strong>取有限个门槛的最小值：</strong>令 <span class="math">\delta=\min\{\delta_1,\dots,\delta_m\}&gt;0</span>，则对一切 <span class="math">\lambda\in(0,\delta)</span> 全部 <span class="math">m</span> 条约束均满足 <span class="math">g_i(\bar{\mathbf{x}}+\lambda\mathbf{d})&gt;0</span>，即 <span class="math">\bar{\mathbf{x}}+\lambda\mathbf{d}\in S</span>。故 <span class="math">\mathbf{d}\in D</span>，证毕 <span class="math">G_0\subset D</span>！</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<section id="fj-kt">
+  <h2><small>§3 · PDF 第 20—36 页</small>Fritz John 条件与 Kuhn–Tucker（K-T）条件</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：4/4 真题核心（定理 7.3—7.4 与原例）</span><span class="badge">建议学会：择一性推导与尖点反例</span><span class="badge src">PDF 第 20—36 页</span></div>
+
+  <h3>3.1 从“无方向解”变成“梯度线性方程”：择一性定理（PDF 第 21、23 页）</h3>
+  <p>定理 7.2 告诉我们：<span class="math">F_0\cap G_0=\varnothing</span>，把定义写开就是——下面这个关于方向 <span class="math">\mathbf{d}\in\mathbb{R}^n</span> 的<strong>严格线性不等式组无解</strong>：</p>
+  <div class="formula">\begin{cases} \boldsymbol{\nabla}f(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}&lt;0,\\ -\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}&lt;0, & i\in I. \end{cases}</div>
+  <p>为什么“找不到一个方向 <span class="math">\mathbf{d}</span> 同时和一组向量 <span class="math">\mathbf{a}_0,\mathbf{a}_1,\dots,\mathbf{a}_k</span> 都成钝角（内积全 <span class="math">&lt;0</span>）”等价于“这组向量的某个非负组合恰好抵消为零向量”？用 2 维拔河来想最清楚：如果平面上几根绳子拉着一个点，<strong>只要所有绳子都偏在某条直线的同一侧</strong>，你就能往另一侧拉（存在共同钝角方向 <span class="math">\mathbf{d}</span>）；反过来，如果找不到任何一侧能把它们全甩开，那么这些绳子必然四面围住原点，一定能挑出一组不全为零的非负拉力 <span class="math">w_0,w_i\ge 0</span> 让合力恰好为零！这就是线性代数中的<strong>择一性定理</strong>：</p>
+  <ul>
+    <li><strong>Gordan 择一性定理（严格不等式版，直接用于 PDF 第 21 页定理 7.3 证明）：</strong>设矩阵 <span class="math">M\in\mathbb{R}^{p\times n}</span>，则下面两个系统有且仅有一个有解：① 存在 <span class="math">\mathbf{d}\in\mathbb{R}^n</span> 使 <span class="math">M\mathbf{d}&lt;\mathbf{0}</span>；② 存在非零向量 <span class="math">\mathbf{w}\ge\mathbf{0}</span> 使 <span class="math">M^{\mathsf T}\mathbf{w}=\mathbf{0}</span>。</li>
+    <li><strong>一般 Motzkin / Farkas 择一性定理（PDF 第 23 页）：</strong>对矩阵 <span class="math">A\in\mathbb{R}^{m\times n},\ B\in\mathbb{R}^{\ell\times n}</span> 及向量 <span class="math">\mathbf{c}\in\mathbb{R}^n</span>，系统 (1) <span class="math">A\mathbf{d}\ge\mathbf{0},\ B\mathbf{d}=\mathbf{0},\ \mathbf{c}^{\mathsf T}\mathbf{d}&lt;0</span> 与系统 (2) 存在 <span class="math">\boldsymbol{\lambda}\in\mathbb{R}_+^m,\ \boldsymbol{\mu}\in\mathbb{R}^\ell</span> 使 <span class="math">\mathbf{c}=A^{\mathsf T}\boldsymbol{\lambda}+B^{\mathsf T}\boldsymbol{\mu}</span> 有且仅有一个有解（<em>勘误注：</em>原课件第 23 页把“Farkas 引理”误拼为“Fakas引理”，把“Gordan 定理”误拼为“Gorden置换定理”，且第 21 页的严格不等式组严格对应 Gordan 形式）。</li>
+  </ul>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 7.3（不等式约束 Fritz John 定理，PDF 第 20—21 页）</span><span class="badge key">重点掌握结论与验证</span><span class="badge">课件原有证明展开</span></div>
+    <p><strong>陈述：</strong>设 <span class="math">\bar{\mathbf{x}}\in S</span>，<span class="math">I=\{i\mid g_i(\bar{\mathbf{x}})=0\}</span>，<span class="math">f</span> 与 <span class="math">g_i\ (i\in I)</span> 在 <span class="math">\bar{\mathbf{x}}</span> 处可微，<span class="math">g_i\ (i\notin I)</span> 在 <span class="math">\bar{\mathbf{x}}</span> 处连续。若 <span class="math">\bar{\mathbf{x}}</span> 是 (NLP1) 的局部最优解，则存在<strong>不全为零的非负数</strong> <span class="math">w_0,\ w_i\ (i\in I)</span>，使得</p>
+    <div class="formula">w_0\boldsymbol{\nabla}f(\bar{\mathbf{x}})-\sum_{i\in I}w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})=\mathbf{0},\qquad w_0\ge 0,\quad w_i\ge 0\ (i\in I).</div>
+    <p>满足上述条件的点 <span class="math">\bar{\mathbf{x}}\in S</span> 称为 <strong>Fritz John（F-J）点</strong>。<em>证明要点（P21）：</em>将 <span class="math">\boldsymbol{\nabla}f(\bar{\mathbf{x}})^{\mathsf T}</span> 与各 <span class="math">-\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}\ (i\in I)</span> 按行拼成矩阵 <span class="math">M</span>。由定理 7.2，系统 <span class="math">M\mathbf{d}&lt;\mathbf{0}</span> 无解，由 Gordan 择一性定理立得存在非零 <span class="math">\mathbf{w}=(w_0,\{w_i\}_{i\in I})^{\mathsf T}\ge\mathbf{0}</span> 使 <span class="math">M^{\mathsf T}\mathbf{w}=\mathbf{0}</span>，即上式！</p>
+  </div>
+
+  <h3>3.2 为什么还不够？<span class="math">w_0=0</span> 的退化风险与 K-T 条件（PDF 第 24、27 页）</h3>
+  <p>仔细看 Fritz John 条件：它只保证 <span class="math">w_0</span> 和 <span class="math">w_i</span> 不全为零，并<strong>不保证 <span class="math">w_0&gt;0</span></strong>！万一 <span class="math">w_0=0</span>，目标函数的梯度 <span class="math">\boldsymbol{\nabla}f(\bar{\mathbf{x}})</span> 直接乘以 0 消失了，方程变成只描述约束边界几何的 <span class="math">\sum_{i\in I}w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})=\mathbf{0}</span>，连目标函数是谁都不知道，根本筛不出最优点！</p>
+
+  <div class="example-box">
+    <div class="box-title"><span>经典反例（补充例 · 对应 E23S1 五辨析）：是全局最优点、是 F-J 点，却不是 K-T 点！</span></div>
+    <p>考虑二维问题：<span class="math">\min\ f(\mathbf{x})=-x_1</span>，约束为 <span class="math">g_1(\mathbf{x})=(1-x_1)^3-x_2\ge 0</span>，<span class="math">g_2(\mathbf{x})=x_2\ge 0</span>。由 <span class="math">0\le x_2\le (1-x_1)^3</span> 知可行域向右在尖角 <span class="math">\bar{\mathbf{x}}=(1,0)^{\mathsf T}</span> 处收成一条针尖，故 <span class="math">(1,0)^{\mathsf T}</span> 显然是唯一的<strong>全局最优解</strong>。</p>
+    <p>但在 <span class="math">\bar{\mathbf{x}}=(1,0)^{\mathsf T}</span> 处，两约束都起作用，梯度为：<span class="math">\boldsymbol{\nabla}f=(-1,0)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_1=(0,-1)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_2=(0,1)^{\mathsf T}</span>。代入 F-J 方程：</p>
+    <div class="formula">w_0\begin{pmatrix}-1\\0\end{pmatrix}-w_1\begin{pmatrix}0\\-1\end{pmatrix}-w_2\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}-w_0\\ w_1-w_2\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}.</div>
+    <p>第一行强迫 <strong><span class="math">w_0=0</span></strong>！取 <span class="math">w_0=0,\ w_1=1,\ w_2=1</span> 满足 F-J 条件（它是 F-J 点），但绝不可能让 <span class="math">w_0=1</span>（它<strong>不是 K-T 点</strong>）。祸根就在于两条起作用约束的梯度 <span class="math">(0,-1)^{\mathsf T}</span> 和 <span class="math">(0,1)^{\mathsf T}</span> <strong>线性相关</strong>！下方交互实验点击“场景 4：尖点退化”即可亲眼看到这个现象。</p>
+  </div>
+
+  <p>因此，只要额外加上一条排除尖角退化的<strong>约束规范（线性无关约束规范，LICQ）</strong>——要求所有起作用约束的梯度 <span class="math">\{\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})\mid i\in I\}</span> 线性无关，就能把 <span class="math">w_0=0</span> 彻底堵死，得到大名鼎鼎的 <strong>Kuhn–Tucker（K-T / KKT）定理</strong>：</p>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 7.4（不等式约束 K-T 定理，PDF 第 27、35—36 页）</span><span class="badge key">重点掌握：必背定理</span><span class="badge">课件证明展开</span></div>
+    <p><strong>陈述：</strong>在定理 7.3 的条件下，再增加约束规范：起作用约束的梯度向量组 <strong><span class="math">\{\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})\mid i\in I\}</span> 线性无关</strong>。若 <span class="math">\bar{\mathbf{x}}</span> 是 (NLP1) 的局部最优解，则存在非负数 <span class="math">w_i\ge 0\ (i\in I)</span>，使得</p>
+    <div class="formula">\boldsymbol{\nabla}f(\bar{\mathbf{x}})-\sum_{i\in I}w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})=\mathbf{0},\qquad w_i\ge 0\ (i\in I).\tag{7.3}</div>
+    <p><strong>一步板书证明（把课件“由 7.3 显见”写全）：</strong>由定理 7.3 存在不全为零的 <span class="math">w_0,w_i\ge 0</span> 使 <span class="math">w_0\boldsymbol{\nabla}f-\sum_{i\in I}w_i\boldsymbol{\nabla}g_i=\mathbf{0}</span>。若 <span class="math">w_0=0</span>，则 <span class="math">\sum_{i\in I}w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})=\mathbf{0}</span>；由于 <span class="math">\{\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})\mid i\in I\}</span> 线性无关，只能推出所有 <span class="math">w_i=0</span>，与“<span class="math">w_0,w_i</span> 不全为零”矛盾！因此必有 <strong><span class="math">w_0&gt;0</span></strong>。方程两边同除以 <span class="math">w_0</span> 并记新乘子 <span class="math">w_i/w_0</span> 仍为 <span class="math">w_i\ge 0</span>，即得 (7.3)！</p>
+    <p><strong>等价全约束形式（加入互补松弛条件，PDF 第 35—36 页）：</strong>当不知道哪个点是解、也就事先不知道起作用集 <span class="math">I</span> 时，把所有 <span class="math">m</span> 条约束都写进来，并加上<strong>互补松弛条件 (7.5)</strong>：</p>
+    <div class="formula">\begin{cases} \boldsymbol{\nabla}f(\bar{\mathbf{x}})-\displaystyle\sum_{i=1}^m w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})=\mathbf{0}, & (7.4)\\ w_i\,g_i(\bar{\mathbf{x}})=0,\quad i=1,2,\dots,m, & (7.5)\;\text{（互补松弛条件）}\\ w_i\ge 0,\quad g_i(\bar{\mathbf{x}})\ge 0,\quad i=1,2,\dots,m. & (7.6) \end{cases}</div>
+    <p><em>怎么理解互补松弛 (7.5)？</em>两个非负数乘积为 0，至少有一个是 0：① 若第 <span class="math">i</span> 条约束不起作用（<span class="math">g_i(\bar{\mathbf{x}})&gt;0</span>），则必有 <span class="math">w_i=0</span>，该项从梯度方程自动消失；② 若 <span class="math">w_i&gt;0</span>，则必有 <span class="math">g_i(\bar{\mathbf{x}})=0</span>（必然起作用）。这就是“给点验证用 (7.3)，求未知点必须用 (7.4)—(7.6) 分类讨论”的根源！</p>
+  </div>
+
+  <div class="callout">
+    <b>考场符号保命法则：<span class="math">g_i(\mathbf{x})\ge 0</span> 用减号，<span class="math">g_i(\mathbf{x})\le 0</span> 用加号！</b>
+    <p>为什么课件 P26 用“<span class="math">\boldsymbol{\nabla}f-\sum w_i\boldsymbol{\nabla}g_i=\mathbf{0}</span>”，而 P31 突然变成“<span class="math">\boldsymbol{\nabla}f+\sum w_i\boldsymbol{\nabla}g_i=\mathbf{0}</span>”？因为两者说的是<strong>完全同一句几何话</strong>：</p>
+    <ul>
+      <li>若约束写成 <span class="math">g_i(\mathbf{x})\ge 0</span>，<span class="math">\boldsymbol{\nabla}g_i</span> 指向可行域<strong>内部</strong>，指向外部的外法向量是 <span class="math">-\boldsymbol{\nabla}g_i</span>；最速下降方向 <span class="math">-\boldsymbol{\nabla}f</span> 要被墙挡住，就必须落在外法向量的非负锥内：<span class="math">-\boldsymbol{\nabla}f=\sum w_i(-\boldsymbol{\nabla}g_i)\iff \boldsymbol{\nabla}f-\sum w_i\boldsymbol{\nabla}g_i=\mathbf{0}</span>。</li>
+      <li>若约束写成 <span class="math">\tilde{g}_i(\mathbf{x})\le 0</span>（等价于 <span class="math">-\tilde{g}_i(\mathbf{x})\ge 0</span>），<span class="math">\boldsymbol{\nabla}\tilde{g}_i</span> 本身就指向可行域<strong>外部</strong>，故 <span class="math">-\boldsymbol{\nabla}f=\sum w_i\boldsymbol{\nabla}\tilde{g}_i\iff \boldsymbol{\nabla}f+\sum w_i\boldsymbol{\nabla}\tilde{g}_i=\mathbf{0}</span>。</li>
+    </ul>
+    <p><strong>实战建议：</strong>遇到像 2023 下四题那样同时混着 <span class="math">\le</span> 和 <span class="math">\ge</span> 的题目，<strong>第一步先把所有不等式约束全部改写成统一的 <span class="math">g_i(\mathbf{x})\ge 0</span></strong>，然后无脑套用统一的减号公式 (7.4)—(7.6)，绝不会写反一个正负号！</p>
+  </div>
+
+  <h3>3.3 原课件三道经典例题完整板书精讲（PDF 第 25—26、30—34 页）</h3>
+
+  <div class="example-box">
+    <div class="box-title"><span>原例 1（验证 F-J 点，PDF 第 25—26 页）</span><span class="badge key">验证型模板</span></div>
+    <p><strong>题目：</strong><span class="math">\min\ f(\mathbf{x})=(x_1-7)^2+(x_2-3)^2</span>，s.t. <span class="math">g_1(\mathbf{x})=10-x_1^2-x_2^2\ge 0,\ g_2(\mathbf{x})=4-x_1-x_2\ge 0,\ g_3(\mathbf{x})=x_2\ge 0</span>。验证点 <span class="math">\bar{\mathbf{x}}=(3,1)^{\mathsf T}</span> 是否为 F-J 点。</p>
+    <ol class="step-list">
+      <li><strong>查可行性与起作用约束：</strong>代入 <span class="math">(3,1)^{\mathsf T}</span> 得 <span class="math">g_1=10-9-1=0</span>，<span class="math">g_2=4-3-1=0</span>，<span class="math">g_3=1&gt;0</span>。故点可行，起作用约束集 <span class="math">I=\{1,2\}</span>，<span class="math">g_3</span> 不起作用。</li>
+      <li><strong>算梯度：</strong><span class="math">\boldsymbol{\nabla}f=(2(x_1-7),2(x_2-3))^{\mathsf T}|_{(3,1)}=(-8,-4)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_1=(-2x_1,-2x_2)^{\mathsf T}|_{(3,1)}=(-6,-2)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_2=(-1,-1)^{\mathsf T}</span>。</li>
+      <li><strong>列 F-J 方程求解非负不全零解（全为 <span class="math">\ge 0</span> 约束，用减号）：</strong>
+        <div class="formula">w_0\begin{pmatrix}-8\\-4\end{pmatrix}-w_1\begin{pmatrix}-6\\-2\end{pmatrix}-w_2\begin{pmatrix}-1\\-1\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}\iff \begin{cases}-8w_0+6w_1+w_2=0,\\-4w_0+2w_1+w_2=0.\end{cases}</div>
+        两式相减消去 <span class="math">w_2</span> 得 <span class="math">-4w_0+4w_1=0\implies w_1=w_0</span>；代回第二式得 <span class="math">w_2=2w_0</span>。取 <span class="math">w_0=1</span> 得非负不全零解 <span class="math">(w_0,w_1,w_2)=(1,1,2)</span>，故 <span class="math">(3,1)^{\mathsf T}</span> 是 F-J 点！
+      </li>
+      <li><strong>深度延伸（举一反三）：</strong>因 <span class="math">w_0=1&gt;0</span>（且 <span class="math">\det\begin{bmatrix}-6&-1\\-2&-1\end{bmatrix}=4\ne 0</span> 线性无关），它同时是 <strong>K-T 点</strong>；又因 <span class="math">f</span> 凸、<span class="math">g_1,g_2,g_3</span> 全凹，由 §5 定理 7.5，它就是该问题的<strong>全局最优解</strong>！</li>
+    </ol>
+  </div>
+
+  <div class="example-box">
+    <div class="box-title"><span>原例 2（验证 K-T 点 · 注意 <span class="math">\le 0</span> 符号形式，PDF 第 30—31 页）</span><span class="badge key">符号对照必看</span></div>
+    <p><strong>题目：</strong><span class="math">\min\ f(\mathbf{x})=(x_1-3)^2+(x_2-2)^2</span>，s.t. <span class="math">g_1(\mathbf{x})=x_1^2+x_2^2-5\le 0,\ g_2(\mathbf{x})=x_1+2x_2-4\le 0,\ x_1,x_2\ge 0</span>。(1) 写出点 <span class="math">(2,1)^{\mathsf T}</span> 处的积极与非积极约束；(2) 验证 <span class="math">(2,1)^{\mathsf T}</span> 是否为 K-T 点。</p>
+    <ol class="step-list">
+      <li><strong>识别积极约束：</strong>代入 <span class="math">(2,1)^{\mathsf T}</span>：<span class="math">g_1=4+1-5=0</span>，<span class="math">g_2=2+2-4=0</span>，<span class="math">x_1=2&gt;0,\ x_2=1&gt;0</span>。故积极约束为 <span class="math">g_1,g_2</span>，非积极约束为 <span class="math">x_1\ge 0,\ x_2\ge 0</span>。</li>
+      <li><strong>算梯度并注意符号：</strong><span class="math">\boldsymbol{\nabla}f|_{(2,1)}=(-2,-2)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_1|_{(2,1)}=(4,2)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_2|_{(2,1)}=(1,2)^{\mathsf T}</span>。因为 <span class="math">g_1,g_2</span> 写成 <strong><span class="math">\le 0</span></strong> 形式，K-T 方程带<strong>加号</strong>：
+        <div class="formula">\begin{pmatrix}-2\\-2\end{pmatrix}+w_1\begin{pmatrix}4\\2\end{pmatrix}+w_2\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}\iff \begin{cases}4w_1+w_2=2,\\2w_1+2w_2=2.\end{cases}</div>
+        解得 <span class="math">w_1=\frac{1}{3}\ge 0,\ w_2=\frac{2}{3}\ge 0</span>，故 <span class="math">(2,1)^{\mathsf T}</span> 是 K-T 点（若先改写为 <span class="math">\hat{g}_1=5-x_1^2-x_2^2\ge 0,\ \hat{g}_2=4-x_1-2x_2\ge 0</span> 再用减号方程，负负得正，方程组一字不差！）。
+      </li>
+    </ol>
+  </div>
+
+  <div class="example-box">
+    <div class="box-title"><span>原例 3（求未知 K-T 点 · 分类讨论标准流程，PDF 第 32—34 页）</span><span class="badge key">求解型必考模板</span></div>
+    <p><strong>题目：</strong><span class="math">\min\ f(\mathbf{x})=x_1^2-x_2-3x_3</span>，s.t. <span class="math">g_1(\mathbf{x})=-x_1-x_2-x_3\ge 0,\ g_2(\mathbf{x})=x_1^2+2x_2-x_3=0</span>。(1) 写 K-T 条件；(2) 求 K-T 点。</p>
+    <ol class="step-list">
+      <li><strong>写出完整 K-T 条件（含 1 个不等式乘子 <span class="math">w\ge 0</span> 和 1 个自由等式乘子 <span class="math">v\in\mathbb{R}</span>）：</strong>
+        算梯度 <span class="math">\boldsymbol{\nabla}f=(2x_1,-1,-3)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_1=(-1,-1,-1)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_2=(2x_1,2,-1)^{\mathsf T}</span>。注意课件此处等式乘子取 <span class="math">+v</span>（因为 <span class="math">v</span> 可正可负，写 <span class="math">+v</span> 与 <span class="math">-v</span> 完全等价！）：
+        <div class="formula">\begin{cases} 2x_1+w+2vx_1=0,\quad -1+w+2v=0,\quad -3+w-v=0,\\ w\ge 0,\quad -x_1-x_2-x_3\ge 0,\quad w(-x_1-x_2-x_3)=0,\\ x_1^2+2x_2-x_3=0. \end{cases}</div>
+      </li>
+      <li><strong>按互补松弛 <span class="math">w(-x_1-x_2-x_3)=0</span> 拆成两种情况逐一求解：</strong>
+        <ul>
+          <li><strong>情形 1（<span class="math">w=0</span>，不等式不起作用）：</strong>由第三式 <span class="math">-3-v=0\implies v=-3</span>；由第二式 <span class="math">-1+2v=0\implies v=\frac{1}{2}</span>，明显矛盾！故此情形<strong>无解</strong>。</li>
+          <li><strong>情形 2（<span class="math">w&gt;0</span>，必有 <span class="math">x_1+x_2+x_3=0</span>）：</strong>先联立不含 <span class="math">x</span> 的二、三两式：<span class="math">w+2v=1</span> 与 <span class="math">w-v=3</span>。两式相减得 <span class="math">3v=-2\implies v=-\frac{2}{3}</span>，代回得 <span class="math">w=3+v=\frac{7}{3}&gt;0</span>（满足非负！）。再代入第一式：<span class="math">2x_1+\frac{7}{3}-\frac{4}{3}x_1=0\implies \frac{2}{3}x_1=-\frac{7}{3}\implies x_1=-\frac{7}{2}</span>。最后联立两条约束 <span class="math">x_2+x_3=\frac{7}{2}</span> 与 <span class="math">2x_2-x_3=-\frac{49}{4}</span>，两式相加得 <span class="math">3x_2=-\frac{35}{4}\implies x_2=-\frac{35}{12}</span>，<span class="math">x_3=\frac{7}{2}-x_2=\frac{77}{12}</span>。</li>
+        </ul>
+      </li>
+      <li><strong>结论与边界提醒：</strong>唯一 K-T 点为 <span class="math">\mathbf{x}^*=\bigl(-\frac{7}{2},-\frac{35}{12},\frac{77}{12}\bigr)^{\mathsf T}</span>（乘子 <span class="math">w=\frac{7}{3},\ v=-\frac{2}{3}</span>）。<em>注意：</em>等式约束 <span class="math">x_1^2+2x_2-x_3=0</span> 是<strong>非线性</strong>的，不满足 §5 定理 7.9 的凸规划条件，故本题只要求求 K-T 点，不能直接仅凭 K-T 条件声称它全局最优！</li>
+    </ol>
+  </div>
+</section>
+
+<section id="lab">
+  <h2><small>交互几何实验室</small>亲眼看见 K-T 法锥、互补松弛切换与尖点退化</h2>
+  <p>下方以<strong>原例 2（PDF 第 30 页）</strong>的二维可行域 <span class="math">x_1^2+x_2^2\le 5,\ x_1+2x_2\le 4,\ x_1,x_2\ge 0</span> 为舞台，拖动目标函数 <span class="math">f(\mathbf{x})=(x_1-a)^2+(x_2-b)^2</span> 的中心 <span class="math">(a,b)</span>，观察最优点 <span class="math">\mathbf{x}^*</span>、最速下降向量 <span class="math">-\boldsymbol{\nabla}f(\mathbf{x}^*)</span>（蓝）、起作用约束外法向量（橙）及乘子 <span class="math">w_1,w_2</span> 如何同步联动；也可一键切换到<strong>尖点退化反例</strong>查看 LICQ 失效瞬间。</p>
+
+  <div class="kkt-lab">
+    <div class="kkt-presets" role="group" aria-label="选择演示场景">
+      <button type="button" data-preset="slide30" aria-pressed="true">场景 1：原例 2（双起作用顶点）</button>
+      <button type="button" data-preset="single" aria-pressed="false">场景 2：单起作用边界（w₁=0）</button>
+      <button type="button" data-preset="interior" aria-pressed="false">场景 3：内点无约束（全零乘子）</button>
+      <button type="button" data-preset="cusp" aria-pressed="false">场景 4：尖点退化（F-J 成立但 K-T 无解）</button>
+    </div>
+
+    <div class="kkt-lab-grid">
+      <div>
+        <div class="kkt-canvas-wrap">
+          <svg id="kkt-svg" viewBox="0 0 460 360" role="img" aria-label="KKT几何与法锥交互画布"></svg>
+        </div>
+        <div class="kkt-legend">
+          <span><i class="kkt-swatch" style="background:var(--accent)"></i>−∇f(x*) 最速下降方向</span>
+          <span><i class="kkt-swatch" style="background:var(--warm)"></i>起作用约束边界与外法向量 −∇gᵢ</span>
+          <span><i class="kkt-swatch" style="background:rgba(180,83,9,0.25);border:1px solid var(--warm)"></i>非负外法锥</span>
+        </div>
+      </div>
+
+      <div class="kkt-panel">
+        <div class="kkt-sliders" id="kkt-sliders">
+          <label for="kkt-a">目标中心横坐标 a <output id="kkt-a-out">3.00</output>
+            <input id="kkt-a" type="range" min="0.2" max="4.0" step="0.05" value="3.0">
+          </label>
+          <label for="kkt-b">目标中心纵坐标 b <output id="kkt-b-out">2.00</output>
+            <input id="kkt-b" type="range" min="0.2" max="3.2" step="0.05" value="2.0">
+          </label>
+        </div>
+        <div class="kkt-readout" id="kkt-readout"></div>
+        <div class="kkt-status" id="kkt-status"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="general-nlp">
+  <h2><small>§4 · PDF 第 38—47 页</small>一般约束问题的一阶条件与广义 Lagrange 函数</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：定理 7.7—7.8 与广义 Lagrange 写法</span><span class="badge">建议学会：切平面 H₀ 与自由乘子 vⱼ</span><span class="badge src">PDF 第 38—47 页</span></div>
+
+  <h3>4.1 加上等式约束 <span class="math">h_j(\mathbf{x})=0</span> 后多了什么？切平面 <span class="math">H_0</span>（PDF 第 38—40 页）</h3>
+  <p>如果点被要求始终踩在一条曲线或曲面 <span class="math">h_j(\mathbf{x})=0</span> 上（例如单位圆周 <span class="math">x_1^2+x_2^2-1=0</span>），往圆外走会违背 <span class="math">h_j=0</span>，往圆内走也会违背 <span class="math">h_j=0</span>——唯一能暂时贴着曲面滑动的一阶方向，就是<strong>与曲面法向量 <span class="math">\boldsymbol{\nabla}h_j(\bar{\mathbf{x}})</span> 垂直的切方向</strong>！于是定义等式约束的<strong>线性化切平面</strong>（PDF 第 38—39 页）：</p>
+  <div class="formula">H_0 = \bigl\{\mathbf{d}\in\mathbb{R}^n \bigm| \boldsymbol{\nabla}h_j(\bar{\mathbf{x}})^{\mathsf T}\mathbf{d}=0,\ j=1,2,\dots,\ell\bigr\}.</div>
+  <p>当 <span class="math">\boldsymbol{\nabla}h_1(\bar{\mathbf{x}}),\dots,\boldsymbol{\nabla}h_\ell(\bar{\mathbf{x}})</span> 线性无关时，<span class="math">H_0</span> 恰好等于等式曲面交集在 <span class="math">\bar{\mathbf{x}}</span> 处的切平面（可借助隐函数定理构造贴着曲面走的曲线证明，细节可暂缓）。由此立即得到几何一阶必要条件（<strong>定理 7.6</strong>，PDF 第 40 页）：若 <span class="math">\bar{\mathbf{x}}</span> 是 (NLP) 的局部最优解且等式梯度线性无关，则</p>
+  <div class="formula">F_0 \cap G_0 \cap H_0 = \varnothing.</div>
+
+  <h3>4.2 一般 Fritz John 定理、K-T 定理与广义 Lagrange 函数（PDF 第 41—47 页）</h3>
+  <p>将 <span class="math">F_0\cap G_0\cap H_0=\varnothing</span> 交给 Motzkin 择一性定理，便把不等式约束和等式约束完美统一到同一组方程里：</p>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 7.7（一般 F-J 定理）与 定理 7.8（一般 K-T 定理）（PDF 第 41—45 页）</span><span class="badge key">重点掌握：必背标准形式</span></div>
+    <p>设 <span class="math">\bar{\mathbf{x}}\in S</span>，<span class="math">I=\{i\mid g_i(\bar{\mathbf{x}})=0\}</span>，<span class="math">f</span> 与 <span class="math">g_i\ (i\in I)</span> 在 <span class="math">\bar{\mathbf{x}}</span> 可微，<span class="math">g_i\ (i\notin I)</span> 连续，<span class="math">h_j\ (j=1,\dots,\ell)</span> 在 <span class="math">\bar{\mathbf{x}}</span> 连续可微，且 <span class="math">\bar{\mathbf{x}}</span> 是局部最优解：</p>
+    <ul>
+      <li><strong>定理 7.7（一般 F-J 条件，P41）：</strong>存在不全为零的 <span class="math">w_0\ge 0,\ w_i\ge 0\ (i\in I)</span> 及<strong>无符号限制的实数</strong> <span class="math">v_j\in\mathbb{R}\ (j=1,\dots,\ell)</span>，使得
+        <div class="formula">w_0\boldsymbol{\nabla}f(\bar{\mathbf{x}})-\sum_{i\in I}w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})-\sum_{j=1}^\ell v_j\boldsymbol{\nabla}h_j(\bar{\mathbf{x}})=\mathbf{0}.</div>
+      </li>
+      <li><strong>定理 7.8（一般 K-T 条件，P43—45）：</strong>若进一步满足<strong>线性无关约束规范（LICQ）</strong>——起作用不等式梯度与全部等式梯度合并而成的向量组 <span class="math">\{\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})\ (i\in I),\ \boldsymbol{\nabla}h_j(\bar{\mathbf{x}})\ (j=1,\dots,\ell)\}</span> 线性无关，则必有 <span class="math">w_0&gt;0</span>，归一化后得（当全部 <span class="math">g_i</span> 可微时写成等价全约束式 7.8—7.10）：
+        <div class="formula">\begin{cases} \boldsymbol{\nabla}f(\bar{\mathbf{x}})-\displaystyle\sum_{i=1}^m w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})-\sum_{j=1}^\ell v_j\boldsymbol{\nabla}h_j(\bar{\mathbf{x}})=\mathbf{0}, & (7.8)\\ w_i\,g_i(\bar{\mathbf{x}})=0,\quad w_i\ge 0,\quad g_i(\bar{\mathbf{x}})\ge 0,\quad i=1,\dots,m, & (7.9\text{—}7.10)\\ h_j(\bar{\mathbf{x}})=0,\quad v_j\in\mathbb{R}\text{（无符号限制）},\quad j=1,\dots,\ell. \end{cases}</div>
+      </li>
+    </ul>
+  </div>
+
+  <p><strong>为什么不等式乘子要求 <span class="math">w_i\ge 0</span>，而等式乘子 <span class="math">v_j</span> 可正可负可零？</strong>把一条等式约束 <span class="math">h_j(\mathbf{x})=0</span> 拆成两条不等式约束 <span class="math">h_j(\mathbf{x})\ge 0</span>（乘子 <span class="math">w_j^+\ge 0</span>）与 <span class="math">-h_j(\mathbf{x})\ge 0</span>（乘子 <span class="math">w_j^-\ge 0</span>）就一目了然：合起来正好是 <span class="math">-(w_j^+-w_j^-)\boldsymbol{\nabla}h_j(\bar{\mathbf{x}})</span>，令 <span class="math">v_j=w_j^+-w_j^-</span>，两个非负数之差可以取遍一切实数！这也解释了为什么在写等式项时写 <span class="math">-v_j\boldsymbol{\nabla}h_j</span> 或 <span class="math">+v_j\boldsymbol{\nabla}h_j</span> <strong>完全等价</strong>（仅差一个符号定义，不影响 <span class="math">\mathbf{x}</span> 的解）。</p>
+
+  <h3>广义 Lagrange 函数紧凑表达（PDF 第 46—47 页）</h3>
+  <p>构造<strong>广义 Lagrange 函数</strong>（其中 <span class="math">\mathbf{w}=(w_1,\dots,w_m)^{\mathsf T}\ge\mathbf{0}</span>、<span class="math">\mathbf{v}=(v_1,\dots,v_\ell)^{\mathsf T}\in\mathbb{R}^\ell</span> 统称 K-T 乘子或 Lagrange 乘子）：</p>
+  <div class="formula">L(\mathbf{x},\mathbf{w},\mathbf{v})=f(\mathbf{x})-\sum_{i=1}^m w_i g_i(\mathbf{x})-\sum_{j=1}^\ell v_j h_j(\mathbf{x}).</div>
+  <p>那么 K-T 梯度方程 (7.8) 就是对 <span class="math">\mathbf{x}</span> 求偏导归零：<strong><span class="math">\boldsymbol{\nabla}_{\mathbf{x}}L(\bar{\mathbf{x}},\bar{\mathbf{w}},\bar{\mathbf{v}})=\mathbf{0}</span></strong>，配合互补松弛 <span class="math">w_i g_i=0</span>、乘子非负 <span class="math">w_i\ge 0</span> 以及原问题可行性 <span class="math">g_i\ge 0,\ h_j=0</span>，就把约束最优性条件浓缩成了最经典的四行格式！</p>
+
+  <div class="errata-box">
+    <b>课件两处文字小笔误核查（PDF 第 42、48 页）</b>
+    <p>① 第 42 页“注”沿用了第 24 页文字，仍写“在定理 7.3 中……不等式约束问题”，在一般约束小节中应对应<strong>定理 7.7 → 定理 7.8</strong>；② 第 48 页定理 7.9 印作“设在问题（NLP1）中……<span class="math">h_j(\mathbf{x})</span> 是线性函数”，因包含等式约束，应为一般问题 <strong>(NLP)</strong>。</p>
+  </div>
+</section>
+
+<section id="convex-suff">
+  <h2><small>§5 · PDF 第 37、48 页</small>凸规划下 K-T 条件的充分性：何时一定全局最优？</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：定理 7.5、7.9 结论与证明</span><span class="badge src">PDF 第 37、48 页 · 复习单明确要求</span></div>
+  <p>前面全部定理（7.1—7.4、7.6—7.8）都是<strong>必要条件</strong>：对一般非凸问题，满足 K-T 条件的点可能是局部极小点、鞍点，甚至极大点（比如求 <span class="math">\min (-x^2)</span> 的边界点或驻点）。<strong>什么时候我们算完 K-T 条件，就可以拍板说“这个点绝对是全局最优解”？</strong>答案就是凸规划充分性定理！</p>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 7.5（不等式凸规划，P37）与 定理 7.9（一般凸规划，P48）</span><span class="badge key">重点掌握完整证明</span><span class="badge">补充板书证明</span></div>
+    <p><strong>条件（务必逐条核对凹凸方向！）：</strong>考虑一般约束问题 (NLP)：</p>
+    <ol class="step-list">
+      <li>目标函数 <span class="math">f(\mathbf{x})</span> 是<strong>凸函数</strong>；</li>
+      <li>不等式约束写成 <span class="math">g_i(\mathbf{x})\ge 0</span> 时，每个 <span class="math">g_i(\mathbf{x})</span> 都是<strong>凹函数</strong>（<em>等价说法：</em>若写成 <span class="math">\tilde{g}_i(\mathbf{x})\le 0</span>，则要求每个 <span class="math">\tilde{g}_i(\mathbf{x})</span> 都是<strong>凸函数</strong>！例如 <span class="math">x_1^2+x_2^2-5\le 0</span> 是凸函数，改写成 <span class="math">5-x_1^2-x_2^2\ge 0</span> 就是凹函数）；</li>
+      <li>等式约束 <span class="math">h_j(\mathbf{x})=0</span> 中，每个 <span class="math">h_j(\mathbf{x})</span> 都是<strong>线性（仿射）函数</strong>（<span class="math">h_j(\mathbf{x})=\mathbf{a}_j^{\mathsf T}\mathbf{x}-b_j</span>）；</li>
+      <li>点 <span class="math">\bar{\mathbf{x}}\in S</span> 可行，在 <span class="math">\bar{\mathbf{x}}</span> 处满足可微/连续假设，且<strong>K-T 条件成立</strong>（注意：充分性<strong>不需要</strong>额外验证 LICQ！只要存在合法的 <span class="math">w_i\ge 0,\ v_j\in\mathbb{R}</span> 满足 K-T 方程就够了！）。</li>
+    </ol>
+    <p><strong>结论：</strong><span class="math">\bar{\mathbf{x}}</span> 必为问题的<strong>全局最优解</strong>（对一切 <span class="math">\mathbf{x}\in S</span> 都有 <span class="math">f(\mathbf{x})\ge f(\bar{\mathbf{x}})</span>）。</p>
+
+    <details open>
+      <summary>完整零跳步板书证明（补充证明，对照陈宝林 p.245 &amp; p.254 —— 仅 4 步，考场证明题高频得分点）</summary>
+      <ol class="step-list">
+        <li><strong>目标：</strong>任取可行域中的任意一点 <span class="math">\mathbf{x}\in S</span>（因此满足 <span class="math">g_i(\mathbf{x})\ge 0,\ h_j(\mathbf{x})=0</span>），我们要证 <span class="math">f(\mathbf{x})-f(\bar{\mathbf{x}})\ge 0</span>。</li>
+        <li><strong>第一步（用 <span class="math">f</span> 的凸性把函数差放缩成线性内积）：</strong>回顾<a href="chapter02.html">第 02 章</a>凸函数一阶特征——凸函数图像总在切平面上方，故
+          <div class="formula">f(\mathbf{x})-f(\bar{\mathbf{x}})\ge \boldsymbol{\nabla}f(\bar{\mathbf{x}})^{\mathsf T}(\mathbf{x}-\bar{\mathbf{x}}).</div>
+        </li>
+        <li><strong>第二步（代入 K-T 梯度等式）：</strong>因为在 <span class="math">\bar{\mathbf{x}}</span> 处 K-T 条件成立，有 <span class="math">\boldsymbol{\nabla}f(\bar{\mathbf{x}})=\sum_{i\in I}w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})+\sum_{j=1}^\ell v_j\boldsymbol{\nabla}h_j(\bar{\mathbf{x}})</span>（其中 <span class="math">w_i\ge 0</span>）。把右边整体代入第一步右侧：
+          <div class="formula">f(\mathbf{x})-f(\bar{\mathbf{x}})\ge \sum_{i\in I}w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}(\mathbf{x}-\bar{\mathbf{x}})+\sum_{j=1}^\ell v_j\boldsymbol{\nabla}h_j(\bar{\mathbf{x}})^{\mathsf T}(\mathbf{x}-\bar{\mathbf{x}}).</div>
+        </li>
+        <li><strong>第三步（分别处理凹不等式与线性等式）：</strong>
+          <ul>
+            <li>对每个起作用约束 <span class="math">i\in I</span>：因为 <span class="math">g_i</span> 是<strong>凹函数</strong>，其图像总在切平面下方，即 <span class="math">g_i(\mathbf{x})\le g_i(\bar{\mathbf{x}})+\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}(\mathbf{x}-\bar{\mathbf{x}})</span>。移项并代入 <span class="math">g_i(\bar{\mathbf{x}})=0</span> 与 <span class="math">g_i(\mathbf{x})\ge 0</span>，得：
+              <div class="formula">\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}(\mathbf{x}-\bar{\mathbf{x}})\ge g_i(\mathbf{x})-g_i(\bar{\mathbf{x}})=g_i(\mathbf{x})\ge 0.</div>
+              再乘以非负数 <span class="math">w_i\ge 0</span>，每一项都有 <span class="math">w_i\boldsymbol{\nabla}g_i(\bar{\mathbf{x}})^{\mathsf T}(\mathbf{x}-\bar{\mathbf{x}})\ge 0</span>！
+            </li>
+            <li>对每个线性等式 <span class="math">h_j(\mathbf{x})=\mathbf{a}_j^{\mathsf T}\mathbf{x}-b_j</span>：梯度恒为常向量 <span class="math">\boldsymbol{\nabla}h_j=\mathbf{a}_j</span>，故
+              <div class="formula">\boldsymbol{\nabla}h_j(\bar{\mathbf{x}})^{\mathsf T}(\mathbf{x}-\bar{\mathbf{x}})=\mathbf{a}_j^{\mathsf T}\mathbf{x}-\mathbf{a}_j^{\mathsf T}\bar{\mathbf{x}}=h_j(\mathbf{x})-h_j(\bar{\mathbf{x}})=0-0=0!</div>
+              无论 <span class="math">v_j</span> 是正还是负，乘以 0 统统归零！
+            </li>
+          </ul>
+        </li>
+        <li><strong>第四步（收尾）：</strong>把上述两类非负/零项代回第二步，立得 <span class="math">f(\mathbf{x})-f(\bar{\mathbf{x}})\ge 0+0=0</span>。因 <span class="math">\mathbf{x}\in S</span> 任意，故 <span class="math">\bar{\mathbf{x}}</span> 是<strong>全局最优解</strong>，证毕！（当没有等式约束时，即自动退化为定理 7.5。）</li>
+      </ol>
+    </details>
+  </div>
+
+  <p><strong>为什么等式约束 <span class="math">h_j(\mathbf{x})=0</span> 必须是线性的？</strong>如果 <span class="math">h(\mathbf{x})</span> 非线性（例如圆周 <span class="math">h(\mathbf{x})=x_1^2+x_2^2-1=0</span>），在第三步中 <span class="math">\boldsymbol{\nabla}h^{\mathsf T}(\mathbf{x}-\bar{\mathbf{x}})</span> 不再等于 0，而且因为 <span class="math">v_j</span> 可正可负，它既可以是正也可以是负，根本无法控制不等号方向！几何上，圆周 <span class="math">x_1^2+x_2^2=1</span> 甚至不是凸集——在圆周上求 <span class="math">\min x_1</span>，最右点 <span class="math">(1,0)^{\mathsf T}</span>（<strong>全局极大值</strong>！）和最左点 <span class="math">(-1,0)^{\mathsf T}</span>（全局极小值）都满足 K-T 条件！</p>
+</section>
+
+<section id="exam-playbook">
+  <h2><small>§6 · 考场实战与复习闭环</small>两类真题标准解题框架、小结与自测</h2>
+
+  <h3>6.1 期末 4/4 真题的两类核心题型答题模板</h3>
+  <div class="table-wrap"><table class="kkt-table">
+    <thead><tr><th>题型与真题样例</th><th>考场零丢分标准步骤</th></tr></thead>
+    <tbody>
+      <tr><td><strong>题型一：给定点验证型</strong><br>（E22S2 三、E23S1 五、课件原例 1/2）</td><td>① <strong>查可行性</strong>（代入所有约束，若不满足直接否决）；② <strong>列积极/非积极约束</strong>（标清 <span class="math">I</span>，非积极约束乘子自动为 0）；③ <strong>统一符号写方程</strong>（全改 <span class="math">g_i\ge 0</span> 用减号，或 <span class="math">\le 0</span> 用加号）；④ <strong>解乘子</strong>（K-T 要求 <span class="math">w_i\ge 0</span>；F-J 要求 <span class="math">w_0,w_i\ge 0</span> 不全为零）；⑤ <strong>若题目追问最优性</strong>，核对“<span class="math">f</span> 凸、<span class="math">g_i\ge 0</span> 为凹、<span class="math">h_j</span> 线性”，引用定理 7.5 / 7.9 断言全局最优！</td></tr>
+      <tr><td><strong>题型二：未知点求解型</strong><br>（E22S1 五、E23S2 四、课件原例 3）</td><td>① <strong>先把所有不等式统一写成 <span class="math">g_i(\mathbf{x})\ge 0</span></strong>；② 写出完整 K-T 条件（梯度零 + 互补松弛 + <span class="math">w_i\ge 0</span> + 可行性）；③ <strong>按 <span class="math">w_i=0</span> 与 <span class="math">w_i&gt;0</span>（即 <span class="math">g_i=0</span>）组合逐一分类讨论</strong>（<span class="math">m</span> 条不等式共 <span class="math">2^m</span> 种情形）；④ 对每组解检查“是否可行”与“是否所有 <span class="math">w_i\ge 0</span>”，筛除非法解；⑤ 若为凸规划直接由定理 7.5/7.9 得出全局最优解与最优值。</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="example-box">
+    <div class="box-title"><span>原创实战演练（对标 E23S2 四：混合 <span class="math">\le</span> 与 <span class="math">\ge</span> 约束求解 K-T 点与最优值）</span><span class="badge key">强烈建议遮答手算</span></div>
+    <p><strong>题目：</strong>求解非线性规划 <span class="math">\min\ f(\mathbf{x})=(x_1-4)^2+(x_2-1)^2</span>，s.t. <span class="math">x_1^2+x_2^2\le 5</span>，<span class="math">-x_1+x_2+1\ge 0</span>。(1) 写出 K-T 条件；(2) 求全部 K-T 点、全局最优解和最优值。</p>
+    <details>
+      <summary>展开完整分步解答（已用符号计算精确验算）</summary>
+      <ol class="step-list">
+        <li><strong>第一步（统一不等式方向为 <span class="math">\ge 0</span>）：</strong>令 <span class="math">g_1(\mathbf{x})=5-x_1^2-x_2^2\ge 0</span>，<span class="math">g_2(\mathbf{x})=-x_1+x_2+1\ge 0</span>。算梯度：<span class="math">\boldsymbol{\nabla}f=(2x_1-8,2x_2-2)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_1=(-2x_1,-2x_2)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g_2=(-1,1)^{\mathsf T}</span>。</li>
+        <li><strong>第二步（写完整 K-T 条件，全部用减号）：</strong>
+          <div class="formula">\begin{cases} 2x_1-8+2w_1 x_1+w_2=0,\qquad 2x_2-2+2w_1 x_2-w_2=0,\\ w_1(5-x_1^2-x_2^2)=0,\qquad w_2(-x_1+x_2+1)=0,\\ w_1\ge 0,\; w_2\ge 0,\; 5-x_1^2-x_2^2\ge 0,\; -x_1+x_2+1\ge 0. \end{cases}</div>
+        </li>
+        <li><strong>第三步（按 4 种互补松弛情形逐一排查）：</strong>
+          <ul>
+            <li><strong>情形 1（<span class="math">w_1=0,\ w_2=0</span>）：</strong>梯度方程得 <span class="math">(x_1,x_2)=(4,1)</span>，但 <span class="math">g_1(4,1)=5-17=-12&lt;0</span>，<strong>不可行，舍去</strong>。</li>
+            <li><strong>情形 2（<span class="math">w_1&gt;0,\ w_2=0</span>，必有 <span class="math">x_1^2+x_2^2=5</span>）：</strong>梯度方程为 <span class="math">(1+w_1)x_1=4,\ (1+w_1)x_2=1</span>。因为 <span class="math">1+w_1&gt;1&gt;0</span>，必有 <span class="math">x_1=4x_2&gt;0</span>。代入圆方程得 <span class="math">17x_2^2=5\implies x_2=\sqrt{5/17}\approx 0.542,\ x_1=4\sqrt{5/17}\approx 2.169</span>。检验第二约束：<span class="math">g_2=-x_1+x_2+1=1-3\sqrt{5/17}\approx -0.627&lt;0</span>，<strong>不可行，舍去</strong>。</li>
+            <li><strong>情形 3（<span class="math">w_1=0,\ w_2&gt;0</span>，必有 <span class="math">x_2=x_1-1</span>）：</strong>梯度两式相加消去 <span class="math">w_2</span> 得 <span class="math">2x_1+2x_2=10\implies x_1+x_2=5</span>，联立 <span class="math">x_2=x_1-1</span> 得 <span class="math">(x_1,x_2)=(3,2),\ w_2=2</span>。检验第一约束：<span class="math">g_1(3,2)=5-9-4=-8&lt;0</span>，<strong>不可行，舍去</strong>。</li>
+            <li><strong>情形 4（<span class="math">w_1&gt;0,\ w_2&gt;0</span>，必有 <span class="math">x_1^2+x_2^2=5</span> 且 <span class="math">x_2=x_1-1</span>）：</strong>代入圆方程得 <span class="math">x_1^2+(x_1-1)^2=5\implies x_1^2-x_1-2=0\implies (x_1-2)(x_1+1)=0</span>，产生两个交点：
+              <ul>
+                <li>交点 A：<span class="math">(x_1,x_2)=(-1,-2)</span>。梯度两式相加得 <span class="math">(2+2w_1)(-3)=10-0\text{（展开：}-2-8-2w_1-4-2-4w_1=0\implies -16-6w_1=0\text{）}\implies w_1=-\frac{8}{3}&lt;0</span>，<strong>违反 <span class="math">w_1\ge 0</span>，舍去</strong>！</li>
+                <li>交点 B：<span class="math">(x_1,x_2)=(2,1)</span>。代入梯度方程：<span class="math">4w_1+w_2=4</span> 与 <span class="math">2w_1-w_2=0</span>，两式相加得 <span class="math">6w_1=4\implies w_1=\frac{2}{3}&gt;0,\ w_2=\frac{4}{3}&gt;0</span>，全部条件满足！</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><strong>第四步（凸性充分性定结论）：</strong><span class="math">f</span> 的 Hessian 为 <span class="math">2\mathrm{I}_2</span> 正定（严格凸）；<span class="math">g_1=5-x_1^2-x_2^2</span> 的 Hessian 为 <span class="math">-2\mathrm{I}_2</span> 负定（凹）；<span class="math">g_2</span> 线性（也是凹）。由<strong>定理 7.5</strong>，唯一 K-T 点 <span class="math">\mathbf{x}^*=(2,1)^{\mathsf T}</span> 就是<strong>全局最优解</strong>，最优值为 <span class="math">f(2,1)=(2-4)^2+(1-1)^2=4</span>！</li>
+      </ol>
+    </details>
+  </div>
+
+  <h3>6.2 本章定理全景总结（PDF 第 13—48 页逻辑链）</h3>
+  <div class="table-wrap"><table class="kkt-table">
+    <thead><tr><th>定理</th><th>适用问题</th><th>关键附加条件</th><th>核心结论（记 <span class="math">g_i\ge 0</span>）</th><th>性质</th></tr></thead>
+    <tbody>
+      <tr><td><strong>定理 7.1</strong>（P13）</td><td>一般 (NLP)</td><td><span class="math">f</span> 可微</td><td><span class="math">F_0\cap D=\varnothing</span></td><td>必要</td></tr>
+      <tr><td><strong>定理 7.2</strong>（P19）</td><td>不等式 (NLP1)</td><td><span class="math">f,g_i\ (i\in I)</span> 可微，<span class="math">g_i\ (i\notin I)</span> 连续</td><td><span class="math">F_0\cap G_0=\varnothing</span>（因 <span class="math">G_0\subset D</span>）</td><td>必要</td></tr>
+      <tr><td><strong>定理 7.3</strong>（P20）</td><td>不等式 (NLP1)</td><td>同 7.2（由 Gordan 择一性）</td><td>F-J：<span class="math">w_0\boldsymbol{\nabla}f-\sum_{i\in I}w_i\boldsymbol{\nabla}g_i=\mathbf{0}</span>，<span class="math">w_0,w_i\ge 0</span> 不全零</td><td>必要</td></tr>
+      <tr><td><strong>定理 7.4</strong>（P27）</td><td>不等式 (NLP1)</td><td>再加 LICQ：<span class="math">\{\boldsymbol{\nabla}g_i\}_{i\in I}</span> 线性无关</td><td>K-T：<span class="math">\boldsymbol{\nabla}f-\sum_{i=1}^m w_i\boldsymbol{\nabla}g_i=\mathbf{0},\ w_i g_i=0,\ w_i\ge 0</span></td><td>必要</td></tr>
+      <tr><td><strong>定理 7.5</strong>（P37）</td><td>不等式凸规划</td><td><span class="math">f</span> 凸、<span class="math">g_i</span> 凹、K-T 成立（免 LICQ）</td><td><span class="math">\bar{\mathbf{x}}</span> 是<strong>全局最优解</strong></td><td>充分</td></tr>
+      <tr><td><strong>定理 7.6—7.8</strong>（P40—45）</td><td>一般 (NLP)</td><td>含等式 <span class="math">h_j=0</span>；7.8 要求全体起作用与等式梯度线性无关</td><td><span class="math">\boldsymbol{\nabla}_{\mathbf{x}}L=\mathbf{0}</span>，<span class="math">w_i g_i=0</span>，<span class="math">w_i\ge 0</span>，<span class="math">v_j\in\mathbb{R}</span></td><td>必要</td></tr>
+      <tr><td><strong>定理 7.9</strong>（P48）</td><td>一般凸规划</td><td><span class="math">f</span> 凸、<span class="math">g_i</span> 凹、<span class="math">h_j</span> 线性、K-T 成立</td><td><span class="math">\bar{\mathbf{x}}</span> 是<strong>全局最优解</strong></td><td>充分</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>6.3 互动自测（点击查看数学依据）</h3>
+
+  <div class="quiz">
+    <p><strong>自测 1：</strong>某极小化问题含不等式约束 <span class="math">g_1(\mathbf{x})=x_1+x_2-6\le 0</span> 与 <span class="math">g_2(\mathbf{x})=x_1\ge 0</span>，在点 <span class="math">\bar{\mathbf{x}}=(2,4)^{\mathsf T}</span> 处，K-T 梯度方程的正确符号与有效项是？</p>
+    <button type="button" data-feedback="正确！点 (2,4) 处 g₁=0 起作用、g₂=2>0 不起作用（故 w₂=0 消失）；因为 g₁ 写成 ≤ 0 形式，其梯度指向可行域外部，故用加号 ∇f + w₁∇g₁ = 0（w₁ ≥ 0）。">A. <span class="math">\boldsymbol{\nabla}f+w_1\boldsymbol{\nabla}g_1=\mathbf{0}\ (w_1\ge 0)</span></button>
+    <button type="button" data-feedback="符号反了！g₁ 写成 ≤ 0 形式，∇g₁ 指向可行域外部，若用减号则等价于要求 w₁ ≤ 0，违背非负约定。应先改写成 6−x₁−x₂ ≥ 0 再用减号，或直接对 ≤ 0 约束用加号。">B. <span class="math">\boldsymbol{\nabla}f-w_1\boldsymbol{\nabla}g_1=\mathbf{0}\ (w_1\ge 0)</span></button>
+    <button type="button" data-feedback="错在两点：g₂=2>0 是非积极约束，互补松弛强制 w₂=0；且 g₁ 是 ≤ 0 形式应取加号。">C. <span class="math">\boldsymbol{\nabla}f-w_1\boldsymbol{\nabla}g_1-w_2\boldsymbol{\nabla}g_2=\mathbf{0}\ (w_1,w_2\ge 0)</span></button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>自测 2：</strong>关于 F-J 条件与 K-T 条件的关系，下列说法哪一项<strong>完全正确</strong>？</p>
+    <button type="button" data-feedback="错误！恰恰相反：任何 K-T 点取 w₀=1 就是 F-J 点；但当 LICQ 失效时，局部甚至全局最优点可能是 w₀=0 的 F-J 点，却不是 K-T 点（如 §3.2 尖点反例）。">A. 任何局部最优解一定是 K-T 点，但不一定是 F-J 点</button>
+    <button type="button" data-feedback="正确！K-T 点把 w₀ 固定为 1，自然满足 F-J 条件；反过来只有当起作用约束梯度满足线性无关等约束规范（排除 w₀=0 退化）时，局部最优解才必为 K-T 点。">B. 任何 K-T 点都是 F-J 点；但存在满足 F-J 条件（w₀=0）却不是 K-T 点的全局最优解</button>
+    <button type="button" data-feedback="错误！在定理 7.5/7.9 凸规划充分性中，根本不需要验证 LICQ，只要 K-T 条件本身有解即可保证全局最优。">C. 即使在凸规划里，也要先验证 LICQ 才能说明 K-T 点是全局最优解</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>自测 3：</strong>在问题 <span class="math">\min\ (x_1-1)^2+(x_2-1)^2</span> s.t. <span class="math">x_1^2+x_2^2-4=0</span> 中，能否直接用定理 7.9 断言某个 K-T 点一定是全局最优解？</p>
+    <button type="button" data-feedback="不能！定理 7.9 要求等式约束 h(x)=0 必须是线性函数；这里 x₁²+x₂²−4=0 是非线性圆周（非凸集），实际上远端最差点 (−√2,−√2) 和近端最优点 (√2,√2) 都满足 K-T 条件！">A. 可以，因为目标函数严格凸且左端是凸函数</button>
+    <button type="button" data-feedback="完全正确！定理 7.9 明确要求等式约束 h_j(x) 为线性函数。非线性等式约束下可行域一般不是凸集，极大点与极小点都可能满足 K-T 条件，必须逐点比较函数值才能定全局最优。">B. 不能，因为等式约束非线性，不满足定理 7.9 的线性等式条件</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>自测 4：</strong>在一般约束 K-T 条件中，算得某候选点对应等式约束乘子 <span class="math">v_1=-5</span>、不等式约束（<span class="math">g_1\ge 0</span>）乘子 <span class="math">w_1=2</span>，该点能通过乘子符号检验吗？</p>
+    <button type="button" data-feedback="正确！等式约束乘子 v₁ 无符号限制，取 −5 完全合法；不等式约束乘子 w₁=2 ≥ 0 合法。只要原可行性与互补松弛也成立，该点就是合法 K-T 点。">A. 能通过：等式乘子 v₁ 可正可负，不等式乘子 w₁ ≥ 0 合法</button>
+    <button type="button" data-feedback="错误！只有不等式约束的乘子要求 wᵢ ≥ 0，等式约束乘子 vⱼ 可以取任意实数（因为 hⱼ=0 等价于 hⱼ≥0 与 −hⱼ≥0 的差）。">B. 不能通过：所有乘子都必须非负</button>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <p class="source">页码以 PDF 从封面起计数为准。<span class="source-local">原课件：约束优化问题的最优性条件（工优）<small>（本地参考资料）</small></span></p>
+  <nav class="bottom-nav" aria-label="课程导航">
+    <a href="chapter07.html">← 上一章：线性规划对偶与对偶单纯形法</a>
+    <a href="../index.html">课程目录</a>
+    <a href="#start">回到本章开头 ↑</a>
+  </nav>
+</section>
+
+</main>
+</div>
+</body>
+</html>

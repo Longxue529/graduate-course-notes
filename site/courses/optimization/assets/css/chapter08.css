@@ -1,0 +1,255 @@
+body.kkt-chapter {
+  font-family: Cambria, Georgia, "Microsoft YaHei", "PingFang SC", serif;
+}
+
+.kkt-chapter .formula {
+  padding: 29px 12px 10px;
+}
+
+.kkt-chapter .katex-display > .katex {
+  min-width: max-content;
+}
+
+.kkt-chapter main,
+.kkt-chapter section,
+.kkt-chapter details,
+.kkt-chapter figure {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.kkt-chapter .table-wrap {
+  position: relative;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 18px 0;
+}
+
+.kkt-chapter table.kkt-table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 15px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.kkt-chapter table.kkt-table th,
+.kkt-chapter table.kkt-table td {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.kkt-chapter table.kkt-table thead th {
+  background: var(--soft);
+  font-weight: 600;
+}
+
+.kkt-chapter .theorem-box,
+.kkt-chapter .example-box,
+.kkt-chapter .errata-box {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin: 22px 0;
+}
+
+.kkt-chapter .theorem-box {
+  border-left: 4px solid var(--accent);
+}
+
+.kkt-chapter .example-box {
+  border-left: 4px solid var(--warm);
+}
+
+.kkt-chapter .errata-box {
+  border-left: 4px solid #b45309;
+  background: color-mix(in srgb, var(--soft) 55%, var(--paper));
+}
+
+.kkt-chapter .box-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.kkt-chapter .step-list {
+  padding-left: 20px;
+  margin: 10px 0;
+}
+
+.kkt-chapter .step-list > li {
+  margin: 10px 0;
+}
+
+/* Interactive KKT Geometry & Normal Cone Lab */
+.kkt-lab {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin: 24px 0;
+}
+
+.kkt-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin: 0 0 14px;
+}
+
+.kkt-presets button {
+  padding: 6px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.kkt-presets button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.kkt-lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.kkt-canvas-wrap {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.kkt-canvas-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.kkt-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kkt-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--soft);
+  border-radius: 9px;
+}
+
+.kkt-sliders label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kkt-sliders output {
+  float: right;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.kkt-sliders input[type="range"] {
+  width: 100%;
+  margin-top: 6px;
+  accent-color: var(--accent);
+}
+
+.kkt-readout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kkt-metric {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.kkt-metric b {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.kkt-metric.ok b {
+  color: var(--accent);
+}
+
+.kkt-metric.warn b {
+  color: var(--warm);
+}
+
+.kkt-status {
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: var(--soft);
+  border-left: 3px solid var(--accent);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.kkt-status.degen {
+  border-left-color: var(--warm);
+}
+
+.kkt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.kkt-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kkt-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+@media (max-width: 820px) {
+  .kkt-lab-grid {
+    grid-template-columns: 1fr;
+  }
+  .kkt-lab,
+  .kkt-chapter .theorem-box,
+  .kkt-chapter .example-box {
+    padding: 15px 14px;
+  }
+}
