@@ -603,7 +603,7 @@
   }
 
   // Unified multi-protocol streaming caller (OpenAI Chat / OpenAI Responses / Anthropic Messages)
-  async function streamCompletion({ cfg, systemPrompt, history, onChunk, signal }) {
+  async function streamCompletion({ cfg, systemPrompt, history, sessionId, onChunk, signal }) {
     const base = normalizeBaseUrl(cfg.baseUrl);
     if (!base) throw new Error('请先在「⚙ API 设置」中填写 Base URL。');
     const model = String(cfg.model || '').trim();
@@ -618,6 +618,15 @@
 
     let endpoint = '';
     const headers = { 'Content-Type': 'application/json' };
+    if (
+      sessionId &&
+      (String(cfg.preset || '').startsWith('opencode-go') ||
+        base.includes('opencode.ai') ||
+        base.includes('opencode-go') ||
+        base.includes('/inference/go/'))
+    ) {
+      headers['x-opencode-session'] = sessionId;
+    }
     let bodyObj = {};
 
     if (proto === 'anthropic-messages') {
@@ -775,6 +784,21 @@
     const meta = detectCourseMeta();
     const historyKey = `gcn-ai-chat:${meta.chapterKey}`;
     const promptKey = `gcn-ai-prompt:${meta.chapterKey}`;
+    const sessionKey = `gcn-ai-session:${meta.chapterKey}`;
+
+    function makeSessionId() {
+      const rand = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+        : Math.random().toString(36).slice(2, 14) + Date.now().toString(36);
+      const safeSlug = meta.chapterKey.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 28);
+      return `ses_gcn_${safeSlug}_${rand}`;
+    }
+
+    let sessionId = safeStorage.get(sessionKey, null);
+    if (typeof sessionId !== 'string' || !sessionId.trim()) {
+      sessionId = makeSessionId();
+      safeStorage.set(sessionKey, sessionId);
+    }
 
     const defaultCfg = {
       preset: 'opencode-go',
@@ -1254,6 +1278,7 @@
           cfg,
           systemPrompt: currentSystemPrompt,
           history: historyPayload,
+          sessionId,
           signal: activeAbort.signal,
           onChunk: ({ content, reasoning }) => {
             assistantMsg.content = content;
@@ -1307,6 +1332,8 @@
       if (activeAbort) activeAbort.abort();
       messages = [];
       safeStorage.del(historyKey);
+      sessionId = makeSessionId();
+      safeStorage.set(sessionKey, sessionId);
       renderMessages();
     });
 
@@ -1428,6 +1455,7 @@
           cfg,
           systemPrompt: '只回复两个字：连通。',
           history: [{ role: 'user', content: '测试连接' }],
+          sessionId,
           onChunk: ({ content }) => { preview = content; }
         });
         refs.cfgMsg.innerHTML = `<div class="ait-alert ok">连接成功！模型响应：${escapeHtml(preview.slice(0, 80) || 'OK')}</div>`;
