@@ -27,13 +27,14 @@
 
   const CFG_KEY = 'gcn-ai-tutor-config-v1';
   const UI_KEY = 'gcn-ai-tutor-ui-v1';
-  const OPENCODE_MODELS_URL = 'https://opencode.ai/inference/go/v1/models';
+  const WORKER_ORIGIN = 'https://opencode-go-cors-proxy.pixel-pet-longxue.workers.dev';
+  const OPENCODE_MODELS_URL = `${WORKER_ORIGIN}/inference/go/v1/models`;
 
   const PRESETS = {
     'opencode-go': {
-      name: 'OpenCode Go（官方 OpenAI 兼容 · 推荐）',
+      name: 'OpenCode Go（专属 Worker 反代 · 推荐全设备直连）',
       protocol: 'openai-chat',
-      baseUrl: 'https://opencode.ai/inference/go/openai/v1',
+      baseUrl: `${WORKER_ORIGIN}/inference/go/openai/v1`,
       model: 'deepseek-v4.1-flash',
       models: [
         { id: 'deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash (OpenAI Chat)', proto: 'openai-chat', path: '/inference/go/openai/v1' },
@@ -48,10 +49,23 @@
         { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (Anthropic)', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' },
         { id: 'qwen4-max', label: 'Qwen4 Max (Anthropic)', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' }
       ],
-      hint: '预留 OpenCode Go 官方接口。注：若浏览器报 CORS 跨域拦截，请一键切到“本地代理”预设或填写你的 Cloudflare Worker 反代地址。'
+      hint: '已接入你的专属 Cloudflare Worker 反代（不保存 Key、仅限本站与本地来源、流式直通 opencode.ai），填入你的 OpenCode Go API Key 即可在电脑/手机直接问答！'
+    },
+    'opencode-go-anthropic': {
+      name: 'OpenCode Go（专属 Worker · Anthropic 协议）',
+      protocol: 'anthropic-messages',
+      baseUrl: `${WORKER_ORIGIN}/inference/go/anthropic/v1`,
+      model: 'claude-haiku-5-5',
+      models: [
+        { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' },
+        { id: 'qwen4-max', label: 'Qwen4 Max', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' },
+        { id: 'qwen3.8-max', label: 'Qwen3.8 Max', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' },
+        { id: 'minimax-m3', label: 'MiniMax M3', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' }
+      ],
+      hint: '通过专属 Worker 反代调用 OpenCode Go 的 Anthropic /messages 模型（支持 Claude / Qwen4 Max / MiniMax M3）。'
     },
     'opencode-go-proxy': {
-      name: 'OpenCode Go（本地代理 127.0.0.1:8787 · 免 CORS）',
+      name: 'OpenCode Go（本地代理 127.0.0.1:8787 · 备用）',
       protocol: 'openai-chat',
       baseUrl: 'http://127.0.0.1:8787/inference/go/openai/v1',
       model: 'deepseek-v4.1-flash',
@@ -65,20 +79,7 @@
         { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5 (Anthropic)', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' },
         { id: 'qwen4-max', label: 'Qwen4 Max (Anthropic)', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' }
       ],
-      hint: '配合仓库 tools/opencode_go_proxy.py 使用，本机零依赖转发到 opencode.ai 并自动添加 CORS 头。'
-    },
-    'opencode-go-anthropic': {
-      name: 'OpenCode Go（Anthropic 协议）',
-      protocol: 'anthropic-messages',
-      baseUrl: 'https://opencode.ai/inference/go/anthropic/v1',
-      model: 'claude-haiku-5-5',
-      models: [
-        { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' },
-        { id: 'qwen4-max', label: 'Qwen4 Max', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' },
-        { id: 'qwen3.8-max', label: 'Qwen3.8 Max', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' },
-        { id: 'minimax-m3', label: 'MiniMax M3', proto: 'anthropic-messages', path: '/inference/go/anthropic/v1' }
-      ],
-      hint: '适用于 OpenCode Go 目录下使用 Anthropic /messages 协议的模型。'
+      hint: '离线/备用方案：配合仓库 tools/opencode_go_proxy.py 使用本机零依赖转发。'
     },
     'openrouter': {
       name: 'OpenRouter（浏览器原生直连 CORS）',
@@ -785,6 +786,14 @@
       contextMode: 'standard'
     };
     const cfg = Object.assign({}, defaultCfg, safeStorage.get(CFG_KEY, {}));
+    // Auto-migrate earlier direct opencode.ai URL to deployed Cloudflare Worker proxy
+    if (cfg.baseUrl === 'https://opencode.ai/inference/go/openai/v1') {
+      cfg.baseUrl = `${WORKER_ORIGIN}/inference/go/openai/v1`;
+      safeStorage.set(CFG_KEY, cfg);
+    } else if (cfg.baseUrl === 'https://opencode.ai/inference/go/anthropic/v1') {
+      cfg.baseUrl = `${WORKER_ORIGIN}/inference/go/anthropic/v1`;
+      safeStorage.set(CFG_KEY, cfg);
+    }
     const uiState = Object.assign({ open: false, docked: true, width: 420 }, safeStorage.get(UI_KEY, {}));
     let messages = safeStorage.get(historyKey, []);
     if (!Array.isArray(messages)) messages = [];
