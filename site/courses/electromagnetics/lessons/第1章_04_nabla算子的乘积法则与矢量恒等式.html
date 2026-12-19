@@ -11,7 +11,7 @@
 .source-note{font-size:13px;color:var(--muted)}.neighbors{display:flex;gap:16px;justify-content:space-between;padding:24px 0;font-size:14px}.derivation{padding:16px 0;border-top:1px solid var(--line)}
 @media print{details:not([open])>*:not(summary){display:none}}
 </style>
-<link rel="stylesheet" href="../../../portal/reader.css"></head>
+<link rel="stylesheet" href="../../../portal/reader.css"><link rel="stylesheet" href="../../../portal/ai-tutor.css"></head>
 <body><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">高等电磁场</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回高等电磁场章节目录">← 课程目录</a>
   <div class="progress" aria-hidden="true"></div>
   <nav aria-label="本节目录"><strong>∇ 算子的乘积法则与矢量恒等式</strong><a href="#objectives">学习目标</a><a href="#start">01　算子作用于谁？</a><a href="#scalar">02　标量乘积的梯度</a><a href="#weighted">03　标量乘矢量的两条法则</a><a href="#experiment">04　三维交互：新增项从哪来</a><a href="#directional">05　先理解 (A·∇)B</a><a href="#divcross">06　叉积的散度</a><a href="#curlcross">07　叉积的旋度：四项从哪来</a><a href="#graddot">08　点积的梯度：四项配对</a><a href="#pitfalls">09　算子位置与课件的 c 下标</a><a href="#summary">10　六条公式与适用条件</a><a href="#practice">11　自测与完整答案</a><a href="#references">参考资料</a><small>高等电磁场 · 第一章 / 04<br>离线教学讲义</small></nav>
@@ -262,5 +262,5 @@
  ['weight-a','weight-b'].forEach(id=>$(id).addEventListener('input',draw));document.querySelectorAll('[data-wa]').forEach(el=>el.addEventListener('click',()=>{$('weight-a').value=el.dataset.wa;$('weight-b').value=el.dataset.wb;draw();}));draw();
 })();
 </script>
-</body>
+<script defer src="../../../portal/ai-tutor.js"></script></body>
 </html>

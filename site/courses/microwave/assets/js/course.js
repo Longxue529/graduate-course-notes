@@ -23,4 +23,5 @@ const links=[...document.querySelectorAll('nav a[href^="#"]')];
 function activeSection(){let chosen=links[0];for(const a of links){const section=document.querySelector(a.hash);if(section&&section.getBoundingClientRect().top<=155)chosen=a;}links.forEach(a=>a.classList.toggle('active',a===chosen));}
 addEventListener('scroll',activeSection,{passive:true});activeSection();
 function progress(){const el=$('progress');if(el){const max=document.documentElement.scrollHeight-innerHeight;el.style.width=(max>0?100*scrollY/max:100)+'%';}}addEventListener('scroll',progress,{passive:true});progress();
+if(!root.__AI_TUTOR_INIT__&&!document.querySelector('script[src*="ai-tutor.js"]')&&!$('catalog')){const l=document.createElement('link');l.rel='stylesheet';l.href='../assets/css/ai-tutor.css';document.head.appendChild(l);const s=document.createElement('script');s.defer=true;s.src='../assets/js/ai-tutor.js';document.body.appendChild(s);}
 })(typeof window==='undefined'?globalThis:window);
