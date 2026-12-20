@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>历年真题去重互动题库（全套 41 题） · 高等微波网络</title>
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script defer src="../assets/vendor/katex/katex.min.js"></script>
+<script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script defer src="../assets/js/course.js"></script>
+<style>
+.bank-toolbar{margin:20px 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--soft);display:flex;flex-direction:column;gap:12px}
+.bank-progress-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px}
+.bank-progress-bar{width:100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bank-progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#2a9d8f);transition:width .25s ease}
+.bank-filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.fchip{appearance:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer;transition:all .15s}
+.fchip:hover{border-color:var(--accent);color:var(--accent)}
+.fchip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.bank-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bank-select,.bank-search{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:13px}
+.bank-search{flex:1;min-width:170px}
+.bank-action{appearance:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:8px;cursor:pointer}
+.bank-action:hover{border-color:var(--accent);color:var(--accent)}
+.qcard{margin:14px 0;padding:15px 17px;border:1px solid var(--line);border-radius:13px;background:var(--paper);transition:border-color .18s,box-shadow .18s}
+.qcard.is-big{border-left:4px solid var(--accent)}
+.qcard.is-done{border-color:#2a9d8f;background:color-mix(in srgb,var(--paper) 94%,#2a9d8f 6%)}
+.qcard.is-weak{border-color:#d97706;border-left:4px solid #d97706}
+.qcard.hidden{display:none}
+.qcard-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.qcard-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qcard-num{font-weight:800;font-size:13.5px;color:#fff;background:var(--accent);padding:2px 9px;border-radius:6px}
+.qcard.is-big .qcard-num{background:#9a3412}
+.qcard-freq{font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;padding:1px 8px;border-radius:99px}
+.bank-hot{font-size:11.5px;font-weight:700;color:#b45309;background:#fff7ed;border:1px solid #fdba74;padding:1px 7px;border-radius:99px}
+.qcard-ref{font-size:12px;color:var(--accent);text-decoration:none;font-weight:600}
+.qcard-ref:hover{text-decoration:underline}
+.qcard-state{display:flex;gap:5px;flex-shrink:0}
+.state-btn{appearance:none;border:1px solid var(--line);background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;cursor:pointer}
+.state-btn:hover{border-color:var(--accent);color:var(--ink)}
+.qcard.is-done .state-btn[data-act="done"]{background:#15803d;border-color:#15803d;color:#fff}
+.qcard.is-weak .state-btn[data-act="weak"]{background:#d97706;border-color:#d97706;color:#fff}
+.qcard-body{font-size:15.2px;line-height:1.75;color:var(--ink)}
+.bank-fig{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:#ffffff;border:1px solid #dbe4ee;overflow-x:auto}
+.bank-fig .qfig{max-height:118px;width:auto;max-width:100%;display:block;margin:0 auto}
+.qcard-ans{margin:10px 0 0;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--soft)}
+.qcard-ans summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--accent);user-select:none}
+.qcard-ans-inner{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14.2px;line-height:1.72}
+.qcard-ans-inner p,.qcard-ans-inner ul,.qcard-ans-inner ol{margin:6px 0}
+.qcard-jump{font-size:12.5px;color:var(--muted);margin-top:8px!important}
+.bank-empty{display:none;padding:22px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);margin:14px 0}
+@media(max-width:680px){.qcard{padding:13px}.bank-toolbar{padding:13px}}
+</style>
+<link rel="stylesheet" href="../../../portal/reader.css"><link rel="stylesheet" href="../../../portal/ai-tutor.css"></head>
+<body><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">高等微波网络</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回高等微波网络章节目录">← 课程目录</a>
+<header>
+  <a class="brand" href="../index.html">μ / 微波网络 <small>交互式教材</small></a>
+  <span>全套真题题库 / 历年真题去重互动版（41 题）</span>
+  <button id="theme">切换主题</button>
+</header>
+<div class="reading-progress" id="progress"></div>
+<div class="layout">
+  <nav aria-label="题库导航">
+    <p class="eyebrow">EXAM BANK · 41 题去重</p>
+    <h3>历年真题去重互动题库</h3>
+    <a href="#start">刷题看板与筛选</a>
+    <a href="#part-short">一、概念与简答题（28 题）</a>
+    <a href="#part-big">二、证明·计算·综合大题（13 题）</a>
+    <a href="#part-errata">三、原印刷答案 4 处勘误速查</a>
+    <a href="chapter-24.html">→ 第 24 讲 · 期末总复习</a>
+    <a href="chapter-25.html">→ 第 25 讲 · 真题补充讲义</a>
+    <a href="../index.html">← 课程地图</a>
+  </nav>
+  <main>
+    <section class="hero" id="start">
+      <p class="eyebrow">高等微波网络 / 历年真题去重全套题库</p>
+      <h1>历年真题去重互动题库（全套 41 题）</h1>
+      <p class="lead">合并《高等微波网络试卷.pdf》（35 页历年试卷合集）与《高等微波网络试卷（照片整理版）.pdf》（3 页），彻底去重、清除水印并矢量重绘全部配图，共保留 <strong>28 道概念简答题 + 13 道证明/计算/综合大题</strong>。支持在线打卡、按专题/高频筛选、折叠解析核对，以及划选任意题目直接调用右侧 <strong>AI 助教</strong>分步讲题。</p>
+      <div class="objectives">
+        <h3>考前高效刷题法</h3>
+        <p>先勾选「★ 高频重点」把出现 ≥4 次和旧卷压轴题全部拿下（覆盖核心分值），再把不熟的题点 <strong>⚑ 薄弱</strong> 集中二刷；卡壳时直接用鼠标划选题目或解析中的公式，点 <strong>「✦ 立即解释」</strong> 让 AI 助教展开每一步代数变换。</p>
+      </div>
+      <div class="bank-toolbar" aria-label="刷题进度与筛选工具栏">
+        <div class="bank-progress-row">
+          <strong id="bank-progress-text">刷题进度：已掌握 0 / 41 题 · 薄弱标记 0 题</strong>
+          <span id="bank-visible-count" style="color:var(--muted)">当前显示 41 题</span>
+        </div>
+        <div class="bank-progress-bar"><div class="bank-progress-fill" id="bank-progress-fill"></div></div>
+        <div class="bank-filters" id="bank-filters">
+          <button type="button" class="fchip active" data-filter="all">全部 (41)</button>
+          <button type="button" class="fchip" data-filter="short">概念简答 (28)</button>
+          <button type="button" class="fchip" data-filter="big">证明/计算大题 (13)</button>
+          <button type="button" class="fchip" data-filter="hot">★ 高频重点</button>
+          <button type="button" class="fchip" data-filter="todo">未掌握</button>
+          <button type="button" class="fchip" data-filter="weak">⚑ 薄弱题</button>
+        </div>
+        <div class="bank-controls">
+          <select id="bank-topic" class="bank-select" aria-label="按专题筛选"><option value="all">全部专题（41）</option><option value="params">1. 网络参数·波导·最佳传输</option><option value="flow">2. 复杂网络·流图·衰减·环行器</option><option value="model">3. K/J 模型·奇偶模·模式匹配</option><option value="synth">4. 逼近理论·BW/Cheb 综合</option><option value="semi">5. 半集总短线·公比线·Kuroda</option><option value="cavity">6. 耦合腔·零点·阻抗匹配</option></select>
+          <input id="bank-search" class="bank-search" type="search" placeholder="搜索关键词（如 Chebyshev、环行器、Kuroda、自环）…">
+          <button type="button" class="bank-action" id="btn-expand-all">展开全部解析</button>
+          <button type="button" class="bank-action" id="btn-collapse-all">收起全部解析</button>
+          <button type="button" class="bank-action" id="btn-reset-state">重置打卡</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="bank-empty" id="bank-empty">当前筛选条件下没有匹配的题目，试试切换筛选标签或清空搜索词。</div>
+
+    <section id="part-short">
+      <p class="eyebrow">PART I / 概念与简答题（28 题）</p>
+      <h2>一、概念与简答题（去重后共 28 题）</h2>
+      <p>建议先口述或草稿纸写下核心结论与公式，再点击每题下方折叠条核对标准要点；完整推导可直达对应讲义章节。</p>
+      <article class="qcard is-short" id="s01" data-qid="s01" data-kind="short" data-topic="params" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 1</span>
+      <span class="qcard-freq">8 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#params-waveguide">精讲：第 24/25 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">写出双口网络对称、互易和无耗时，散射参数 \([S]\) 与传输参数 \([A]\) 的特性。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>散射矩阵 \([S]\) 判据：</strong></p>
+<ul>
+<li><strong>对称：</strong>\(S_{11}=S_{22}\)（若同时互易则 \(S_{12}=S_{21}\)）；</li>
+<li><strong>互易：</strong>\([S]^{\mathsf T}=[S]\)，即 \(S_{12}=S_{21}\)；</li>
+<li><strong>无耗：</strong>幺正性 \([S]^\dagger [S]=\mathrm{I}\)，展开为 \(|S_{11}|^2+|S_{21}|^2=1\)、\(|S_{12}|^2+|S_{22}|^2=1\) 及 \(S_{11}^*S_{12}+S_{21}^*S_{22}=0\)。</li>
+</ul>
+<p><strong>传输矩阵 \([A]\) 判据：</strong></p>
+<ul>
+<li><strong>对称：</strong>\(A_{11}=A_{22}\)；</li>
+<li><strong>互易：</strong>\(\det[A]=A_{11}A_{22}-A_{12}A_{21}=1\)；</li>
+<li><strong>无耗：</strong>\(A_{11},A_{22}\) 为<strong>实数</strong>，\(A_{12},A_{21}\) 为<strong>纯虚数</strong>。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#params-waveguide">第 24/25 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s02" data-qid="s02" data-kind="short" data-topic="params" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 2</span>
+      <span class="qcard-freq">2 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#params-waveguide">精讲：第 25 讲 §1 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">说明两端口网络 \([A]\) 参数中各个元素（\(A_{11},A_{12},A_{21},A_{22}\)）的物理意义。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>由 \(\begin{bmatrix}V_1\\I_1\end{bmatrix}=\begin{bmatrix}A_{11}&A_{12}\\A_{21}&A_{22}\end{bmatrix}\begin{bmatrix}V_2\\-I_2\end{bmatrix}\) 直接令端口 2 开路或短路读出：</p>
+<ul>
+<li>\(A_{11}=\left.\dfrac{V_1}{V_2}\right|_{I_2=0}\)：端口 2 开路时的<strong>开路转移电压比</strong>；</li>
+<li>\(A_{12}=\left.\dfrac{V_1}{-I_2}\right|_{V_2=0}\)：端口 2 短路时的<strong>短路转移阻抗</strong>；</li>
+<li>\(A_{21}=\left.\dfrac{I_1}{V_2}\right|_{I_2=0}\)：端口 2 开路时的<strong>开路转移导纳</strong>；</li>
+<li>\(A_{22}=\left.\dfrac{I_1}{-I_2}\right|_{V_2=0}\)：端口 2 短路时的<strong>短路转移电流比</strong>。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#params-waveguide">第 25 讲 §1 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s03" data-qid="s03" data-kind="short" data-topic="params" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 3</span>
+      <span class="qcard-freq">10 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">写出图示网络的 \([S]\) 矩阵：（a）仅左端级联电长度 \(\theta\) 匹配传输线；（b）左右两端均级联电长度 \(\theta\) 匹配传输线。</div>
+  <div class="bank-fig"><svg viewBox="0 0 420 74" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.5"><rect x="16" y="10" width="388" height="54" stroke="#94a3b8" stroke-dasharray="4 3"/><rect x="52" y="22" width="70" height="30"/><rect x="160" y="16" width="100" height="42"/><rect x="298" y="22" width="70" height="30"/><line x1="6" y1="28" x2="52" y2="28"/><line x1="6" y1="46" x2="52" y2="46"/><line x1="122" y1="28" x2="160" y2="28"/><line x1="122" y1="46" x2="160" y2="46"/><line x1="260" y1="28" x2="298" y2="28"/><line x1="260" y1="46" x2="298" y2="46"/><line x1="368" y1="28" x2="414" y2="28"/><line x1="368" y1="46" x2="414" y2="46"/></g><g fill="#1e293b" text-anchor="middle" font-size="11"><text x="87" y="41" font-weight="700" style="font-size:11px;font-weight:700;fill:#1e293b">θ (Z₀)</text><text x="210" y="41" font-weight="700" style="font-size:11px;font-weight:700;fill:#1e293b">[S]</text><text x="333" y="41" font-weight="700" style="font-size:11px;font-weight:700;fill:#1e293b">θ (Z₀)</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>参考面外移规则：端口 \(i\) 外移电长度 \(\theta_i\)，总矩阵为 \([S']=\text{diag}(e^{-j\theta_1},e^{-j\theta_2})\,[S]\,\text{diag}(e^{-j\theta_1},e^{-j\theta_2})\)：</p>
+<ul>
+<li><strong>（a）仅左端级联 \(\theta\)：</strong>\([S']=\begin{bmatrix}S_{11}e^{-j2\theta} & S_{12}e^{-j\theta}\\ S_{21}e^{-j\theta} & S_{22}\end{bmatrix}\)（\(S_{11}\) 经历往返 \(2\theta\)，传输项经历单程 \(\theta\)，\(S_{22}\) 不变）；</li>
+<li><strong>（b）左右两端均级联 \(\theta\)：</strong>\([S']=\begin{bmatrix}S_{11}e^{-j2\theta} & S_{12}e^{-j2\theta}\\ S_{21}e^{-j2\theta} & S_{22}e^{-j2\theta}\end{bmatrix}=e^{-j2\theta}[S]\)（全部元素同乘 \(e^{-j2\theta}\)）。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s04" data-qid="s04" data-kind="short" data-topic="params" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 4</span>
+      <span class="qcard-freq">1 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#params-waveguide">精讲：第 25 讲 §1 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">一段矩形波导传输线在频率 \(f_0\) 下网络参数为 \([S]=\begin{bmatrix}0&e^{-j\theta}\\e^{-j\theta}&0\end{bmatrix}\)，求其工作于 \(2f_0\) 时的网络参数。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>避坑关键：</strong>矩形波导存在色散，<strong>绝不能直接写成 \(2\theta\)</strong>（只有无色散 TEM 线才是 \(2\theta\)）！</p>
+<p>主模 \(\text{TE}_{10}\) 截止波长 \(\lambda_c=2a\)。频率翻倍使自由空间波长减半（\(\lambda_2=\lambda_0/2\)），由电长度之比消去物理长度 \(l\)：</p>
+\[\theta(2f_0)=2\theta\,\frac{\sqrt{1-(\lambda_0/4a)^2}}{\sqrt{1-(\lambda_0/2a)^2}}&gt;2\theta,\qquad [S]_{2f_0}=\begin{bmatrix}0 & e^{-j\theta(2f_0)}\\ e^{-j\theta(2f_0)} & 0\end{bmatrix}.\]
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#params-waveguide">第 25 讲 §1 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s05" data-qid="s05" data-kind="short" data-topic="flow" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 5</span>
+      <span class="qcard-freq">1 次</span>
+      
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">已知多个多端口网络各自的 \(S\) 参数，在部分端口相互连接后形成新的网络，分析推导该类复杂网络连接问题。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>分块矩阵端口消元法（标准 3 步）：</strong></p>
+<ol>
+<li>将全部未连外部端口归为集合 \(e\)，相互连接的内部端口归为集合 \(i\)，把所有子网络合并为块对角总矩阵：\(\begin{bmatrix}\mathbf{b}_e\\\mathbf{b}_i\end{bmatrix}=\begin{bmatrix}S_{ee}&S_{ei}\\S_{ie}&S_{ii}\end{bmatrix}\begin{bmatrix}\mathbf{a}_e\\\mathbf{a}_i\end{bmatrix}\)；</li>
+<li>写出内部互连拓扑矩阵 \(P\)（端口 \(p\) 连端口 \(q\) 则 \(a_p=b_q,\ a_q=b_p\)），即 \(\mathbf{b}_i=P\mathbf{a}_i\)；</li>
+<li>代入下式消去内部波向量：\(P\mathbf{a}_i=S_{ie}\mathbf{a}_e+S_{ii}\mathbf{a}_i\implies \mathbf{a}_i=(P-S_{ii})^{-1}S_{ie}\mathbf{a}_e\)，再代回上式得外部总矩阵：</li>
+</ol>
+\[S_{\text{total}}=S_{ee}+S_{ei}(P-S_{ii})^{-1}S_{ie}.\]
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s06" data-qid="s06" data-kind="short" data-topic="flow" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 6</span>
+      <span class="qcard-freq">旧卷一.1</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">画出端接信号源（内反射系数 \(\Gamma_g\)）与负载（反射系数 \(\Gamma_L\)）的双口网络信号流图。</div>
+  <div class="bank-fig"><svg viewBox="0 0 380 112" class="qfig"><defs><marker id="pa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="#1e293b"/></marker></defs><g fill="none" stroke="#1e293b" stroke-width="1.4"><path d="M36 30 H108" marker-end="url(#pa)"/><path d="M120 30 H260" marker-end="url(#pa)"/><path d="M260 84 H120" marker-end="url(#pa)"/><path d="M118 36 Q142 57 118 78" marker-end="url(#pa)"/><path d="M110 78 Q86 57 110 36" marker-end="url(#pa)"/><path d="M268 36 Q292 57 268 78" marker-end="url(#pa)"/><path d="M260 78 Q236 57 260 36" marker-end="url(#pa)"/></g><g fill="#fff" stroke="#1e293b" stroke-width="1.4"><circle cx="32" cy="30" r="3.5"/><circle cx="114" cy="30" r="3.5"/><circle cx="114" cy="84" r="3.5"/><circle cx="264" cy="30" r="3.5"/><circle cx="264" cy="84" r="3.5"/></g><g fill="#1e293b" text-anchor="middle" font-size="11"><text x="30" y="20" style="font-size:11px;fill:#1e293b">E</text><text x="114" y="20" style="font-size:11px;fill:#1e293b">a₁</text><text x="114" y="102" style="font-size:11px;fill:#1e293b">b₁</text><text x="264" y="20" style="font-size:11px;fill:#1e293b">b₂</text><text x="264" y="102" style="font-size:11px;fill:#1e293b">a₂</text><text x="190" y="24" style="font-size:11px;fill:#1e293b">S₂₁</text><text x="190" y="100" style="font-size:11px;fill:#1e293b">S₁₂</text><text x="142" y="61" style="font-size:11px;fill:#1e293b">S₁₁</text><text x="84" y="61" style="font-size:11px;fill:#1e293b">Γ_g</text><text x="235" y="61" style="font-size:11px;fill:#1e293b">S₂₂</text><text x="296" y="61" style="font-size:11px;fill:#1e293b">Γ_L</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>作图要点（5 节点 + 7 支路，见题图标准拓扑）：</strong></p>
+<ul>
+<li>节点：源激励节点 \(E\)，双口入射/散射波节点 \(a_1,b_1,a_2,b_2\)；</li>
+<li>网络内部 4 条支路：\(a_1\xrightarrow{S_{11}}b_1\)、\(a_1\xrightarrow{S_{21}}b_2\)、\(a_2\xrightarrow{S_{12}}b_1\)、\(a_2\xrightarrow{S_{22}}b_2\)；</li>
+<li>外部边界 3 条支路：\(E\xrightarrow{1}a_1\)、\(b_1\xrightarrow{\Gamma_g}a_1\)、\(b_2\xrightarrow{\Gamma_L}a_2\)。</li>
+</ul>
+<p>顺手记住输入反射系数（Mason 法则）：\(\Gamma_{\text{in}}=S_{11}+\dfrac{S_{21}S_{12}\Gamma_L}{1-S_{22}\Gamma_L}\)。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s07" data-qid="s07" data-kind="short" data-topic="flow" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 7</span>
+      <span class="qcard-freq">7 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#best-transfer-circulator">精讲：第 25 讲 §2 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">化简图中含自环 \(Q\) 的信号流图，写出节点 \(a_3\) 的表达式。</div>
+  <div class="bank-fig"><svg viewBox="0 0 280 96" class="qfig"><defs><marker id="pb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="#1e293b"/></marker></defs><g fill="none" stroke="#1e293b" stroke-width="1.4"><path d="M44 54 H134" marker-end="url(#pb)"/><path d="M144 54 H232" marker-end="url(#pb)"/><path d="M74 84 L135 58" marker-end="url(#pb)"/><path d="M139 49 C112 8 166 8 142 49" marker-end="url(#pb)"/></g><g fill="#fff" stroke="#1e293b" stroke-width="1.4"><circle cx="40" cy="54" r="3"/><circle cx="139" cy="54" r="3"/><circle cx="236" cy="54" r="3"/><circle cx="70" cy="86" r="3"/></g><g fill="#1e293b" text-anchor="middle" font-size="11"><text x="28" y="58" style="font-size:11px;fill:#1e293b">a₁</text><text x="140" y="70" style="font-size:11px;fill:#1e293b">a₂</text><text x="249" y="58" style="font-size:11px;fill:#1e293b">a₃</text><text x="58" y="92" style="font-size:11px;fill:#1e293b">a₄</text><text x="90" y="48" style="font-size:11px;fill:#1e293b">A</text><text x="188" y="48" style="font-size:11px;fill:#1e293b">B</text><text x="110" y="81" style="font-size:11px;fill:#1e293b">C</text><text x="140" y="16" style="font-size:11px;fill:#1e293b">Q</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>对节点 \(a_2\) 列代数方程：\(a_2=Aa_1+Ca_4+Qa_2\implies (1-Q)a_2=Aa_1+Ca_4\)，消去自环 rule 为“所有进入该节点的支路增益均除以 \(1-Q\)”。再经支路 \(B\) 到达 \(a_3\)：</p>
+\[a_3=\frac{AB}{1-Q}a_1+\frac{BC}{1-Q}a_4.\]<p>也可直接用 Mason 公式：特征式 \(\Delta=1-Q\)，两条前向通路 \(P_1=AB\)、\(P_2=CB\) 均与自环接触（\(\Delta_1=\Delta_2=1\)），结果一致。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#best-transfer-circulator">第 25 讲 §2 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s08" data-qid="s08" data-kind="short" data-topic="flow" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 8</span>
+      <span class="qcard-freq">10 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">简述网络工作损耗（衰减）与插入损耗（衰减）的定义与区别，并简述插入损耗可能为负的含义与原因。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <ul>
+<li><strong>工作衰减（损耗）\(L_A\)：</strong>\(L_A=10\log_{10}\dfrac{P_{avs}}{P_L}\)（dB），基准是信号源的<strong>最大资用功率 \(P_{avs}\)</strong>。对无源网络恒有 \(P_L\le P_{avs}\implies L_A\ge 0\)，当端接匹配时 \(L_A=-20\log_{10}|S_{21}|\)。</li>
+<li><strong>插入衰减（损耗）\(L_I\)：</strong>\(L_I=10\log_{10}\dfrac{P_0}{P_L}\)（dB），基准是<strong>去掉网络、源与负载直连</strong>时负载获得的功率 \(P_0\)。</li>
+<li><strong>区别与 \(L_I&lt;0\) 的原因：</strong>当原信号源与负载之间存在严重失配时，直连功率 \(P_0\ll P_{avs}\)；若插入的无源网络起到了<strong>阻抗匹配</strong>作用，使插入后的负载功率 \(P_L&gt;P_0\)，便出现 \(L_I&lt;0\)（即“插入增益”——物理上并非网络放大了能量，而是改善了原有失配，且仍严格满足 \(P_L\le P_{avs}\)，故 \(L_A\ge 0\)）。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s09" data-qid="s09" data-kind="short" data-topic="flow" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 9</span>
+      <span class="qcard-freq">1 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#engineering-concepts">精讲：第 25 讲 §3 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">将低通滤波器用作谐波抑制器，但工作中由于“失配”的原因谐波抑制显著降低，请具体解释并给出改进建议。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>原因：</strong>标称阻带衰减是在两端 50 Ω 匹配下测得的；实际功放/负载在谐波频段往往严重失配（\(|\Gamma_g|,|\Gamma_L|\) 接近 1），而反射式低通滤波器在阻带也呈强反射，两者之间产生多次反射驻波谐振，导致传输分母 \(|(1-S_{11}\Gamma_g)(1-S_{22}\Gamma_L)-S_{12}S_{21}\Gamma_g\Gamma_L|\) 急剧变小，出现失配增益/负插损，谐波抑制严重恶化。</p>
+<p><strong>改进建议：</strong>① 接入<strong>隔离器或衰减器</strong>改善谐波频段匹配；② 改用<strong>吸收式（反射消除型）滤波器</strong>或双工器将谐波导向匹配负载吸收；③ 微调连接传输线电长度以避开谐波失配谐振相位。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#engineering-concepts">第 25 讲 §3 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s10" data-qid="s10" data-kind="short" data-topic="model" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 10</span>
+      <span class="qcard-freq">5 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#engineering-concepts">精讲：第 25 讲 §3 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">写出 \(J/K\) 变换器的定义并举例说明，简述 \(J/K\) 变换器的引入在微波带通滤波器综合中的意义。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>定义与实例：</strong>理想阻抗倒置（\(K\)）变换器满足 \(Z_{\text{in}}=K^2/Z_L\)，理想导纳倒置（\(J\)）变换器满足 \(Y_{\text{in}}=J^2/Y_L\)。典型实现：\(\lambda/4\) 传输线、集总电抗 T/\(\Pi\) 型网络、波导感性/容性膜片（附带负电长度吸收）。</p>
+<p><strong>核心意义：</strong>① 将低通原型“串联电感与并联电容交替”的异构电路转化为<strong>单一类型（全串联或全并联）的同构谐振腔</strong>，极利于波导/同轴/微带工艺；② 可统一各腔尺寸与特性阻抗，单独通过调节 \(K/J\) 耦合窗口控制带宽与频率响应。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#engineering-concepts">第 25 讲 §3 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s11" data-qid="s11" data-kind="short" data-topic="model" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 11</span>
+      <span class="qcard-freq">1 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#engineering-concepts">精讲：第 25 讲 §3 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">矩形波导电感膜片既等效于并联电感，也可以看作是 \(K\) 变换器，为什么？两种解释有什么异同？</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>原因：</strong>单个归一化并联电感 \(j\bar{X}\) 本身不是纯 \(K\) 变换器，但在其两侧各串联一段负电长度 \(\phi/2\)（\(\phi=-\arctan(2\bar{X})&lt;0\)）的传输线后，总 ABCD 矩阵恰等于理想 \(K\) 变换器（\(K=|\tan(\phi/2)|\)），这两段负电长度可从相邻半波长波导腔中扣减吸收。</p>
+<p><strong>异同：</strong>相同点是描述同一物理膜片不连续性；不同点是并联电感属于<strong>宽带局部等效电路模型</strong>，而 \(K\) 变换器属于<strong>窄带系统综合模型</strong>（必须计入两侧负电长度归并）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#engineering-concepts">第 25 讲 §3 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s12" data-qid="s12" data-kind="short" data-topic="model" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 12</span>
+      <span class="qcard-freq">2 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#engineering-concepts">精讲：第 25 讲 §3 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">简述对称网络奇偶模法的基本原理。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>利用线性网络的<strong>叠加原理</strong>，将结构对称网络的任意端口激励分解为<strong>偶模激励</strong>（对称面处电流为零，等效开路/磁壁）与<strong>奇模激励</strong>（对称面处电压为零，等效短路/电壁）之和，把多端口网络降阶为两个独立的半边单口/小规模网络，分别求出偶模与奇模反射系数 \(\Gamma_e,\Gamma_o\)，再线性叠加还原整个网络的全部 \(S\) 参数（如对称双口 \(S_{11}=S_{22}=\frac{\Gamma_e+\Gamma_o}{2},\ S_{21}=S_{12}=\frac{\Gamma_e-\Gamma_o}{2}\)）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#engineering-concepts">第 25 讲 §3 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s13" data-qid="s13" data-kind="short" data-topic="model" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 13</span>
+      <span class="qcard-freq">2 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#engineering-concepts">精讲：第 25 讲 §3 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">简述模式匹配法的基本原理。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>将波导不连续结构划分为若干几何规则的均匀子区域：在各子区域内把电磁场展开为完备本征模（主模 + 高次模）级数；在区域交界面利用<strong>切向电场 \(\vec{E}_t\) 与切向磁场 \(\vec{H}_t\) 连续</strong>条件，借助模式正交性在交界面作内积投影消去空间坐标；经合理模式截断后转化为线性矩阵方程，求解各模式展开系数即得广义多模散射矩阵。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#engineering-concepts">第 25 讲 §3 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s14" data-qid="s14" data-kind="short" data-topic="model" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 14</span>
+      <span class="qcard-freq">1 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#engineering-concepts">精讲：第 25 讲 §3 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">工程中，甲希望级联一个低通和一个高通达到带阻效果（图 a），乙希望级联一个低通和一个高通达到带通效果（图 b）。分析说明两者谁能达到目的。</div>
+  <div class="bank-fig"><svg viewBox="0 0 420 94" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.4"><rect x="28" y="10" width="54" height="22"/><rect x="104" y="10" width="54" height="22"/><line x1="12" y1="21" x2="28" y2="21"/><line x1="82" y1="21" x2="104" y2="21"/><line x1="158" y1="21" x2="176" y2="21"/><path d="M26 70 V40 M26 70 H168"/><path d="M30 48 H66 L76 68 H118 L128 48 H162" stroke="#0f766e" stroke-width="1.8"/><rect x="248" y="10" width="54" height="22"/><rect x="324" y="10" width="54" height="22"/><line x1="232" y1="21" x2="248" y2="21"/><line x1="302" y1="21" x2="324" y2="21"/><line x1="378" y1="21" x2="396" y2="21"/><path d="M246 70 V40 M246 70 H388"/><path d="M250 68 H282 L292 48 H336 L346 68 H382" stroke="#0f766e" stroke-width="1.8"/></g><g fill="#1e293b" text-anchor="middle" font-size="10.5"><text x="55" y="25" style="font-size:11px;fill:#1e293b">低通</text><text x="131" y="25" style="font-size:11px;fill:#1e293b">高通</text><text x="97" y="86" style="font-size:11px;fill:#1e293b">(a) 甲期望带阻</text><text x="275" y="25" style="font-size:11px;fill:#1e293b">低通</text><text x="351" y="25" style="font-size:11px;fill:#1e293b">高通</text><text x="317" y="86" style="font-size:11px;fill:#1e293b">(b) 乙期望带通</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>结论：乙能达到目的，甲不能！</strong></p>
+<p><strong>理由：</strong>两滤波器串联级联时，总传输特性近似为两级响应之积，通带取<strong>交集</strong>。乙令 \(f_{c,\text{HP}}&lt;f_{c,\text{LP}}\)，仅 \((f_{c,\text{HP}}, f_{c,\text{LP}})\) 交集内信号能同时通过，实现<strong>带通</strong>；甲令 \(f_{c,\text{LP}}&lt;f_{c,\text{HP}}\)，两通带交集为空，低频被高通拦截、高频被低通拦截，全频段均被阻断，无法做成带阻（带阻需采用<strong>并联/双工结构</strong>取两通带之并集）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#engineering-concepts">第 25 讲 §3 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s15" data-qid="s15" data-kind="short" data-topic="synth" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 15</span>
+      <span class="qcard-freq">5 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#approx-bw3">精讲：第 25 讲 §4 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">写出 Butterworth 逼近的增益函数，说明为什么称其为“最大平坦”逼近。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>\(n\) 阶归一化 Butterworth 低通增益函数为 \(G(\bar{\omega}^2)=\dfrac{1}{1+\bar{\omega}^{2n}}\)。</p>
+<p>在 \(\bar{\omega}=0\) 和 \(\bar{\omega}=\infty\) 处，该函数的前 <strong>\(2n-1\) 阶导数全部为零</strong>，通带内单调平滑、无任何波纹，因此在给定阶数下具有最高阶的平坦度，称为最大平坦逼近。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#approx-bw3">第 25 讲 §4 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s16" data-qid="s16" data-kind="short" data-topic="synth" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 16</span>
+      <span class="qcard-freq">2 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#approx-bw3">精讲：第 25 讲 §4 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">Chebyshev 综合为什么称为最优逼近？</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>利用第一类 Chebyshev 多项式 \(T_n(\bar{\omega})\) 在 \([-1,1]\) 上的最小最大偏差特性：在给定阶数 \(n\) 下，<strong>若阻带衰减指标固定，则 Chebyshev 的通带波纹最小；若通带波纹指标固定，则带外滚降最陡（衰减最大）</strong>，因此在全极点低通滤波器中实现了阶数与指标之间的最优折中。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#approx-bw3">第 25 讲 §4 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s17" data-qid="s17" data-kind="short" data-topic="synth" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 17</span>
+      <span class="qcard-freq">3 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#approx-bw3">精讲：第 25 讲 §4 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">简述 Chebyshev 函数和 General Chebyshev（广义 Chebyshev）函数综合的异同。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <ul>
+<li><strong>相同点：</strong>通带内均具有等波纹幅频特性；</li>
+<li><strong>不同点：</strong>普通 Chebyshev 的全部传输零点都位于<strong>无穷远处</strong>（全极点网络）；广义 Chebyshev 允许在<strong>有限频率处</strong>任意指定传输零点（衰减极点），可在更低阶数下获得更陡峭的带边选择性或非对称抑制。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#approx-bw3">第 25 讲 §4 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s18" data-qid="s18" data-kind="short" data-topic="synth" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 18</span>
+      <span class="qcard-freq">4 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">什么是归一化低通原型？其中有哪些归一化关系？</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>归一化低通原型是将各类阻抗电平与频段（低通/高通/带通/带阻）统一归算后的标准无量纲低通梯形网络（元件值记为 \(g_0,g_1,\dots,g_n,g_{n+1}\)），便于查表综合后再通过阻抗与频率变换还原为实际电路。</p>
+<p><strong>两大核心归一化关系：</strong>① <strong>阻抗归一化</strong>：电源归一化内阻 \(g_0=\bar{r}_g=1\)（即所有阻抗除以 \(Z_0\)）；② <strong>频率归一化</strong>：归一化截止角频率 \(\bar{\omega}_c=1\)（即 \(\bar{\omega}=\omega/\omega_c\)）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s19" data-qid="s19" data-kind="short" data-topic="semi" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 19</span>
+      <span class="qcard-freq">7 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#semilumped-kuroda">精讲：第 25 讲 §5 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">常用的微波同轴低通滤波器形似“糖葫芦”（由高低阻抗短截线组成），简述其工作原理及高低阻抗短截线各自等效什么元件。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>在微波频段，用短传输线（\(\beta l&lt;\pi/4\)）近似集总电抗元件：<strong>高阻抗短线等效串联电感</strong>（\(L\approx Z_{\text{high}}l/v_p\)），<strong>低阻抗短线等效并联电容</strong>（\(C\approx l/(Z_{\text{low}}v_p)\)）。</p>
+<p>同轴线特性阻抗 \(Z_0\propto\ln(D/d)\)，保持外导体直径 \(D\) 恒定时，高阻抗段内导体<strong>很细</strong>、低阻抗段内导体<strong>很粗</strong>，粗细交替串联整体形似“糖葫芦”。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#semilumped-kuroda">第 25 讲 §5 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s20" data-qid="s20" data-kind="short" data-topic="semi" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 20</span>
+      <span class="qcard-freq">1 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#semilumped-kuroda">精讲：第 25 讲 §5 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">微带低通滤波器可以选择高低阻抗线形式，也可以选用开路枝节等效并联电容，说明两者在性能上的主要差异。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <ul>
+<li><strong>高低阻抗线：</strong>纵向结构紧凑、无横向枝节占用面积，但受加工最细/最宽线宽限制，阻抗比受限、寄生电抗明显、过渡带滚降较缓；</li>
+<li><strong>开路枝节等效电容：</strong>容易获得更大等效电容，带边更陡峭，且开路枝节自身在长度达 \(\lambda/4\) 处自动引入<strong>有限传输零点</strong>加深阻带抑制，缺点是横向占地较大且末端存在一定辐射损耗。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#semilumped-kuroda">第 25 讲 §5 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s21" data-qid="s21" data-kind="short" data-topic="semi" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 21</span>
+      <span class="qcard-freq">1 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#semilumped-kuroda">精讲：第 25 讲 §5 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">两段平行放置的微带线，在半集总电路模型中，有人采用平行耦合线模型，有人采用两段独立微带线表示，你选择哪一个？为什么？</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>取决于两微带线间距 \(s\) 相对介质基板厚度 \(h\) 的比值：</strong></p>
+<ul>
+<li>当两线间距较近（通常 \(s/h\lesssim 3\)）时，边缘电磁场互耦显著，必须选<strong>平行耦合线模型</strong>以准确计入奇偶模串扰；</li>
+<li>仅当间距足够大、互耦可忽略时，才可简化为两段独立微带线。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#semilumped-kuroda">第 25 讲 §5 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s22" data-qid="s22" data-kind="short" data-topic="semi" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 22</span>
+      <span class="qcard-freq">3 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#semilumped-kuroda">精讲：第 25 讲 §5 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">公比线（亦印“工比线”）低通滤波器中包括并联和串联两类 \(\lambda/8\) 传输线，各自有什么意义？</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <ul>
+<li><strong>并联 \(\lambda/8\) 开路短截线：</strong>在 Richards 域（\(\Omega=\tan\theta\)）中等效于低通原型的<strong>并联电容</strong>；</li>
+<li><strong>串联 \(\lambda/8\) 传输线（单位元件 UE）：</strong>由 Kuroda 恒等变换引入，一方面把难以平面实现的串联短路短截线转为并联开路短截线，另一方面为相邻并联短截线提供物理<strong>间隔分离</strong>，便于微带布线。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#semilumped-kuroda">第 25 讲 §5 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s23" data-qid="s23" data-kind="short" data-topic="cavity" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 23</span>
+      <span class="qcard-freq">旧卷一.3</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">已知串联 RLC 谐振回路，求谐振频率 \(\omega_0\)、电抗斜率参数 \(x\)、品质因数 \(Q\) 与半功率相对带宽 \(\text{FBW}\)；若用半波长传输线实现串联谐振，末端应如何端接？</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <ul>
+<li>谐振角频率：\(\omega_0=\dfrac{1}{\sqrt{LC}}\)；</li>
+<li>电抗斜率参数：\(x=\left.\dfrac{\omega_0}{2}\dfrac{dX}{d\omega}\right|_{\omega_0}=\omega_0 L=\dfrac{1}{\omega_0 C}\)；</li>
+<li>品质因数与半功率相对带宽：\(Q=\dfrac{\omega_0 L}{R}=\dfrac{x}{R}\)，\(\text{FBW}=\dfrac{\Delta\omega}{\omega_0}=\dfrac{1}{Q}=\dfrac{R}{x}\)；</li>
+<li><strong>半波长传输线实现串联谐振：</strong>末端应<strong>短路</strong>（\(Z_{\text{in}}=jZ_0\tan(\beta l)\)，在 \(l=\lambda/2\) 即 \(\beta l=\pi\) 处 \(Z_{\text{in}}=0\) 且 \(x=\frac{\pi}{2}Z_0\)；若末端开路则呈并联谐振）。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s24" data-qid="s24" data-kind="short" data-topic="cavity" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 24</span>
+      <span class="qcard-freq">9 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#coupling-cq-step">精讲：第 25 讲 §6 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">在耦合谐振器滤波器广义耦合矩阵中，解释 \(R_1, R_n\)（或 \(1/q_{e1}, 1/q_{en}\)）、\(p\)、\(M_{ii}\)（\(m_{ii}\)）和 \(M_{ij}\)（\(m_{ij}\)）的物理含义。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <ul>
+<li>\(R_1\)（或 \(1/q_{e1}\)）：输入源与第 1 谐振腔的<strong>归一化外部耦合项</strong>（与外部品质因数 \(Q_{e1}\) 成反比）；</li>
+<li>\(R_n\)（或 \(1/q_{en}\)）：第 \(n\) 谐振腔与输出负载的<strong>归一化外部耦合项</strong>；</li>
+<li>\(p=j\Omega\)：归一化低通复频率变量 \(p=\dfrac{j}{\text{FBW}}\left(\dfrac{\omega}{\omega_0}-\dfrac{\omega_0}{\omega}\right)\)；</li>
+<li>\(M_{ii}\)（\(m_{ii}\)）：第 \(i\) 腔<strong>自耦合系数</strong>，表征谐振频率相对中心频率的失谐量（同步调谐时为 0）；</li>
+<li>\(M_{ij}\)（\(m_{ij},\ i\ne j\)）：第 \(i,j\) 腔之间的<strong>归一化互耦合系数</strong>，大小表征耦合强弱，正负号表征感性/容性极性。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#coupling-cq-step">第 25 讲 §6 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s25" data-qid="s25" data-kind="short" data-topic="cavity" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 25</span>
+      <span class="qcard-freq">旧卷一.5</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">分析图(a) 全感性三腔交叉耦合 CT 滤波器（1–2、2–3、1–3 均感性）中有限传输零点的位置。</div>
+  <div class="bank-fig"><svg viewBox="0 0 420 108" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.5"><line x1="32" y1="74" x2="168" y2="74" stroke-dasharray="4 3"/><line x1="56" y1="74" x2="100" y2="24"/><line x1="100" y1="24" x2="144" y2="74"/><circle cx="56" cy="74" r="11" fill="#fff"/><circle cx="100" cy="24" r="11" fill="#fff"/><circle cx="144" cy="74" r="11" fill="#fff"/><line x1="248" y1="74" x2="274" y2="74"/><line x1="366" y1="74" x2="392" y2="74"/><line x1="274" y1="74" x2="274" y2="24"/><line x1="274" y1="24" x2="366" y2="24"/><line x1="366" y1="24" x2="366" y2="74"/><line x1="274" y1="74" x2="315" y2="74"/><line x1="325" y1="74" x2="366" y2="74"/><line x1="315" y1="65" x2="315" y2="83"/><line x1="325" y1="65" x2="325" y2="83"/><circle cx="274" cy="74" r="11" fill="#fff"/><circle cx="274" cy="24" r="11" fill="#fff"/><circle cx="366" cy="24" r="11" fill="#fff"/><circle cx="366" cy="74" r="11" fill="#fff"/></g><g fill="#1e293b" text-anchor="middle" font-size="10.5"><text x="56" y="78" style="font-size:11px;fill:#1e293b">1</text><text x="100" y="28" style="font-size:11px;fill:#1e293b">2</text><text x="144" y="78" style="font-size:11px;fill:#1e293b">3</text><text x="100" y="102" style="font-size:11px;fill:#1e293b">图(a) 全感性三腔 CT</text><text x="274" y="78" style="font-size:11px;fill:#1e293b">1</text><text x="274" y="28" style="font-size:11px;fill:#1e293b">2</text><text x="366" y="28" style="font-size:11px;fill:#1e293b">3</text><text x="366" y="78" style="font-size:11px;fill:#1e293b">4</text><text x="320" y="102" style="font-size:11px;fill:#1e293b">图(b) 1–4 容性四腔 CQ</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>相移规则：感性耦合 \(-90^\circ\)；谐振腔在低端（\(\omega&lt;\omega_0\)）相移 \(+90^\circ\)，在高端（\(\omega&gt;\omega_0\)）相移 \(-90^\circ\)。</p>
+<ul>
+<li><strong>低端（\(\omega&lt;\omega_0\)）：</strong>主路 1→2→3 经 2 次感性 + 腔 2：\(2(-90^\circ)+(+90^\circ)=-90^\circ\)；交路 1→3 经 1 次感性：\(-90^\circ\) → <strong>同相叠加（无零点）</strong>；</li>
+<li><strong>高端（\(\omega&gt;\omega_0\)）：</strong>主路 \(2(-90^\circ)+(-90^\circ)=-270^\circ\equiv +90^\circ\)；交路 \(-90^\circ\) → <strong>相差 \(180^\circ\) 反相抵消</strong>！</li>
+</ul>
+<p><strong>结论：</strong>在通带<strong>高端（\(\omega&gt;\omega_0\)）</strong>产生 1 个有限传输零点。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s26" data-qid="s26" data-kind="short" data-topic="cavity" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 26</span>
+      <span class="qcard-freq">6 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#coupling-cq-step">精讲：第 25 讲 §6 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">分析图(b) 四腔多耦合 CQ 滤波器（1、4 腔接源和负载，1–2、2–3、3–4 感性，1–4 容性）中有限传输零点的位置。</div>
+  <div class="bank-fig"><svg viewBox="0 0 420 108" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.5"><line x1="32" y1="74" x2="168" y2="74" stroke-dasharray="4 3"/><line x1="56" y1="74" x2="100" y2="24"/><line x1="100" y1="24" x2="144" y2="74"/><circle cx="56" cy="74" r="11" fill="#fff"/><circle cx="100" cy="24" r="11" fill="#fff"/><circle cx="144" cy="74" r="11" fill="#fff"/><line x1="248" y1="74" x2="274" y2="74"/><line x1="366" y1="74" x2="392" y2="74"/><line x1="274" y1="74" x2="274" y2="24"/><line x1="274" y1="24" x2="366" y2="24"/><line x1="366" y1="24" x2="366" y2="74"/><line x1="274" y1="74" x2="315" y2="74"/><line x1="325" y1="74" x2="366" y2="74"/><line x1="315" y1="65" x2="315" y2="83"/><line x1="325" y1="65" x2="325" y2="83"/><circle cx="274" cy="74" r="11" fill="#fff"/><circle cx="274" cy="24" r="11" fill="#fff"/><circle cx="366" cy="24" r="11" fill="#fff"/><circle cx="366" cy="74" r="11" fill="#fff"/></g><g fill="#1e293b" text-anchor="middle" font-size="10.5"><text x="56" y="78" style="font-size:11px;fill:#1e293b">1</text><text x="100" y="28" style="font-size:11px;fill:#1e293b">2</text><text x="144" y="78" style="font-size:11px;fill:#1e293b">3</text><text x="100" y="102" style="font-size:11px;fill:#1e293b">图(a) 全感性三腔 CT</text><text x="274" y="78" style="font-size:11px;fill:#1e293b">1</text><text x="274" y="28" style="font-size:11px;fill:#1e293b">2</text><text x="366" y="28" style="font-size:11px;fill:#1e293b">3</text><text x="366" y="78" style="font-size:11px;fill:#1e293b">4</text><text x="320" y="102" style="font-size:11px;fill:#1e293b">图(b) 1–4 容性四腔 CQ</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <ul>
+<li><strong>低端（\(\omega&lt;\omega_0\)）：</strong>主路 1→2→3→4（3 次感性 + 腔 2、3）：\(3(-90^\circ)+2(+90^\circ)=-90^\circ\)；交路 1→4（1 次容性）：\(+90^\circ\) → <strong>反相 \(180^\circ\)（低端零点）</strong>；</li>
+<li><strong>高端（\(\omega&gt;\omega_0\)）：</strong>主路 \(3(-90^\circ)+2(-90^\circ)=-450^\circ\equiv -90^\circ\)；交路：\(+90^\circ\) → <strong>反相 \(180^\circ\)（高端零点）</strong>。</li>
+</ul>
+<p><strong>结论：</strong>在通带<strong>左右两侧对称各产生 1 个有限传输零点</strong>（一对对称传输零点）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#coupling-cq-step">第 25 讲 §6 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s27" data-qid="s27" data-kind="short" data-topic="cavity" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 27</span>
+      <span class="qcard-freq">2 次</span>
+      
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">说明四分之一波长无耗传输线的阻抗变换特性（设计公式）、优缺点及匹配带宽决定因素。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <ul>
+<li><strong>设计公式：</strong>匹配实电阻 \(Z_L\) 到 \(Z_0\)，取长度 \(l=\lambda/4\)、特性阻抗 \(Z_1=\sqrt{Z_0 Z_L}\)（满足 \(Z_{\text{in}}=Z_1^2/Z_L=Z_0\)）；</li>
+<li><strong>优点：</strong>结构极简、无耗、易加工；<strong>缺点：</strong>仅适用于纯实负载（复负载须先消电抗），仅在中心频率及奇数倍频精确匹配，大阻抗比时带宽窄；</li>
+<li><strong>带宽决定因素：</strong>由<strong>阻抗变换比 \(Z_L/Z_0\)</strong> 与<strong>允许最大反射系数 \(\Gamma_m\)</strong> 共同决定：\(\dfrac{\Delta f}{f_0}=2-\dfrac{4}{\pi}\arccos\!\left(\dfrac{\Gamma_m}{\sqrt{1-\Gamma_m^2}}\dfrac{2\sqrt{Z_0 Z_L}}{|Z_L-Z_0|}\right)\)。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-short" id="s28" data-qid="s28" data-kind="short" data-topic="cavity" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">简 28</span>
+      <span class="qcard-freq">3 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#coupling-cq-step">精讲：第 25 讲 §6 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">简要说明阶梯阻抗变换器匹配网络设计的原理。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>由 \(N\) 节等电长度（中心频率 \(\lambda/4\)）不同特性阻抗的传输线级联构成：当各阶梯局部反射系数较小时，由<strong>小反射定理</strong>忽略高阶多次反射，总反射系数近似为各阶梯局部反射带往返相移的线性叠加，恰好构成关于电长度 \(\theta\) 的<strong>有限项傅里叶级数（余弦多项式）</strong>；令该级数等于期望目标响应（如二项式最平坦或 Chebyshev 等波纹函数），逐项对比系数即可解出各局部反射并递推各节特性阻抗。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#coupling-cq-step">第 25 讲 §6 →</a></p>
+    </div>
+  </details>
+</article>
+    </section>
+
+    <section id="part-big">
+      <p class="eyebrow">PART II / 证明、计算与综合大题（13 题）</p>
+      <h2>二、证明、计算与综合大题（去重后共 13 题）</h2>
+      <p>所有关键矩阵乘法、根分布与符号恒等式均经 SymPy 符号验算并标注原印刷参考答案勘误。</p>
+      <article class="qcard is-big" id="b01" data-qid="b01" data-kind="big" data-topic="flow" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 一</span>
+      <span class="qcard-freq">4 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#best-transfer-circulator">精讲：第 25 讲 §2 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">证明理想三端口环行器一端接匹配负载构成隔离器（见图）。拓展应用：两部微波收发信机 Tx1/Rx1/Tx2/Rx2 工作于不同频段，为共用一副天线采用环行器和带通滤波器连接，简述其工作原理。</div>
+  <div class="bank-fig"><svg viewBox="0 0 220 96" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.5"><circle cx="110" cy="48" r="22"/><path d="M100 42 A12 12 0 1 1 120 42"/><line x1="110" y1="26" x2="110" y2="8"/><line x1="91" y1="59" x2="68" y2="74"/><line x1="129" y1="59" x2="152" y2="74"/><polygon points="62,70 72,78 58,82" fill="#1e293b"/></g><g fill="#1e293b" text-anchor="middle" font-size="11"><text x="124" y="16" style="font-size:11px;fill:#1e293b">①</text><text x="164" y="80" style="font-size:11px;fill:#1e293b">②</text><text x="48" y="78" style="font-size:11px;fill:#1e293b">③匹配</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>（1）隔离器证明：</strong>设顺时针 \(1\to 2\to 3\to 1\) 理想三端口环行器 \([S]=\begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}\)，即 \(b_1=a_3,\ b_2=a_1,\ b_3=a_2\)。端口 3 接负载 \(a_3=\Gamma b_3\)，消元得双口矩阵 \(\begin{bmatrix}0&\Gamma\\1&0\end{bmatrix}\)。取匹配负载 \(\Gamma=0\)，即得 <strong>\([S]=\begin{bmatrix}0&0\\1&0\end{bmatrix}\)</strong>：1→2 无损正向传输，2→1 完全隔离（反向能量全部导入端口 3 被匹配负载吸收），构成理想隔离器。</p>
+<p><strong>（2）两部收发信机共用天线原理：</strong>各支路 BPF 仅对自身频段透射、对异频段近似全反射。<strong>接收时</strong>，天线混合信号经环行器送至 BPF1，Rx1 频段透射进入 Rx1，其余频段全反射后经环行器单向转送下一级，在 BPF3 处分流 Rx2，带外杂散最终被末级匹配负载吸收；<strong>发射时</strong>，Tx1/Tx2 经各自 BPF 注入后被上游异频段 BPF 反射并由环行器单向汇聚射向共用天线，收发高度隔离。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#best-transfer-circulator">第 25 讲 §2 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b02" data-qid="b02" data-kind="big" data-topic="params" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 二</span>
+      <span class="qcard-freq">5 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#best-transfer-circulator">精讲：第 25 讲 §2 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">波导直角拐弯等效为对称 T 型电路（见图），已知归一化电抗 \(x=2\)、电纳 \(b=1\)。① 研究其端接匹配负载时的功率传输情况；② 两个直角拐弯中间接一段直波导构成 \(180^\circ\) 拐角，该直波导电长度 \(\theta\) 为多少时可实现最佳传输？</div>
+  <div class="bank-fig"><svg viewBox="0 0 320 92" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.5"><path d="M24 30 H64 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 H190 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 H280"/><line x1="24" y1="74" x2="280" y2="74"/><line x1="142" y1="30" x2="142" y2="48"/><line x1="142" y1="56" x2="142" y2="74"/><line x1="130" y1="48" x2="154" y2="48"/><line x1="130" y1="56" x2="154" y2="56"/></g><g fill="#1e293b" text-anchor="middle" font-size="11"><text x="79" y="18" style="font-size:11px;fill:#1e293b">jX (x=2)</text><text x="160" y="56" text-anchor="start" style="font-size:11px;fill:#1e293b">jB (b=1)</text><text x="205" y="18" style="font-size:11px;fill:#1e293b">jX (x=2)</text><text x="150" y="88" style="font-size:11px;fill:#1e293b">直角拐弯对称 T 型等效电路</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>① 单 \(90^\circ\) 拐弯：</strong>\([A]_{90}=\begin{bmatrix}1&j2\\0&1\end{bmatrix}\begin{bmatrix}1&0\\j1&1\end{bmatrix}\begin{bmatrix}1&j2\\0&1\end{bmatrix}=\begin{bmatrix}-1&0\\j&-1\end{bmatrix}\)。端接 \(\bar{Z}_L=1\) 得 \(\bar{Z}_{\text{in}}=\dfrac{-1}{j-1}=\dfrac{1+j}{2}\)，输入反射系数 \(\Gamma=\dfrac{\bar{Z}_{\text{in}}-1}{\bar{Z}_{\text{in}}+1}=\dfrac{1+2j}{5}\)，\(|\Gamma|^2=\dfrac{1}{5}=0.2\)，故 <strong>\(P_L=(1-|\Gamma|^2)P_0=0.8\,P_0\)</strong>（存在 20% 反射损耗）。</p>
+<p><strong>② \(180^\circ\) 双拐弯最佳传输：</strong>级联电长度 \(\theta\) 匹配直波导，总矩阵为 \([A]_{180}=[A]_{90}[A_{\text{TL}}(\theta)][A]_{90}=\begin{bmatrix}\cos\theta+\sin\theta & j\sin\theta\\ -j2\cos\theta & \cos\theta+\sin\theta\end{bmatrix}\)（<em>勘误提醒：原扫描答案将 \(A_{21}\) 误印为 \(-j2\sin\theta\)</em>）。令 \(\bar{Z}_{\text{in}}=1\iff A_{11}+A_{12}=A_{21}+A_{22}\)，得 \(j\sin\theta=-j2\cos\theta\implies\) <strong>\(\tan\theta=-2\)</strong>，即 \(\theta=116.565^\circ+n\cdot 180^\circ\ (n=0,1,2,\dots)\)。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#best-transfer-circulator">第 25 讲 §2 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b03" data-qid="b03" data-kind="big" data-topic="params" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 三</span>
+      <span class="qcard-freq">3 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#best-transfer-circulator">精讲：第 25 讲 §2 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">讨论图示网络的最佳传输条件。设无耗网络 \([a_s]=\begin{bmatrix}a_{11}&ja_{12}\\ja_{21}&a_{22}\end{bmatrix}\)（\(a_{11},a_{12},a_{21},a_{22}\) 均为实数），中间接特性阻抗 \(Z_0\)、电长度 \(\theta\) 的传输线并端接归一化负载 \(\bar{Z}_L=1\)，当 \(\theta\) 满足什么关系时系统实现最佳传输？</div>
+  <div class="bank-fig"><svg viewBox="0 0 380 68" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.5"><rect x="34" y="14" width="66" height="36"/><rect x="140" y="18" width="90" height="28"/><rect x="270" y="14" width="66" height="36"/><line x1="10" y1="24" x2="34" y2="24"/><line x1="10" y1="40" x2="34" y2="40"/><line x1="100" y1="24" x2="140" y2="24"/><line x1="100" y1="40" x2="140" y2="40"/><line x1="230" y1="24" x2="270" y2="24"/><line x1="230" y1="40" x2="270" y2="40"/><path d="M336 24 H362 V40 H336"/><rect x="356" y="26" width="12" height="12" fill="#e2e8f0"/></g><g fill="#1e293b" text-anchor="middle" font-size="11"><text x="67" y="36" font-weight="700" style="font-size:11px;font-weight:700;fill:#1e293b">[a_s]</text><text x="185" y="36" style="font-size:11px;fill:#1e293b">θ, Z₀</text><text x="303" y="36" font-weight="700" style="font-size:11px;font-weight:700;fill:#1e293b">[a_s]</text><text x="362" y="60" style="font-size:11px;fill:#1e293b">Z̄_L=1</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>计算三矩阵乘积 \([A]=[a_s][A_{\text{TL}}(\theta)][a_s]\)，令端接 \(\bar{Z}_L=1\) 无反射匹配（\(A_{11}+A_{12}=A_{21}+A_{22}\)），实部与虚部提取出完全相同的公因式：</p>
+\[\begin{cases}\Re=(a_{11}-a_{22})\bigl[(a_{11}+a_{22})\cos\theta-(a_{12}+a_{21})\sin\theta\bigr]=0,\\ \Im=(a_{12}-a_{21})\bigl[(a_{11}+a_{22})\cos\theta-(a_{12}+a_{21})\sin\theta\bigr]=0.\end{cases}\]
+<p>故只要单节本身不自匹配，实现最佳传输的充要条件为：<strong>\(\tan\theta=\dfrac{a_{11}+a_{22}}{a_{12}+a_{21}}\)</strong>（代入大题二数据即得 \(\tan\theta=-2/1=-2\)）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#best-transfer-circulator">第 25 讲 §2 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b04" data-qid="b04" data-kind="big" data-topic="params" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 四</span>
+      <span class="qcard-freq">3 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#params-waveguide">精讲：第 25 讲 §1 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">已知一段矩形波导，尺寸 \(a\times b\)（\(a=2b\)），\(\text{TE}_{10}\) 模的散射矩阵为 \([S]=\begin{bmatrix}0&e^{-j\theta}\\e^{-j\theta}&0\end{bmatrix}\)，写出该段波导同频率下传输 \(\text{TE}_{20}\) 模时的散射矩阵。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>\(\lambda_{c10}=2a,\ \lambda_{c20}=a\)。当工作频率高于 \(\text{TE}_{20}\) 截止频率（\(\lambda&lt;a\)，可传播）时，由 \(\theta_{m0}=\frac{2\pi l}{\lambda}\sqrt{1-(\lambda/\lambda_{c,m0})^2}\) 作比消去物理长度 \(l\)：</p>
+\[\theta_{20}=\theta\,\frac{\sqrt{1-(\lambda/a)^2}}{\sqrt{1-(\lambda/2a)^2}},\qquad [S]_{\text{TE}_{20}}=\begin{bmatrix}0 & e^{-j\theta_{20}}\\ e^{-j\theta_{20}} & 0\end{bmatrix}.\]
+<p><em>严谨补充：</em>若落在 \(\text{TE}_{10}\) 单模区（\(a&lt;\lambda&lt;2a\)），\(\text{TE}_{20}\) 处于截止倏逝态，衰减因子为 \(e^{-\alpha_{20}l}\)，\(\alpha_{20}=\frac{2\pi}{\lambda}\sqrt{(\lambda/a)^2-1}\)。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#params-waveguide">第 25 讲 §1 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b05" data-qid="b05" data-kind="big" data-topic="flow" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 五</span>
+      <span class="qcard-freq">1 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#best-transfer-circulator">精讲：第 25 讲 §2 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">求出两个一般双口网络 \([S^A]=\begin{bmatrix}S^A_{11}&S^A_{12}\\S^A_{21}&S^A_{22}\end{bmatrix}\) 与 \([S^B]=\begin{bmatrix}S^B_{11}&S^B_{12}\\S^B_{21}&S^B_{22}\end{bmatrix}\) 级联后的总 \(S\) 参数。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>两网络间存在唯一一阶反馈环 \(L=S^A_{22}S^B_{11}\)，由信号流图 Mason 法则（或 Ch 07 端口消元）得：</p>
+\[S_{11}=S^A_{11}+\frac{S^A_{12}S^A_{21}S^B_{11}}{1-S^A_{22}S^B_{11}},\quad S_{21}=\frac{S^A_{21}S^B_{21}}{1-S^A_{22}S^B_{11}},\quad S_{12}=\frac{S^A_{12}S^B_{12}}{1-S^A_{22}S^B_{11}},\quad S_{22}=S^B_{22}+\frac{S^B_{12}S^B_{21}S^A_{22}}{1-S^A_{22}S^B_{11}}.\]
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#best-transfer-circulator">第 25 讲 §2 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b06" data-qid="b06" data-kind="big" data-topic="flow" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 六</span>
+      <span class="qcard-freq">旧卷二</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">一段电长度 \(\theta\)、特性阻抗 \(Z_0\) 的匹配无耗传输线级联在双口网络 \([S]\) 左端，求级联总 \([S]\) 矩阵（建议掌握单端激励法与分块矩阵端口消元法）。</div>
+  <div class="bank-fig"><svg viewBox="0 0 420 74" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.5"><rect x="16" y="10" width="388" height="54" stroke="#94a3b8" stroke-dasharray="4 3"/><rect x="52" y="22" width="70" height="30"/><rect x="160" y="16" width="100" height="42"/><rect x="298" y="22" width="70" height="30"/><line x1="6" y1="28" x2="52" y2="28"/><line x1="6" y1="46" x2="52" y2="46"/><line x1="122" y1="28" x2="160" y2="28"/><line x1="122" y1="46" x2="160" y2="46"/><line x1="260" y1="28" x2="298" y2="28"/><line x1="260" y1="46" x2="298" y2="46"/><line x1="368" y1="28" x2="414" y2="28"/><line x1="368" y1="46" x2="414" y2="46"/></g><g fill="#1e293b" text-anchor="middle" font-size="11"><text x="87" y="41" font-weight="700" style="font-size:11px;font-weight:700;fill:#1e293b">θ (Z₀)</text><text x="210" y="41" font-weight="700" style="font-size:11px;font-weight:700;fill:#1e293b">[S]</text><text x="333" y="41" font-weight="700" style="font-size:11px;font-weight:700;fill:#1e293b">θ (Z₀)</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>设传输线 \([S^A]=\begin{bmatrix}0&e^{-j\theta}\\e^{-j\theta}&0\end{bmatrix}\)，代入大题五级联公式（此时 \(S^A_{11}=S^A_{22}=0\)，反馈环 \(L=0\)！）或用分块消元直接得：</p>
+\[[S]_{\text{total}}=\begin{bmatrix}S_{11}e^{-j2\theta} & S_{12}e^{-j\theta}\\ S_{21}e^{-j\theta} & S_{22}\end{bmatrix}.\]
+<p>考场建议写清端口变量消元过程（详见第 24 讲重点大题二双解法板书）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b07" data-qid="b07" data-kind="big" data-topic="params" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 七</span>
+      <span class="qcard-freq">4 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#params-waveguide">精讲：第 25 讲 §1 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">特性阻抗阶跃（\(Z_{01}\to Z_{02}\)，见图），请证明如果忽略其不连续电纳 \(jB\)，则构成反对称（反射对称）网络。</div>
+  <div class="bank-fig"><svg viewBox="0 0 300 66" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.6"><path d="M24 16 H148 V30 H276"/><line x1="24" y1="54" x2="276" y2="54"/></g><g fill="#1e293b" text-anchor="middle" font-size="11"><text x="86" y="40" style="font-size:11px;fill:#1e293b">Z₀₁</text><text x="212" y="46" style="font-size:11px;fill:#1e293b">Z₀₂</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>端口 1 参考阻抗取 \(Z_{01}\)、端口 2 参考阻抗取 \(Z_{02}\)。忽略不连续电纳 \(jB\) 时，阶跃面为无厚度理想直连，直接算两端口单端反射系数：</p>
+\[S_{11}=\left.\frac{b_1}{a_1}\right|_{a_2=0}=\frac{Z_{02}-Z_{01}}{Z_{02}+Z_{01}},\qquad S_{22}=\left.\frac{b_2}{a_2}\right|_{a_1=0}=\frac{Z_{01}-Z_{02}}{Z_{01}+Z_{02}}=-S_{11}.\]
+<p>满足 <strong>\(S_{11}=-S_{22}\)</strong>，故该阻抗阶跃构成反对称（反射对称）网络（证毕）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#params-waveguide">第 25 讲 §1 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b08" data-qid="b08" data-kind="big" data-topic="params" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 八</span>
+      <span class="qcard-freq">3 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#params-waveguide">精讲：第 25 讲 §1 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">证明无耗网络散射矩阵 \([S]\) 的幺正性（\([S]^\dagger [S]=\mathrm{I}\)）。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>设各端口入射波列向量 \(\mathbf{a}\)、散射波列向量 \(\mathbf{b}=[S]\mathbf{a}\)。总入射功率 \(P_{\text{in}}=\mathbf{a}^\dagger\mathbf{a}\)（峰值相量带 \(\frac{1}{2}\)），总散射功率 \(P_{\text{out}}=\mathbf{b}^\dagger\mathbf{b}=\mathbf{a}^\dagger[S]^\dagger[S]\mathbf{a}\)。</p>
+<p>因网络无耗，能量守恒要求对<strong>任意激励向量 \(\mathbf{a}\)</strong> 恒有 \(P_{\text{out}}=P_{\text{in}}\)，即 \(\mathbf{a}^\dagger([S]^\dagger[S]-\mathrm{I})\mathbf{a}=0\) 恒成立，故必有 <strong>\([S]^\dagger[S]=\mathrm{I}\)</strong>（证毕）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#params-waveguide">第 25 讲 §1 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b09" data-qid="b09" data-kind="big" data-topic="semi" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 九</span>
+      <span class="qcard-freq">3 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#semilumped-kuroda">精讲：第 25 讲 §5 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">一小段短长度的 TEM 模传输线（\(\beta l&lt;\pi/4\)），既可等效为对称 T 型网络（\(jX/2, jB, jX/2\)），也可等效为对称 \(\Pi\) 型网络（\(jB/2, jX, jB/2\)）。试推导等效电路各元件值，并说明高低阻抗短截线的等效集总元件形式。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>令无耗传输线 ABCD 矩阵 \(\begin{bmatrix}\cos\beta l & jZ_0\sin\beta l\\ jY_0\sin\beta l & \cos\beta l\end{bmatrix}\) 分别等于 T 型与 \(\Pi\) 型矩阵，利用半角公式 \(\dfrac{1-\cos\beta l}{\sin\beta l}=\tan\dfrac{\beta l}{2}\) 得严格精确解（<em>勘误：原扫描答案漏掉了正切内的 \(1/2\)</em>）：</p>
+\[\text{T 型：}\;B=Y_0\sin(\beta l),\ \frac{X}{2}=Z_0\tan\!\left(\frac{\beta l}{2}\right);\qquad \Pi\text{ 型：}\;X=Z_0\sin(\beta l),\ \frac{B}{2}=Y_0\tan\!\left(\frac{\beta l}{2}\right).\]
+<p>当 \(\beta l&lt;\pi/4\) 时，\(X\approx Z_0\beta l,\ B\approx Y_0\beta l\)：<strong>高阻抗短线</strong>（\(Y_0\) 极小）忽略并联电纳，等效<strong>串联电感</strong>；<strong>低阻抗短线</strong>（\(Z_0\) 极小）忽略串联电抗，等效<strong>并联电容</strong>。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#semilumped-kuroda">第 25 讲 §5 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b10" data-qid="b10" data-kind="big" data-topic="semi" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 十</span>
+      <span class="qcard-freq">3 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#semilumped-kuroda">精讲：第 25 讲 §5 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">已知微波网络综合中 Richards 变换 \(\Omega=\tan\theta=\tan\beta l\)，试在 \(\Omega\) 域证明如图 Kuroda 恒等关系（图中方框为单位元件 UE，\(\lambda/8\) 传输线）。</div>
+  <div class="bank-fig"><svg viewBox="0 0 420 82" class="qfig"><g fill="none" stroke="#1e293b" stroke-width="1.4"><line x1="20" y1="28" x2="96" y2="28"/><line x1="20" y1="62" x2="180" y2="62"/><line x1="56" y1="28" x2="56" y2="42"/><line x1="46" y1="42" x2="66" y2="42"/><line x1="46" y1="48" x2="66" y2="48"/><line x1="56" y1="48" x2="56" y2="62"/><rect x="96" y="18" width="64" height="32"/><line x1="160" y1="28" x2="180" y2="28"/><line x1="240" y1="28" x2="262" y2="28"/><line x1="240" y1="62" x2="400" y2="62"/><rect x="262" y="18" width="64" height="32"/><path d="M326 28 H344 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 a5 5 0 0 1 10 0 H400"/></g><g fill="#1e293b" text-anchor="middle" font-size="10.5"><text x="56" y="18" style="font-size:11px;fill:#1e293b">1/Z₂(并开)</text><text x="128" y="38" style="font-size:11px;fill:#1e293b">UE: Z₁</text><text x="210" y="42" font-size="18" style="font-size:18px;fill:#1e293b">≡</text><text x="294" y="38" style="font-size:11px;fill:#1e293b">UE: Z₂/n²</text><text x="364" y="18" style="font-size:11px;fill:#1e293b">Z₁/n²(串短)</text></g></svg></div>
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p>单位元件 UE 矩阵为 \(\dfrac{1}{\sqrt{1+\Omega^2}}\begin{bmatrix}1&j\Omega Z\\ j\Omega/Z&1\end{bmatrix}\)。直接展开左右两侧 ABCD 乘积：</p>
+\[[A]_L=\frac{1}{\sqrt{1+\Omega^2}}\begin{bmatrix}1 & j\Omega Z_1\\ j\Omega(\frac{1}{Z_1}+\frac{1}{Z_2}) & 1-\Omega^2\frac{Z_1}{Z_2}\end{bmatrix},\quad [A]_R=\frac{1}{\sqrt{1+\Omega^2}}\begin{bmatrix}1 & j\frac{\Omega}{n^2}(Z_1+Z_2)\\ j\Omega\frac{n^2}{Z_2} & 1-\Omega^2\frac{Z_1}{Z_2}\end{bmatrix}.\]
+<p>令 <strong>\(n^2=1+\dfrac{Z_2}{Z_1}\)</strong>（<em>勘误：右侧 UE 阻抗为 \(Z_2/n^2\)</em>），则 \(\frac{Z_1+Z_2}{n^2}=Z_1\) 且 \(\frac{n^2}{Z_2}=\frac{1}{Z_1}+\frac{1}{Z_2}\)，故 \([A]_L\equiv [A]_R\)（证毕）。</p>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#semilumped-kuroda">第 25 讲 §5 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b11" data-qid="b11" data-kind="big" data-topic="model" data-hot="0">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 十一</span>
+      <span class="qcard-freq">1 次</span>
+      
+      <a class="qcard-ref" href="chapter-25.html#engineering-concepts">精讲：第 25 讲 §3 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">采用网络观点和方法分析波导带通滤波器和圆极化器，两者都可以看作膜片和传输线段的级联，试分析其异同及原因，并说明合理的网络分析方法。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <ul>
+<li><strong>相同点：</strong>物理结构均可视为波导内周期/非周期膜片（销钉）与均匀波导段的级联；</li>
+<li><strong>不同点与原因：</strong>① <strong>波导带通滤波器</strong>仅关心<strong>单一主模（如 \(\text{TE}_{10}\)）</strong>的幅频选择特性（通带匹配、阻带抑制）；② <strong>圆极化器</strong>工作在方/圆波导中，需同时处理<strong>两个正交极化简并模（如 \(\text{TE}_{10}\) 与 \(\text{TE}_{01}\)）</strong>，不仅要求两正交模均匹配，更要求两者输出端严格相差 \(90^\circ\) 相移（膜片对两正交极化呈现截然不同的感性/容性电抗）；</li>
+<li><strong>分析方法：</strong>滤波器用<strong>单模等效电路</strong>（\(K\) 变换器 + 谐振腔 / 一维 ABCD 或 S 级联）；圆极化器须用<strong>双模/多模网络方法</strong>（对称解耦时拆为两独立正交极化单模级联分别算 \(S_{21}^{(x)},S_{21}^{(y)}\) 令等幅且相位差 \(\pm 90^\circ\)；一般情况用多模模式匹配法求广义 S 矩阵）。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#engineering-concepts">第 25 讲 §3 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b12" data-qid="b12" data-kind="big" data-topic="synth" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 十二</span>
+      <span class="qcard-freq">8 次</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-25.html#approx-bw3">精讲：第 25 讲 §4 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">已知 \(\bar{r}_l=\bar{r}_g=1\)，\(n=3\) 时采用 Butterworth 综合，给出具体归一化元件值。另，对于实际滤波器，当截止频率 \(f_c=2\,\text{GHz}\)、特性阻抗为 \(50\,\Omega\) 时，各个元件值为多少？</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>1. 从零谱分解与长除法：</strong>\(G(\bar{\omega}^2)=\dfrac{1}{1+\bar{\omega}^6}\implies S_{11}(s)S_{11}(-s)=\dfrac{-s^6}{1-s^6}\)。取左半平面 3 极点 \(s_1=-1,\ s_{2,3}=-\frac{1}{2}\pm j\frac{\sqrt{3}}{2}\)，乘得 Hurwitz 分母 \(s^3+2s^2+2s+1\)。</p>
+<ul>
+<li><strong>T 型（\(S_{11}=\frac{+s^3}{s^3+2s^2+2s+1}\)）：</strong>\(Z_{\text{in}}=\dfrac{2s^3+2s^2+2s+1}{2s^2+2s+1}=s+\dfrac{1}{2s+\frac{1}{s+1}}\implies\) 归一化 <strong>\(L_1=1,\ C_2=2,\ L_3=1\)</strong>；</li>
+<li><strong>\(\Pi\) 型对偶（\(S_{11}\) 取负号）：</strong>归一化 <strong>\(C_1=1,\ L_2=2,\ C_3=1\)</strong>。</li>
+</ul>
+<p><strong>2. 反归一实际值（\(\omega_c=2\pi\times 2\times 10^9=4\pi\times 10^9\,\text{rad/s},\ Z_0=50\,\Omega\)）：</strong></p>
+<ul>
+<li><strong>T 型：</strong>\(L_1=L_3=\dfrac{50\times 1}{4\pi\times 10^9}=\mathbf{3.979\,\text{nH}}\)，\(C_2=\dfrac{2}{50\times 4\pi\times 10^9}=\mathbf{3.183\,\text{pF}}\)；</li>
+<li><strong>\(\Pi\) 型：</strong>\(C_1=C_3=\mathbf{1.592\,\text{pF}}\)，\(L_2=\mathbf{7.958\,\text{nH}}\)。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-25.html#approx-bw3">第 25 讲 §4 →</a></p>
+    </div>
+  </details>
+</article>
+<article class="qcard is-big" id="b13" data-qid="b13" data-kind="big" data-topic="synth" data-hot="1">
+  <div class="qcard-head">
+    <div class="qcard-badges">
+      <span class="qcard-num">大 十三</span>
+      <span class="qcard-freq">旧卷三</span>
+      <span class="bank-hot">★ 高频重点</span>
+      <a class="qcard-ref" href="chapter-24.html">精讲：第 24 讲 ↗</a>
+    </div>
+    <div class="qcard-state">
+      <button type="button" class="state-btn" data-act="done" title="标记为已掌握">☐ 已掌握</button>
+      <button type="button" class="state-btn weak-btn" data-act="weak" title="标记为薄弱题，方便二刷">⚑ 薄弱</button>
+    </div>
+  </div>
+  <div class="qcard-body">已知归一化 Chebyshev 传输功率增益函数（\(H_n=1\)），从零综合 \(n=2\)、\(\varepsilon=\sqrt{1/8}\) 的归一化低通网络及端接负载电阻。</div>
+  
+  <details class="qcard-ans">
+    <summary>查看参考要点与核对解析</summary>
+    <div class="qcard-ans-inner">
+      <p><strong>核心步骤（完整板书见第 24 讲压轴题三）：</strong>\(T_2(\bar{\omega})=2\bar{\omega}^2-1\)，\(\varepsilon^2=\frac{1}{8}\)，故 \(|S_{11}(j\bar{\omega})|^2=\dfrac{\frac{1}{8}(2\bar{\omega}^2-1)^2}{1+\frac{1}{8}(2\bar{\omega}^2-1)^2}\)。令 \(s=j\bar{\omega}\)，分子 \((2s^2+1)^2\)，分母 \(4s^4+4s^2+9=0\) 的左半平面稳定根相乘得 \(2s^2+2\sqrt{2}s+3\)。</p>
+<ul>
+<li><strong>取正号 \(S_{11}(s)=\dfrac{2s^2+1}{2s^2+2\sqrt{2}s+3}\)：</strong>\(Z_{\text{in}}(s)=\dfrac{4s^2+2\sqrt{2}s+4}{2\sqrt{2}s+2}=\sqrt{2}s+\dfrac{1}{\frac{\sqrt{2}}{2}s+\frac{1}{2}}\)；</li>
+<li><strong>归一化电路结果：</strong><strong>串联电感 \(L_1=\sqrt{2}\)，并联电容 \(C_2=\dfrac{\sqrt{2}}{2}\)，归一化负载电阻 \(\bar{R}_L=2\)</strong>（偶数阶直流失配检验：\(Z_{\text{in}}(0)=2\implies |S_{11}(0)|=\frac{2-1}{2+1}=\frac{1}{3}\implies |S_{21}(0)|^2=\frac{8}{9}=\frac{1}{1+1/8}\)，完全吻合！）。</li>
+</ul>
+      <p class="qcard-jump">完整推导与配套图形请直达：<a href="chapter-24.html">第 24 讲 →</a></p>
+    </div>
+  </details>
+</article>
+    </section>
+
+    <section id="part-errata">
+      <p class="eyebrow">PART III / 刷题避坑必看</p>
+      <h2>三、原扫描版参考答案 4 处印刷笔误勘误表</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>涉及题目</th><th>原印刷版错误写法</th><th>经符号推导验算后的正确结果</th></tr>
+          <tr><td><strong>大 二</strong>（180° 波导拐角）</td><td>总矩阵 \(A_{21}\) 误印为 \(-j2\sin\theta\)</td><td>正确为 <strong>\(A_{21}=-j2\cos\theta\)</strong>，令 \(j\sin\theta=-j2\cos\theta\) 得 \(\tan\theta=-2\)</td></tr>
+          <tr><td><strong>大 九</strong>（短线 T/\(\Pi\) 等效）</td><td>漏掉正切函数内的因子 \(1/2\) 且混标 T/\(\Pi\)</td><td>精确半角式含 <strong>\(\tan(\beta l/2)\)</strong>（T 型 \(X/2=Z_0\tan(\beta l/2)\)，\(\Pi\) 型 \(B/2=Y_0\tan(\beta l/2)\)）</td></tr>
+          <tr><td><strong>大 十</strong>（Kuroda 恒等）</td><td>右侧单位元件阻抗标注易混为 \(Z_1/n^2\)</td><td>右侧 UE 阻抗应为 <strong>\(Z_2/n^2\)</strong>，串联短路短截线为 \(j\Omega Z_1/n^2\)，\(n^2=1+Z_2/Z_1\)</td></tr>
+          <tr><td><strong>简 8</strong>（工作/插入衰减）</td><td>分子分母偶见倒置写法</td><td>标准定义：\(L_A=10\log_{10}(P_{avs}/P_L)\ge 0\)，\(L_I=10\log_{10}(P_0/P_L)\)（匹配改善时可为负）</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <div class="flow">
+      <a class="button" href="chapter-25.html">← 第 25 讲：历年真题补充讲义</a>
+      <a class="button" href="chapter-24.html">第 24 讲：期末总复习（2026 主线）</a>
+      <a class="button" href="../index.html">返回全书课程地图 ↑</a>
+    </div>
+    <footer>高等微波网络 · 历年真题去重互动题库（41 题精校版）</footer>
+  </main>
+  <aside>
+    <p class="eyebrow">题库速览</p>
+    <h3>全套 41 题分布</h3>
+    <p><strong>简答题 28 道：</strong><br>
+      最高频（8–10 次）：<br>
+      • <a href="#s03">简 3 传输线级联 (10次)</a><br>
+      • <a href="#s08">简 8 两种衰减 (10次)</a><br>
+      • <a href="#s24">简 24 耦合矩阵 (9次)</a><br>
+      • <a href="#s01">简 1 对称互易无耗 (8次)</a><br>
+      • <a href="#s07">简 7 自环流图 (7次)</a><br>
+      • <a href="#s19">简 19 糖葫芦同轴 (7次)</a><br>
+      • <a href="#s26">简 26 四腔 CQ (6次)</a></p>
+    <hr>
+    <p><strong>大题 13 道：</strong><br>
+      最高频压轴：<br>
+      • <a href="#b12">大十二 n=3 BW 综合 (8次)</a><br>
+      • <a href="#b02">大二 180° 拐角 (5次)</a><br>
+      • <a href="#b01">大一 环行器+天线 (4次)</a><br>
+      • <a href="#b07">大七 阻抗阶跃 (4次)</a><br>
+      • <a href="#b13">大十三 n=2 Cheb (旧卷三)</a></p>
+    <hr>
+    <a href="chapter-24.html">联动第 24 讲总复习 ↗</a><br>
+    <a href="chapter-25.html">联动第 25 讲补充讲义 ↗</a>
+  </aside>
+</div>
+<script>
+(() => {
+  const KEY = 'microwave-exam-bank-v1';
+  const cards = [...document.querySelectorAll('.qcard')];
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { state = {}; }
+  let activeFilter = 'all';
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
+
+  function syncCardVisuals() {
+    let done = 0, weak = 0;
+    cards.forEach(c => {
+      const s = state[c.dataset.qid] || '';
+      c.classList.toggle('is-done', s === 'done');
+      c.classList.toggle('is-weak', s === 'weak');
+      const dBtn = c.querySelector('[data-act="done"]');
+      if (dBtn) dBtn.textContent = s === 'done' ? '✓ 已掌握' : '☐ 已掌握';
+      if (s === 'done') done++;
+      if (s === 'weak') weak++;
+    });
+    document.getElementById('bank-progress-text').textContent = `刷题进度：已掌握 ${done} / ${cards.length} 题 · 薄弱标记 ${weak} 题`;
+    document.getElementById('bank-progress-fill').style.width = `${(done / cards.length * 100).toFixed(1)}%`;
+  }
+
+  function applyFilters() {
+    const topic = document.getElementById('bank-topic').value;
+    const kw = document.getElementById('bank-search').value.trim().toLowerCase();
+    let visible = 0;
+    cards.forEach(c => {
+      const s = state[c.dataset.qid] || '';
+      let ok = true;
+      if (activeFilter === 'short') ok = c.dataset.kind === 'short';
+      else if (activeFilter === 'big') ok = c.dataset.kind === 'big';
+      else if (activeFilter === 'hot') ok = c.dataset.hot === '1';
+      else if (activeFilter === 'todo') ok = s !== 'done';
+      else if (activeFilter === 'weak') ok = s === 'weak';
+      if (ok && topic !== 'all') ok = c.dataset.topic === topic;
+      if (ok && kw) ok = c.textContent.toLowerCase().includes(kw);
+      c.classList.toggle('hidden', !ok);
+      if (ok) visible++;
+    });
+    document.getElementById('bank-visible-count').textContent = `当前显示 ${visible} / ${cards.length} 题`;
+    document.getElementById('bank-empty').style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  document.getElementById('bank-filters').addEventListener('click', e => {
+    const btn = e.target.closest('.fchip');
+    if (!btn) return;
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll('.fchip').forEach(b => b.classList.toggle('active', b === btn));
+    applyFilters();
+  });
+  document.getElementById('bank-topic').addEventListener('change', applyFilters);
+  document.getElementById('bank-search').addEventListener('input', applyFilters);
+  document.getElementById('btn-expand-all').addEventListener('click', () => {
+    cards.forEach(c => { if (!c.classList.contains('hidden')) c.querySelector('.qcard-ans').open = true; });
+  });
+  document.getElementById('btn-collapse-all').addEventListener('click', () => {
+    cards.forEach(c => { c.querySelector('.qcard-ans').open = false; });
+  });
+  document.getElementById('btn-reset-state').addEventListener('click', () => {
+    if (!confirm('确认清空本机保存的 41 题刷题打卡记录吗？')) return;
+    state = {}; save(); syncCardVisuals(); applyFilters();
+  });
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.state-btn');
+    if (!btn) return;
+    const card = btn.closest('.qcard');
+    if (!card) return;
+    const id = card.dataset.qid;
+    const act = btn.dataset.act;
+    state[id] = state[id] === act ? '' : act;
+    save(); syncCardVisuals(); applyFilters();
+  });
+
+  syncCardVisuals();
+  applyFilters();
+})();
+</script>
+<script defer src="../../../portal/ai-tutor.js"></script></body>
+</html>
