@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 09 章 · 罚函数法：外点法、内点法与乘子法 | 工程优化方法</title>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/textbook.css">
+  <link rel="stylesheet" href="../assets/css/chapter-methods.css">
+  <link rel="stylesheet" href="../assets/css/chapter09.css">
+  <script defer src="../assets/vendor/katex.min.js"></script>
+  <script defer src="../assets/js/textbook.js"></script>
+  <script defer src="../assets/js/chapter09.js"></script>
+<link rel="stylesheet" href="../../../portal/reader.css"><link rel="stylesheet" href="../../../portal/ai-tutor.css"></head>
+<body class="penalty-chapter"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header>
+  <div><strong>工程优化方法</strong><span>交互式教材 / 第 09 章 · 罚函数法</span></div>
+  <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
+</header>
+<div class="layout">
+<aside>
+  <div class="label">第 09 章 · 罚函数法</div>
+  <nav aria-label="章节目录">
+    <a href="#start">导读与考试重点</a>
+    <a href="#exterior">§1 外点罚函数法与原例 8.1—8.2</a>
+    <a href="#ext-conv">§2 外点法收敛性定理与证明</a>
+    <a href="#lab">交互实验：内外点轨迹与病态</a>
+    <a href="#interior">§3 内点障碍法、原例与收敛性</a>
+    <a href="#compare-alm">§4 对比、病态根源与乘子法</a>
+    <a href="#summary-quiz">§5 考题套路、小结与自测</a>
+  </nav>
+  <p><a href="chapter08.html">← 上一章：最优性条件</a></p>
+  <p><a href="chapter10.html">下一章：可行方向法 →</a></p>
+  <p><a href="../index.html">← 课程目录</a></p>
+</aside>
+<main>
+
+<section id="start">
+  <h1>罚函数法：把约束变成“罚款”与“围墙”</h1>
+  <p class="lead">前面我们学会了用梯度、牛顿法、共轭梯度与拟牛顿法求解<strong>无约束</strong>优化，也学会了用 K-T 条件检验<strong>有约束</strong>最优解。现在进入真正求解非线性约束优化问题的第一大武器——<strong>罚函数法（SUMT）</strong>：不直接硬碰硬地处理复杂约束，而是把约束编进目标函数里，让违背约束的点挨一笔越来越重的“罚款”（外点法），或在边界树起一道不可逾越的“高墙”（内点法），从而把约束问题转化为一系列熟悉的无约束问题来解。</p>
+  <p>对应《罚函数法(工优).pdf》第 1—50 页（原课件编号为“第八章 罚函数法”，本教材按课程连贯顺排为第 09 章），紧承<a href="chapter04.html">第 04 章</a>无约束算法与<a href="chapter08.html">第 08 章</a>约束最优性条件。</p>
+
+  <div class="priority">
+    <p><strong>重点掌握</strong>　外点罚函数 <span class="math">F(\mathbf{x},\sigma)=f(\mathbf{x})+\sigma P(\mathbf{x})</span> 的构造（等式、不等式、混合约束）与解析手算求极小点再令 <span class="math">\sigma\to+\infty</span>；内点障碍函数 <span class="math">G(\mathbf{x},r)=f(\mathbf{x})+rB(\mathbf{x})</span> 的两种核心形式——<strong>倒数障碍</strong> <span class="math">\sum 1/g_i(\mathbf{x})</span> 与<strong>对数障碍</strong> <span class="math">-\sum\ln g_i(\mathbf{x})</span> 的完整手算；外点法单调性引理 8.1、引理 8.2 与内点法单调性引理 8.4 的板书证明；内外点法的 5 条核心比较。</p>
+    <p><strong>建议学会</strong>　外点法收敛定理 8.3 与内点法收敛定理 8.5 的完整证明思路（紧集抽收敛子列 + 夹逼）；理解为什么随着 <span class="math">\sigma\to+\infty</span> 或 <span class="math">r\to 0^+</span>，辅助函数的 Hessian 矩阵会出现<strong>条件数爆炸（病态）</strong>；掌握乘子法（增广 Lagrange 函数）的构造及乘子更新公式 <span class="math">v_j^{(k+1)}=v_j^{(k)}-\sigma h_j(\mathbf{x}^{(k)})</span> 的推导动机。</p>
+    <p><strong>可暂缓</strong>　不等式约束情形的广义增广 Lagrange 乘子法完整收敛速度证明（课件 §3 仅讲等式约束乘子法的核心思想与更新式，先掌握等式乘子法即可）。</p>
+  </div>
+
+  <p class="source">复习与真题依据（见 <code>notes/exam-reference.md</code>）：老师复习单（<code>exam/复习.pdf</code>）第 8 项明确列出“<strong>内外点罚函数法：思想、计算、重要结论证明</strong>”。全部 4 套历年真题 <strong>100%（4/4）直接考查本章</strong>（每份卷子专业型与学术型各占 10 分）：2022 上（八外点 / 十对数障碍）、2022 下（七对数障碍 / 九倒数障碍）、2023 上（八外点 / 十对数内点）、2023 下（七外点 / 九内点）。注意两类培养分支轮换考查外点、对数内点与倒数内点，三类手算均须熟练掌握！</p>
+</section>
+
+<section id="exterior">
+  <h2><small>§1 · PDF 第 2—23 页</small>外点罚函数法：算法思想、原例与步骤</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：构造、解析手算、SUMT 步骤</span><span class="badge src">PDF 第 2—23 页</span></div>
+
+  <p>回顾一般非线性约束优化问题（记号与第 08 章完全一致，等式约束个数记为 <span class="math">\ell</span> 以避免小写字母与数字 1 混淆）：</p>
+  <div class="formula">(\text{NLP})\qquad \min\ f(\mathbf{x}),\qquad \text{s.t.}\quad \begin{cases} g_i(\mathbf{x})\ge 0, & i=1,2,\dots,m,\\ h_j(\mathbf{x})=0, & j=1,2,\dots,\ell, \end{cases}</div>
+  <p>其中 <span class="math">f(\mathbf{x}),\ g_i(\mathbf{x}),\ h_j(\mathbf{x})</span> 都是 <span class="math">\mathbb{R}^n</span> 上的连续函数，可行域记为 <span class="math">S</span>。外点法的核心设计原则只有一句话：<strong>在可行点上不罚款（辅助函数等于原目标 <span class="math">f(\mathbf{x})</span>）；一旦越界到不可行点，就按违背程度加上一笔巨大的正罚款，逼迫无约束极小点往可行域里退回。</strong></p>
+
+  <h3>1.1 三种约束情形的罚函数构造（PDF 第 6—15 页）</h3>
+  <div class="table-wrap"><table class="pen-table">
+    <thead><tr><th>问题类型（课件式号）</th><th>外罚辅助函数 <span class="math">F(\mathbf{x},\sigma)</span>（<span class="math">\sigma&gt;0</span> 为罚因子）</th><th>逐项物理含义与关键细节</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>仅等式约束</strong> (NLP1)<br><span class="math">h_j(\mathbf{x})=0</span><br>（式 8.1—8.2）</td>
+        <td><span class="math">F_1(\mathbf{x},\sigma)=f(\mathbf{x})+\sigma\sum_{j=1}^{\ell} h_j^2(\mathbf{x})</span></td>
+        <td>只要某个 <span class="math">h_j(\mathbf{x})\ne 0</span>，平方项 <span class="math">h_j^2(\mathbf{x})&gt;0</span>；乘上很大的 <span class="math">\sigma</span> 后惩罚剧增，逼迫极小点满足 <span class="math">h_j(\mathbf{x})\approx 0</span>。</td>
+      </tr>
+      <tr>
+        <td><strong>仅不等式约束</strong> (NLP2)<br><span class="math">g_i(\mathbf{x})\ge 0</span><br>（式 8.3—8.4）</td>
+        <td><span class="math">F_2(\mathbf{x},\sigma)=f(\mathbf{x})+\sigma\sum_{i=1}^{m}\bigl[\max\{0,\,-g_i(\mathbf{x})\}\bigr]^2</span></td>
+        <td><strong>拆解记号：</strong>若 <span class="math">g_i(\mathbf{x})\ge 0</span>（满足约束），则 <span class="math">-g_i(\mathbf{x})\le 0</span>，故 <span class="math">\max\{0,-g_i(\mathbf{x})\}=0</span>（不罚款）；若 <span class="math">g_i(\mathbf{x})&lt;0</span>（违背约束），则 <span class="math">\max\{0,-g_i(\mathbf{x})\}=-g_i(\mathbf{x})&gt;0</span>，平方后为 <span class="math">g_i^2(\mathbf{x})&gt;0</span>（罚款）！</td>
+      </tr>
+      <tr>
+        <td><strong>一般混合约束</strong> (NLP)<br>（式 8.5—8.7）</td>
+        <td><span class="math">F(\mathbf{x},\sigma)=f(\mathbf{x})+\sigma P(\mathbf{x})</span><br><span class="math">P(\mathbf{x})=\sum_{i=1}^{m}\phi(g_i(\mathbf{x}))+\sum_{j=1}^{\ell}\varphi(h_j(\mathbf{x}))</span></td>
+        <td>连续函数 <span class="math">\phi,\varphi</span> 满足：<span class="math">y\ge 0\Rightarrow\phi(y)=0</span>，<span class="math">y&lt;0\Rightarrow\phi(y)&gt;0</span>；<span class="math">y=0\Rightarrow\varphi(y)=0</span>，<span class="math">y\ne 0\Rightarrow\varphi(y)&gt;0</span>。<br>典型取法：<span class="math">\phi(g_i)=[\max\{0,-g_i\}]^\alpha</span>，<span class="math">\varphi(h_j)=|h_j|^\beta</span>（<span class="math">\alpha,\beta\ge 1</span>，<strong>通常取 <span class="math">\alpha=\beta=2</span></strong>）。</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout">
+    <b>为什么要取平方（<span class="math">\alpha=\beta=2</span>）而不是一次绝对值（<span class="math">\alpha=\beta=1</span>）？</b>
+    <p>试算一元函数 <span class="math">q(y)=[\max\{0,-y\}]^2</span> 在边界 <span class="math">y=0</span> 处的左右导数：右侧 <span class="math">q'_+(0)=0</span>；左侧 <span class="math">q(y)=y^2\Rightarrow q'_-(0)=\left.2y\right|_{y=0}=0</span>！左右导数相等，说明平方罚项在可行域边界处<strong>一阶连续可微</strong>，可以直接求导用梯度类/解析法求解！而一次绝对值 <span class="math">|y|</span> 在 <span class="math">y=0</span> 处出现尖角不可导。</p>
+  </div>
+
+  <p><strong>为什么叫“外点法”？</strong>因为如果真最优解 <span class="math">\mathbf{x}^*</span> 落在约束边界上（且 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)\ne\mathbf{0}</span>），那么在任意有限罚因子 <span class="math">\sigma</span> 下，只有略微越界一点点（让罚项梯度产生一个反推力与 <span class="math">\boldsymbol{\nabla}f</span> 平衡），才能让 <span class="math">\boldsymbol{\nabla}F(\mathbf{x},\sigma)=\mathbf{0}</span>。所以近似解序列 <span class="math">\{\bar{\mathbf{x}}_\sigma\}</span> 往往落在可行域<strong>外部</strong>，随着 <span class="math">\sigma\to+\infty</span> 从外部贴近边界上的真最优解。</p>
+
+  <div class="example-box">
+    <div class="box-title"><span>课件原例 8.1（一元入门）：亲眼看迭代点如何从墙外贴向边界</span><span class="badge src">PDF 第 17—18 页</span></div>
+    <p><strong>题目：</strong>用外点法求解 <span class="math">\min\ f(x)=x</span>，满足 <span class="math">g(x)=x-2\ge 0</span>。</p>
+    <ol class="step-list">
+      <li><strong>写出分段罚项与辅助函数：</strong>
+        <div class="formula">P(x)=\bigl[\max\{0,\,-(x-2)\}\bigr]^2=\begin{cases}0, & x\ge 2,\\ (x-2)^2, & x&lt;2,\end{cases}\qquad F(x,\sigma)=x+\sigma P(x)=\begin{cases}x, & x\ge 2,\\ x+\sigma(x-2)^2, & x&lt;2.\end{cases}</div>
+      </li>
+      <li><strong>分段求无约束极小点：</strong>对 <span class="math">F(x,\sigma)</span> 求导（注意在 <span class="math">x=2</span> 处左右导数同为 1，一阶连续可微）：
+        <div class="formula">\frac{dF(x,\sigma)}{dx}=\begin{cases}1, & x\ge 2,\\ 1+2\sigma(x-2), & x&lt;2.\end{cases}</div>
+        在可行区 <span class="math">x\ge 2</span> 上导数恒为 <span class="math">1&gt;0</span>，无驻点；在不可行区 <span class="math">x&lt;2</span> 上令导数为 0：
+        <div class="formula">1+2\sigma(x-2)=0 \implies \bar{x}_\sigma = 2-\frac{1}{2\sigma}.</div>
+        核查：<span class="math">\sigma&gt;0\Rightarrow \bar{x}_\sigma&lt;2</span>，确实落在 <span class="math">x&lt;2</span> 这一段内！且二阶导 <span class="math">F''=2\sigma&gt;0</span>，故 <span class="math">\bar{x}_\sigma</span> 是全局极小点。
+      </li>
+      <li><strong>取极限 <span class="math">\sigma\to+\infty</span>：</strong>
+        <div class="formula">\lim_{\sigma\to+\infty}\bar{x}_\sigma = \lim_{\sigma\to+\infty}\left(2-\frac{1}{2\sigma}\right)=2.</div>
+        <strong>直观检验：</strong>取 <span class="math">\sigma=1,10,100</span> 时，<span class="math">\bar{x}_\sigma=1.5,\ 1.95,\ 1.995</span>，一路从可行域外部（<span class="math">x&lt;2</span>）单调逼近最优解 <span class="math">x^*=2</span>，目标值 <span class="math">f(\bar{x}_\sigma)=\bar{x}_\sigma&lt;2=f(x^*)</span> 从下方逼近！
+      </li>
+    </ol>
+  </div>
+
+  <div class="example-box">
+    <div class="box-title"><span>课件原例 8.2（二元解析计算）：外点法完整手算示范</span><span class="badge src">PDF 第 19—20 页</span></div>
+    <p><strong>题目：</strong>用外点法求解 <span class="math">\min\ f(\mathbf{x})=(x_1-1)^2+x_2^2</span>，满足 <span class="math">g(\mathbf{x})=x_2-1\ge 0</span>。</p>
+    <ol class="step-list">
+      <li><strong>构造外罚函数：</strong>
+        <div class="formula">F(\mathbf{x},\sigma)=(x_1-1)^2+x_2^2+\sigma\bigl[\max\{0,\,1-x_2\}\bigr]^2=\begin{cases}(x_1-1)^2+x_2^2, & x_2\ge 1,\\ (x_1-1)^2+x_2^2+\sigma(x_2-1)^2, & x_2&lt;1.\end{cases}</div>
+      </li>
+      <li><strong>求偏导并分区域找驻点：</strong>
+        <div class="formula">\frac{\partial F}{\partial x_1}=2(x_1-1)=0 \implies x_1=1; \qquad \frac{\partial F}{\partial x_2}=\begin{cases}2x_2, & x_2\ge 1,\\ 2x_2+2\sigma(x_2-1), & x_2&lt;1.\end{cases}</div>
+        若 <span class="math">x_2\ge 1</span>，则 <span class="math">\partial F/\partial x_2=2x_2\ge 2&gt;0</span>，无驻点；因此驻点必在 <span class="math">x_2&lt;1</span> 区域，解方程：
+        <div class="formula">2x_2+2\sigma(x_2-1)=0 \implies (1+\sigma)x_2=\sigma \implies x_2=\frac{\sigma}{1+\sigma}&lt;1.</div>
+        且 <span class="math">\nabla^2 F(\bar{\mathbf{x}}_\sigma,\sigma)=\begin{bmatrix}2 &amp; 0\\ 0 &amp; 2+2\sigma\end{bmatrix}</span> 正定，故唯一极小点为
+        <div class="formula">\bar{\mathbf{x}}_\sigma=\begin{bmatrix}1\\[4pt] \dfrac{\sigma}{1+\sigma}\end{bmatrix}.</div>
+      </li>
+      <li><strong>令 <span class="math">\sigma\to+\infty</span> 得最优解：</strong><span class="math">\lim_{\sigma\to+\infty}\bar{\mathbf{x}}_\sigma=(1,1)^{\mathsf T}</span>，最优值 <span class="math">f(\mathbf{x}^*)=1</span>。顺带留意：Hessian 矩阵两个特征值是 <span class="math">2</span> 和 <span class="math">2+2\sigma</span>，条件数 <span class="math">\kappa=1+\sigma</span>——这将在 §4 成为“病态”最直观的活教材！</li>
+    </ol>
+  </div>
+
+  <h3>1.2 序列无约束极小化方法（SUMT）计算步骤（PDF 第 21—23 页）</h3>
+  <p>实际工程问题无法直接“求导解出解析式再取极限”，若一开始就把 <span class="math">\sigma</span> 取极大（比如 <span class="math">10^8</span>），无约束子问题会严重病态算不动；若 <span class="math">\sigma</span> 太小，近似解又离可行域太远。因此采取<strong>逐步放大罚因子</strong>的策略（称序列无约束极小化方法，SUMT）：</p>
+  <ol class="step-list">
+    <li><strong>初始化（步骤 1）：</strong>给定初始点 <span class="math">\mathbf{x}^{(0)}\in\mathbb{R}^n</span>（<strong>任意选取，不要求可行！</strong>）、初始罚因子 <span class="math">\sigma_1&gt;0</span>、放大系数 <span class="math">c&gt;1</span>（如 <span class="math">c=5</span> 或 <span class="math">10</span>）、允许误差 <span class="math">\varepsilon&gt;0</span>，置 <span class="math">k=1</span>。</li>
+    <li><strong>解无约束子问题（步骤 2）：</strong>以 <span class="math">\mathbf{x}^{(k-1)}</span> 为初始点，调用无约束算法（如第 04 章的 BFGS / CG / 阻尼牛顿法）求解 <span class="math">\min_{\mathbf{x}\in\mathbb{R}^n} F(\mathbf{x},\sigma_k)=f(\mathbf{x})+\sigma_k P(\mathbf{x})</span>，记极小点为 <span class="math">\mathbf{x}^{(k)}</span>。</li>
+    <li><strong>检验终止并更新罚因子（步骤 3）：</strong>若惩罚总金额 <span class="math">\sigma_k P(\mathbf{x}^{(k)})&lt;\varepsilon</span>，则停止计算，输出近似最优解 <span class="math">\mathbf{x}^{(k)}</span>；否则令 <span class="math">\sigma_{k+1}=c\sigma_k</span>，置 <span class="math">k:=k+1</span>，返回步骤 2。</li>
+  </ol>
+</section>
+
+<section id="ext-conv">
+  <h2><small>§2 · PDF 第 24—27 页</small>外点法收敛性分析：引理 8.1、8.2 与定理 8.3</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：引理 8.1、引理 8.2 完整证明</span><span class="badge">建议学会：定理 8.3 收敛证明</span><span class="badge src">PDF 第 24—27 页</span></div>
+
+  <p>老师在复习重点第 8 项专门点了“重要结论证明”，而原课件第 24—26 页只给出了定理陈述并注明“证明见陈宝林书 p.487—488”。下面把三条定理的完整板书级证明逐步展开，每一步不等号都写清“为什么成立”。</p>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>引理 8.1（外点法三条单调性）</span><span class="badge src">补充证明（对应陈宝林 p.487）· PDF P24</span></div>
+    <p><strong>定理陈述：</strong>设 <span class="math">0&lt;\sigma_k&lt;\sigma_{k+1}</span>，<span class="math">\mathbf{x}^{(k)}</span> 和 <span class="math">\mathbf{x}^{(k+1)}</span> 分别为罚因子取 <span class="math">\sigma_k</span> 和 <span class="math">\sigma_{k+1}</span> 时无约束问题 <span class="math">\min F(\mathbf{x},\sigma)</span> 的全局极小点，则：</p>
+    <div class="formula">\text{(1)}\ F(\mathbf{x}^{(k)},\sigma_k)\le F(\mathbf{x}^{(k+1)},\sigma_{k+1});\qquad \text{(2)}\ P(\mathbf{x}^{(k)})\ge P(\mathbf{x}^{(k+1)});\qquad \text{(3)}\ f(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k+1)}).</div>
+    <p><strong>直观先记住方向（别靠死背）：</strong>罚款越来越重（<span class="math">\sigma\uparrow</span>）→ 违约度被逼着越压越小（<span class="math">P\downarrow</span>）→ 点越来越往可行域里缩，丧失了“偷跑去墙外捡便宜”的自由，所以原目标值被迫越抬越高（<span class="math">f\uparrow</span>），连同总费用 <span class="math">F\uparrow</span>！</p>
+    <details open>
+      <summary>展开逐步板书证明（考试高频证明题，务必能独立写出！）</summary>
+      <ol class="step-list">
+        <li><strong>证 (1) <span class="math">F(\mathbf{x}^{(k)},\sigma_k)\le F(\mathbf{x}^{(k+1)},\sigma_{k+1})</span>：</strong>
+          <ul>
+            <li>因为 <span class="math">\mathbf{x}^{(k)}</span> 是 <span class="math">F(\mathbf{x},\sigma_k)</span> 的全局极小点，所以把它和别的点 <span class="math">\mathbf{x}^{(k+1)}</span> 代入同一个函数 <span class="math">F(\cdot,\sigma_k)</span> 时，必有：
+              <div class="formula">F(\mathbf{x}^{(k)},\sigma_k)=f(\mathbf{x}^{(k)})+\sigma_k P(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k+1)})+\sigma_k P(\mathbf{x}^{(k+1)}). \qquad (\text{①})</div>
+            </li>
+            <li>又因罚项非负 <span class="math">P(\mathbf{x}^{(k+1)})\ge 0</span> 且 <span class="math">\sigma_k&lt;\sigma_{k+1}</span>，把式 (①) 右端的 <span class="math">\sigma_k</span> 换成更大的 <span class="math">\sigma_{k+1}</span> 只会让右端更大或相等：
+              <div class="formula">f(\mathbf{x}^{(k+1)})+\sigma_k P(\mathbf{x}^{(k+1)})\le f(\mathbf{x}^{(k+1)})+\sigma_{k+1} P(\mathbf{x}^{(k+1)})=F(\mathbf{x}^{(k+1)},\sigma_{k+1}).</div>
+            </li>
+            <li>把上面两步连起来，即得 <strong><span class="math">F(\mathbf{x}^{(k)},\sigma_k)\le F(\mathbf{x}^{(k+1)},\sigma_{k+1})</span></strong>，(1) 证毕！</li>
+          </ul>
+        </li>
+        <li><strong>证 (2) <span class="math">P(\mathbf{x}^{(k)})\ge P(\mathbf{x}^{(k+1)})</span>（两式相加消掉 <span class="math">f</span> 的核心技巧！）：</strong>
+          <ul>
+            <li>第一步已利用 <span class="math">\mathbf{x}^{(k)}</span> 是 <span class="math">F(\cdot,\sigma_k)</span> 的极小点得到了 (①)。对称地，因为 <span class="math">\mathbf{x}^{(k+1)}</span> 是 <span class="math">F(\cdot,\sigma_{k+1})</span> 的全局极小点，代入 <span class="math">\mathbf{x}^{(k)}</span> 必有：
+              <div class="formula">f(\mathbf{x}^{(k+1)})+\sigma_{k+1}P(\mathbf{x}^{(k+1)})\le f(\mathbf{x}^{(k)})+\sigma_{k+1}P(\mathbf{x}^{(k)}). \qquad (\text{②})</div>
+            </li>
+            <li>把不等式 (①) 和 (②) 左右两边分别相加：
+              <div class="formula">f(\mathbf{x}^{(k)})+\sigma_k P(\mathbf{x}^{(k)})+f(\mathbf{x}^{(k+1)})+\sigma_{k+1}P(\mathbf{x}^{(k+1)})\le f(\mathbf{x}^{(k+1)})+\sigma_k P(\mathbf{x}^{(k+1)})+f(\mathbf{x}^{(k)})+\sigma_{k+1}P(\mathbf{x}^{(k)}).</div>
+            </li>
+            <li>两边同时消去相同的 <span class="math">f(\mathbf{x}^{(k)})+f(\mathbf{x}^{(k+1)})</span>，并把含 <span class="math">P(\mathbf{x}^{(k+1)})</span> 的移到左边、含 <span class="math">P(\mathbf{x}^{(k)})</span> 的移到右边，合并同类项：
+              <div class="formula">(\sigma_{k+1}-\sigma_k)\,P(\mathbf{x}^{(k+1)})\le (\sigma_{k+1}-\sigma_k)\,P(\mathbf{x}^{(k)}).</div>
+            </li>
+            <li>因为前提给定 <span class="math">\sigma_{k+1}-\sigma_k&gt;0</span>，两边同除以这个正数不改变不等号方向，立得 <strong><span class="math">P(\mathbf{x}^{(k)})\ge P(\mathbf{x}^{(k+1)})</span></strong>，(2) 证毕！</li>
+          </ul>
+        </li>
+        <li><strong>证 (3) <span class="math">f(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k+1)})</span>：</strong>
+          <p>回头看式 (①)，把它移项写成 <span class="math">f(\mathbf{x}^{(k+1)})-f(\mathbf{x}^{(k)})\ge \sigma_k\bigl[P(\mathbf{x}^{(k)})-P(\mathbf{x}^{(k+1)})\bigr]</span>。因为 <span class="math">\sigma_k&gt;0</span> 且刚才 (2) 已证 <span class="math">P(\mathbf{x}^{(k)})-P(\mathbf{x}^{(k+1)})\ge 0</span>，所以右边 <span class="math">\ge 0</span>，从而 <strong><span class="math">f(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k+1)})</span></strong>，(3) 证毕！</p>
+        </li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>引理 8.2（外点法从下方逼近最优值）</span><span class="badge src">补充证明（对应陈宝林 p.488）· PDF P25</span></div>
+    <p><strong>定理陈述：</strong>设 <span class="math">\mathbf{x}^*</span> 是原约束问题 (NLP) 的全局最优解，对任意 <span class="math">\sigma_k&gt;0</span>，<span class="math">\mathbf{x}^{(k)}</span> 是 <span class="math">F(\mathbf{x},\sigma_k)</span> 的全局极小点，则对每一个 <span class="math">k</span> 均有：</p>
+    <div class="formula">f(\mathbf{x}^*)\ge F(\mathbf{x}^{(k)},\sigma_k)\ge f(\mathbf{x}^{(k)}).</div>
+    <details open>
+      <summary>展开逐步板书证明（3 行拿满分）</summary>
+      <ol class="step-list">
+        <li><strong>证左边不等号：</strong>因为 <span class="math">\mathbf{x}^*</span> 是原问题最优解，它首先一定是<strong>可行点</strong>（<span class="math">\mathbf{x}^*\in S</span>），所以它在可行域内不挨罚：<span class="math">P(\mathbf{x}^*)=0</span>，于是 <span class="math">F(\mathbf{x}^*,\sigma_k)=f(\mathbf{x}^*)+\sigma_k\cdot 0=f(\mathbf{x}^*)</span>。又因为 <span class="math">\mathbf{x}^{(k)}</span> 是 <span class="math">F(\cdot,\sigma_k)</span> 的<strong>无约束全局极小点</strong>，所以 <span class="math">F(\mathbf{x}^{(k)},\sigma_k)\le F(\mathbf{x}^*,\sigma_k)=f(\mathbf{x}^*)</span>。</li>
+        <li><strong>证右边不等号：</strong>因为 <span class="math">\sigma_k&gt;0</span> 且罚项非负 <span class="math">P(\mathbf{x}^{(k)})\ge 0</span>，所以 <span class="math">F(\mathbf{x}^{(k)},\sigma_k)=f(\mathbf{x}^{(k)})+\sigma_k P(\mathbf{x}^{(k)})\ge f(\mathbf{x}^{(k)})</span>。</li>
+      </ol>
+      <p>合并即得 <span class="math">f(\mathbf{x}^*)\ge F(\mathbf{x}^{(k)},\sigma_k)\ge f(\mathbf{x}^{(k)})</span>（证毕）。</p>
+    </details>
+  </div>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 8.3（外点法全局收敛定理）</span><span class="badge src">补充证明 · PDF P26—27</span></div>
+    <p><strong>先用普通语言解释“紧集”与为什么要它：</strong>在有限维空间 <span class="math">\mathbb{R}^n</span> 里，<strong>紧集 = 有界闭集</strong>（课件 P27 原话）。它的最大威力是 Bolzano–Weierstrass 性质：只要一个无穷点列被关在一个“有界且含边界的盒子”里，就一定能挑出一个收敛的子序列 <span class="math">\{\mathbf{x}^{(k_j)}\}</span>，而且极限点还在盒子里！</p>
+    <p><strong>定理陈述：</strong>设 (NLP) 的可行域 <span class="math">S</span> 非空，存在 <span class="math">\varepsilon&gt;0</span> 使略微放宽的集合 <span class="math">S_\varepsilon=\{\mathbf{x}\in\mathbb{R}^n\mid g_i(\mathbf{x})\ge -\varepsilon,\ i=1,\dots,m;\ |h_j(\mathbf{x})|\le\varepsilon,\ j=1,\dots,\ell\}</span> 是紧集；又设 <span class="math">\{\sigma_k\}</span> 严格递增且 <span class="math">\sigma_k\to+\infty</span>，每个子问题存在全局极小点 <span class="math">\mathbf{x}^{(k)}</span>，则 <span class="math">\{\mathbf{x}^{(k)}\}</span> 存在收敛子列，且<strong>任何收敛子列的极限 <span class="math">\bar{\mathbf{x}}</span> 都是原问题 (NLP) 的全局最优解</strong>。</p>
+    <details>
+      <summary>展开完整板书证明（紧集抽子列 → 证可行 → 证最优）</summary>
+      <ol class="step-list">
+        <li><strong>第一步：为什么任意收敛子列的极限 <span class="math">\bar{\mathbf{x}}</span> 必满足 <span class="math">P(\bar{\mathbf{x}})=0</span>（即必可行）？</strong><br>
+          由引理 8.1(1) 与引理 8.2，数列 <span class="math">\{F(\mathbf{x}^{(k)},\sigma_k)\}</span> 单调不减且有上界 <span class="math">f(\mathbf{x}^*)</span>，故极限存在，记为 <span class="math">F^*</span>；同理 <span class="math">\{f(\mathbf{x}^{(k)})\}</span> 单调不减且有上界 <span class="math">f(\mathbf{x}^*)</span>，设其极限为 <span class="math">f^*</span>（且 <span class="math">f^*\le F^*\le f(\mathbf{x}^*)</span>）。<br>
+          那么两式相减得到罚项总额的极限：
+          <div class="formula">\lim_{k\to\infty}\sigma_k P(\mathbf{x}^{(k)})=\lim_{k\to\infty}\bigl[F(\mathbf{x}^{(k)},\sigma_k)-f(\mathbf{x}^{(k)})\bigr]=F^*-f^*&lt;+\infty.</div>
+          既然 <span class="math">\sigma_k P(\mathbf{x}^{(k)})</span> 有界，而 <span class="math">\sigma_k\to+\infty</span>，两边除以 <span class="math">\sigma_k</span> 必有：
+          <div class="formula">\lim_{k\to\infty} P(\mathbf{x}^{(k)})=\lim_{k\to\infty}\frac{\sigma_k P(\mathbf{x}^{(k)})}{\sigma_k}=0.</div>
+          这意味着当 <span class="math">k</span> 足够大时，所有违背度均趋于 0，因此 <span class="math">\mathbf{x}^{(k)}</span> 终究全部落进紧集 <span class="math">S_\varepsilon</span> 内部！由紧集性质，<span class="math">\{\mathbf{x}^{(k)}\}</span> 必有收敛子列 <span class="math">\mathbf{x}^{(k_j)}\to\bar{\mathbf{x}}</span>。由 <span class="math">P(\mathbf{x})</span> 连续性，<span class="math">P(\bar{\mathbf{x}})=\lim_{j\to\infty}P(\mathbf{x}^{(k_j)})=0</span>，所以 <strong><span class="math">\bar{\mathbf{x}}\in S</span> 是可行解！</strong>
+        </li>
+        <li><strong>第二步：为什么 <span class="math">\bar{\mathbf{x}}</span> 是全局最优解？</strong><br>
+          一方面，既然 <span class="math">\bar{\mathbf{x}}\in S</span> 可行，它不可能比全局最优解 <span class="math">\mathbf{x}^*</span> 更好，故 <span class="math">f(\bar{\mathbf{x}})\ge f(\mathbf{x}^*)</span>；<br>
+          另一方面，由引理 8.2 对每个子列项都有 <span class="math">f(\mathbf{x}^{(k_j)})\le f(\mathbf{x}^*)</span>，由 <span class="math">f</span> 的连续性两边取极限 <span class="math">j\to\infty</span> 得 <span class="math">f(\bar{\mathbf{x}})\le f(\mathbf{x}^*)</span>。<br>
+          两头夹逼立得 <strong><span class="math">f(\bar{\mathbf{x}})=f(\mathbf{x}^*)</span></strong>，故 <span class="math">\bar{\mathbf{x}}</span> 必是原问题的全局最优解！（证毕）
+        </li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="errata-box">
+    <b>课件细节核查（PDF 第 2、26、43、49 页）</b>
+    <p>① <strong>P26 定理 8.3</strong>：原片印作 <span class="math">S_s=\{x\mid g_i(x)&gt;-\varepsilon,\ |h_j(x)|\le\varepsilon,\ J=1,\dots,L\}</span>。这里有两处小笔误：下标应为 <span class="math">S_\varepsilon</span>，且不等式约束若写严格大于 <span class="math">&gt;-\varepsilon</span> 会导致边界开集而不紧，严谨应写为闭集 <span class="math">g_i(\mathbf{x})\ge -\varepsilon</span>。<br>
+    ② <strong>文字笔误备忘</strong>：P2 导言“求解无约束优化问题的最早一类方法”应为“求解<strong>约束</strong>优化问题”；P43“外点法河内点法”为“和”；P49“乘子法由于罚函数法”应为“乘子法<strong>优于</strong>罚函数法”。</p>
+  </div>
+</section>
+
+<section id="lab">
+  <h2><small>交互式实验室</small>亲手拖动罚因子：看外点法、内点法轨迹与病态峡谷</h2>
+  <p>在进入 §3 内点法之前，先动手把原例 8.2、对数障碍法（真题最爱考）和原例 8.3（倒数障碍）的二维等高线与轨迹放在同一个画布里对比。注意观察右侧 <strong>Hessian 条件数 <span class="math">\kappa</span></strong> 如何随着参数逼近极限而急剧飙升！</p>
+
+  <div class="pen-lab">
+    <div class="pen-lab-head">
+      <strong>二维罚函数 / 障碍函数逼近与病态实验</strong>
+      <div class="pen-lab-tabs">
+        <button type="button" class="pen-tab active" data-mode="ext">外点法（原例 8.2）</button>
+        <button type="button" class="pen-tab" data-mode="log">对数障碍内点（真题高频）</button>
+        <button type="button" class="pen-tab" data-mode="inv">倒数障碍内点（原例 8.3）</button>
+      </div>
+    </div>
+    <div class="pen-lab-grid">
+      <div class="pen-canvas-wrap">
+        <svg id="pen-lab-svg" viewBox="0 0 500 340" role="img" aria-label="外点法与内点法极小点轨迹与等高线交互图"></svg>
+        <div class="pen-legend">
+          <span><i class="pen-dot" style="background:var(--accent)"></i>真最优解 x* 与可行域 S</span>
+          <span><i class="pen-dot" style="background:var(--warm)"></i>外点近似解 x(σ)</span>
+          <span><i class="pen-dot" style="background:#16a34a"></i>内点中心路径 x(r)</span>
+        </div>
+      </div>
+      <div class="pen-controls">
+        <div class="pen-slider-box">
+          <label for="pen-param-slider"><span id="pen-param-name">外点罚因子 σ</span><span id="pen-param-val">σ = 3.00</span></label>
+          <input id="pen-param-slider" type="range" min="0" max="100" value="38">
+        </div>
+        <div class="pen-metrics">
+          <div class="pen-metric"><span>当前无约束极小点</span><strong id="pen-m-point">—</strong></div>
+          <div class="pen-metric"><span>相对边界位置</span><strong id="pen-m-gap">—</strong></div>
+          <div class="pen-metric"><span>原目标函数值</span><strong id="pen-m-f">—</strong></div>
+          <div class="pen-metric"><span>Hessian 病态指标</span><strong id="pen-m-cond">—</strong></div>
+        </div>
+        <div class="pen-explain" id="pen-explain"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="interior">
+  <h2><small>§3 · PDF 第 28—41 页</small>内点罚函数法（障碍函数法）：原例、对数手算与收敛性</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：倒数/对数障碍手算、引理 8.4 证明</span><span class="badge">建议学会：定理 8.5 证明</span><span class="badge src">PDF 第 28—41 页</span></div>
+
+  <p>外点法有个工程上的痛点：只要没算到极限，中间迭代点全都落在可行域外面（违背设计约束）。如果在航天、化工或结构设计中，提前停机也必须交出一个<strong>严格满足安全约束</strong>的方案，该怎么办？这就是<strong>内点法（障碍函数法）</strong>的由来。</p>
+
+  <h3>3.1 适用前提与两大障碍函数（PDF 第 28—31 页）</h3>
+  <p>内点法要求迭代点始终停留在可行域的<strong>严格内部</strong> <span class="math">\operatorname{int} S=\{\mathbf{x}\in\mathbb{R}^n\mid g_i(\mathbf{x})&gt;0,\ i=1,\dots,m\}</span> 内，因此<strong>只适用于仅含不等式约束的问题 (NLP2)</strong>（一旦存在等式约束 <span class="math">h_j(\mathbf{x})=0</span>，可行域是低维薄片，内部为空 <span class="math">\operatorname{int} S=\varnothing</span>，内点法无法使用！）。</p>
+  <p>在严格内部定义<strong>障碍函数</strong>：</p>
+  <div class="formula">G(\mathbf{x},r)=f(\mathbf{x})+r\,B(\mathbf{x}),\qquad r&gt;0\ \text{为很小的正障碍因子},</div>
+  <p>其中 <span class="math">B(\mathbf{x})</span> 在 <span class="math">\operatorname{int} S</span> 内连续，且当 <span class="math">\mathbf{x}</span> 靠近任何一条约束边界（即某个 <span class="math">g_i(\mathbf{x})\to 0^+</span>）时，<span class="math">B(\mathbf{x})\to+\infty</span>，仿佛在边界筑起一道无穷高的“围墙”，把极小化搜索牢牢挡在可行域内部！课件给出两种最重要（也是 4 套真题轮换必考）的形式：</p>
+  <div class="table-wrap"><table class="pen-table">
+    <thead><tr><th>障碍类型</th><th>表达式 <span class="math">B(\mathbf{x})</span>（约束写成 <span class="math">g_i(\mathbf{x})\ge 0</span>）</th><th>求导技巧与真题考情</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>倒数障碍函数</strong><br>（Carroll 型）</td>
+        <td><span class="math">B(\mathbf{x})=\sum_{i=1}^{m}\frac{1}{g_i(\mathbf{x})}</span></td>
+        <td>求导得 <span class="math">-\sum\dfrac{\boldsymbol{\nabla}g_i(\mathbf{x})}{[g_i(\mathbf{x})]^2}</span>；恒有 <span class="math">B(\mathbf{x})&gt;0</span>。<br>课件原例 8.3、8.4 与 2022 下学术第九题均考此型。</td>
+      </tr>
+      <tr>
+        <td><strong>对数障碍函数</strong><br>（Frisch 型）</td>
+        <td><span class="math">B(\mathbf{x})=-\sum_{i=1}^{m}\ln g_i(\mathbf{x})</span><br>（课件记作 <span class="math">-\sum\log g_i(\mathbf{x})</span>，按自然对数求导）</td>
+        <td>求导得 <span class="math">-\sum\dfrac{\boldsymbol{\nabla}g_i(\mathbf{x})}{g_i(\mathbf{x})}</span>（分母仅一次方，往往比倒数型更好解！）；注意当 <span class="math">g_i&gt;1</span> 时 <span class="math">-\ln g_i&lt;0</span>。<br>2022 上十、2022 下七、2023 上十、2023 下九均高频考查！</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout">
+    <b>考场绝对不能犯的符号大错：若题面约束给成 <span class="math">c_i(\mathbf{x})\le 0</span> 怎么办？</b>
+    <p>障碍函数的真数/分母在可行域内必须<strong>严格为正</strong>！如果真题把约束写成 <span class="math">x_1+x_2\le 4</span>，务必先改写成 <span class="math">g(\mathbf{x})=4-x_1-x_2\ge 0</span>，再写 <span class="math">\dfrac{1}{4-x_1-x_2}</span> 或 <span class="math">-\ln(4-x_1-x_2)</span>！切勿直接套 <span class="math">\ln(x_1+x_2-4)</span>（负数取对数无意义）。</p>
+  </div>
+
+  <div class="example-box">
+    <div class="box-title"><span>课件原例 8.3（二元倒数障碍法完整手算）</span><span class="badge src">PDF 第 32—34 页</span></div>
+    <p><strong>题目：</strong>用内点法求解 <span class="math">\min\ f(\mathbf{x})=\dfrac{1}{12}(x_1+1)^3+x_2</span>，满足 <span class="math">g_1(\mathbf{x})=x_1-1\ge 0,\ g_2(\mathbf{x})=x_2\ge 0</span>。</p>
+    <ol class="step-list">
+      <li><strong>构造倒数障碍函数（定义在严格内点 <span class="math">x_1&gt;1,\ x_2&gt;0</span>）：</strong>
+        <div class="formula">G(\mathbf{x},r_k)=\frac{1}{12}(x_1+1)^3+x_2+r_k\!\left(\frac{1}{x_1-1}+\frac{1}{x_2}\right).</div>
+      </li>
+      <li><strong>令一阶偏导为零求解无约束驻点（把平方差化简写透）：</strong>
+        <div class="formula">\frac{\partial G}{\partial x_1}=\frac{1}{4}(x_1+1)^2-\frac{r_k}{(x_1-1)^2}=0,\qquad \frac{\partial G}{\partial x_2}=1-\frac{r_k}{x_2^2}=0.</div>
+        <ul>
+          <li>解第二式：由内点条件 <span class="math">x_2&gt;0</span>，直接取正根得 <strong><span class="math">x_2=\sqrt{r_k}</span></strong>（舍去负根 <span class="math">-\sqrt{r_k}</span>，因它不在可行域内）。</li>
+          <li>解第一式：移项得 <span class="math">(x_1+1)^2(x_1-1)^2=4r_k</span>。因为内点满足 <span class="math">x_1&gt;1</span>，所以 <span class="math">x_1+1&gt;0</span> 且 <span class="math">x_1-1&gt;0</span>，两边开正平方根：
+            <div class="formula">(x_1+1)(x_1-1)=2\sqrt{r_k}\implies x_1^2-1=2\sqrt{r_k}\implies x_1=\sqrt{1+2\sqrt{r_k}}&gt;1.</div>
+          </li>
+        </ul>
+      </li>
+      <li><strong>令 <span class="math">r_k\to 0^+</span> 取极限：</strong>
+        <div class="formula">\bar{\mathbf{x}}_{r_k}=\begin{bmatrix}\sqrt{1+2\sqrt{r_k}}\\[3pt]\sqrt{r_k}\end{bmatrix}\xrightarrow{r_k\to 0^+}\begin{bmatrix}1\\ 0\end{bmatrix}=\mathbf{x}^*,\qquad f(\mathbf{x}^*)=\frac{1}{12}(1+1)^3+0=\frac{2}{3}.</div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="example-box">
+    <div class="box-title"><span>课件原例 8.4（隐式方程直接取极限的巧妙考场技巧）</span><span class="badge src">PDF 第 35—36 页</span></div>
+    <p><strong>题目：</strong>用内点法求解 <span class="math">\min\ f(x)=(x+1)^2</span>，满足 <span class="math">g(x)=x\ge 0</span>。</p>
+    <ol class="step-list">
+      <li><strong>构造倒数障碍函数：</strong><span class="math">G(x,r_k)=(x+1)^2+\dfrac{r_k}{x}</span>（内点 <span class="math">x&gt;0</span>）。</li>
+      <li><strong>求导得三次方程——不必硬背三次求根公式！</strong>
+        <div class="formula">\frac{dG}{dx}=2(x+1)-\frac{r_k}{x^2}=0 \implies 2(x+1)x^2=r_k.</div>
+        很多同学看到三次方程就慌了。其实题目要的是极限点 <span class="math">\bar{x}=\lim_{r_k\to 0^+}\bar{x}_{r_k}</span>！在可行内点 <span class="math">x&gt;0</span> 上，左端 <span class="math">2(x+1)x^2</span> 严格单调递增且从 <span class="math">0</span> 增至 <span class="math">+\infty</span>，所以每个 <span class="math">r_k&gt;0</span> 存在唯一正根 <span class="math">\bar{x}_{r_k}&gt;0</span>。令 <span class="math">r_k\to 0^+</span> 两边取极限：
+        <div class="formula">2(\bar{x}+1)\bar{x}^2=0 \implies \bar{x}=0\ \text{或}\ \bar{x}=-1.</div>
+        因为所有内点满足 <span class="math">\bar{x}_{r_k}&gt;0</span>，其极限必然满足 <span class="math">\bar{x}\ge 0</span>，故<strong>舍去 <span class="math">\bar{x}=-1</span></strong>，得唯一最优解 <strong><span class="math">x^*=0</span></strong>！
+      </li>
+    </ol>
+  </div>
+
+  <div class="example-box">
+    <div class="box-title"><span>补充训练例（对数障碍法标准手算 · 对标 4/4 真题高频）</span><span class="badge">补充教学示例</span></div>
+    <p><strong>题目：</strong>用<strong>对数障碍法</strong>求解原例 8.2：<span class="math">\min\ f(\mathbf{x})=(x_1-1)^2+x_2^2</span>，满足 <span class="math">g(\mathbf{x})=x_2-1\ge 0</span>。</p>
+    <ol class="step-list">
+      <li><strong>构造对数障碍函数（内点 <span class="math">x_2&gt;1</span>）：</strong><span class="math">G(\mathbf{x},r_k)=(x_1-1)^2+x_2^2-r_k\ln(x_2-1)</span>。</li>
+      <li><strong>令偏导为零：</strong><span class="math">\dfrac{\partial G}{\partial x_1}=2(x_1-1)=0\implies x_1=1</span>；
+        <div class="formula">\frac{\partial G}{\partial x_2}=2x_2-\frac{r_k}{x_2-1}=0 \implies 2x_2(x_2-1)=r_k \implies 2x_2^2-2x_2-r_k=0.</div>
+      </li>
+      <li><strong>二次求根并按内点条件 <span class="math">x_2&gt;1</span> 筛选：</strong>
+        <div class="formula">x_2=\frac{2\pm\sqrt{4+8r_k}}{4}=\frac{1\pm\sqrt{1+2r_k}}{2}.</div>
+        因 <span class="math">r_k&gt;0\Rightarrow\sqrt{1+2r_k}&gt;1</span>，减号根 <span class="math">&lt;0</span> 落在可行域外，必须舍去；取加号根得 <span class="math">\bar{x}_2(r_k)=\dfrac{1+\sqrt{1+2r_k}}{2}&gt;1</span>。
+      </li>
+      <li><strong>取极限 <span class="math">r_k\to 0^+</span>：</strong><span class="math">\bar{\mathbf{x}}_{r_k}\to(1,1)^{\mathsf T}</span>，且可顺手检验 K-T 乘子：<span class="math">\dfrac{r_k}{\bar{x}_2(r_k)-1}=2\bar{x}_2(r_k)\to 2=w^*</span>（恰好收敛到第 08 章的 K-T 乘子！）。</li>
+    </ol>
+  </div>
+
+  <h3>3.2 内点法计算步骤与收敛性定理（PDF 第 37—41 页）</h3>
+  <ol class="step-list">
+    <li><strong>步骤 1：</strong>给定严格内点 <span class="math">\mathbf{x}^{(0)}\in\operatorname{int} S</span>、初始障碍因子 <span class="math">r_1&gt;0</span>、缩小系数 <span class="math">\beta\in(0,1)</span>（如 <span class="math">0.1</span> 或 <span class="math">0.2</span>）、误差 <span class="math">\varepsilon&gt;0</span>，置 <span class="math">k=1</span>。</li>
+    <li><strong>步骤 2：</strong>以 <span class="math">\mathbf{x}^{(k-1)}</span> 为初点，在 <span class="math">\operatorname{int} S</span> 内求 <span class="math">\min G(\mathbf{x},r_k)=f(\mathbf{x})+r_k B(\mathbf{x})</span> 的极小点 <span class="math">\mathbf{x}^{(k)}</span>（注意一维搜索时步长不能跨出可行域边界！）。</li>
+    <li><strong>步骤 3：</strong>若 <span class="math">r_k B(\mathbf{x}^{(k)})&lt;\varepsilon</span>（对数障碍因 <span class="math">B</span> 可能为负，实务中用 <span class="math">|r_k B(\mathbf{x}^{(k)})|&lt;\varepsilon</span> 或 <span class="math">\|\mathbf{x}^{(k)}-\mathbf{x}^{(k-1)}\|&lt;\varepsilon</span>），停止并输出 <span class="math">\mathbf{x}^{(k)}</span>；否则令 <span class="math">r_{k+1}=\beta r_k,\ k:=k+1</span>，转步骤 2。</li>
+  </ol>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>引理 8.4（内点法三条单调性，与引理 8.1 完美对偶！）</span><span class="badge src">补充证明 · PDF P40</span></div>
+    <p><strong>定理陈述：</strong>设 <span class="math">r_k&gt;r_{k+1}&gt;0</span>，<span class="math">\mathbf{x}^{(k)}</span> 和 <span class="math">\mathbf{x}^{(k+1)}</span> 分别为障碍因子取 <span class="math">r_k</span> 和 <span class="math">r_{k+1}</span> 时 <span class="math">G(\mathbf{x},r)</span> 在 <span class="math">\operatorname{int} S</span> 内的全局极小点（且 <span class="math">B(\mathbf{x})\ge 0</span>，如倒数障碍），则：</p>
+    <div class="formula">\text{(1)}\ G(\mathbf{x}^{(k)},r_k)\ge G(\mathbf{x}^{(k+1)},r_{k+1});\qquad \text{(2)}\ B(\mathbf{x}^{(k)})\le B(\mathbf{x}^{(k+1)});\qquad \text{(3)}\ f(\mathbf{x}^{(k)})\ge f(\mathbf{x}^{(k+1)}).</div>
+    <details open>
+      <summary>展开逐步板书证明（把引理 8.1 的“对称套路”原样搬过来！）</summary>
+      <ol class="step-list">
+        <li><strong>证 (1)：</strong>由 <span class="math">\mathbf{x}^{(k+1)}</span> 是 <span class="math">G(\cdot,r_{k+1})</span> 的极小点，有 <span class="math">G(\mathbf{x}^{(k+1)},r_{k+1})\le G(\mathbf{x}^{(k)},r_{k+1})=f(\mathbf{x}^{(k)})+r_{k+1}B(\mathbf{x}^{(k)})</span>。因 <span class="math">r_{k+1}&lt;r_k</span> 且 <span class="math">B(\mathbf{x}^{(k)})\ge 0</span>，右端 <span class="math">\le f(\mathbf{x}^{(k)})+r_k B(\mathbf{x}^{(k)})=G(\mathbf{x}^{(k)},r_k)</span>。得 <span class="math">G(\mathbf{x}^{(k)},r_k)\ge G(\mathbf{x}^{(k+1)},r_{k+1})</span>！（<em>注：对数障碍若 <span class="math">B</span> 取负值，(1) 的单调方向依赖 <span class="math">B</span> 符号，但下面 (2) 和 (3) 对<strong>任意</strong>障碍函数均严格成立！</em>）</li>
+        <li><strong>证 (2)：</strong>写出两条最优性不等式并相加消去 <span class="math">f</span>：
+          <div class="formula">\begin{cases} f(\mathbf{x}^{(k)})+r_k B(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k+1)})+r_k B(\mathbf{x}^{(k+1)}), \quad (\text{①})\\ f(\mathbf{x}^{(k+1)})+r_{k+1}B(\mathbf{x}^{(k+1)})\le f(\mathbf{x}^{(k)})+r_{k+1}B(\mathbf{x}^{(k)}). \quad (\text{②}) \end{cases}</div>
+          两式相加消去 <span class="math">f(\mathbf{x}^{(k)})+f(\mathbf{x}^{(k+1)})</span> 并移项：<span class="math">(r_k-r_{k+1})\,B(\mathbf{x}^{(k)})\le (r_k-r_{k+1})\,B(\mathbf{x}^{(k+1)})</span>。因 <span class="math">r_k-r_{k+1}&gt;0</span>，同除即得 <strong><span class="math">B(\mathbf{x}^{(k)})\le B(\mathbf{x}^{(k+1)})</span></strong>（迭代点越来越贴近墙根，障碍值越爬越高！）。
+        </li>
+        <li><strong>证 (3)：</strong>把式 (②) 移项得 <span class="math">f(\mathbf{x}^{(k)})-f(\mathbf{x}^{(k+1)})\ge r_{k+1}\bigl[B(\mathbf{x}^{(k+1)})-B(\mathbf{x}^{(k)})\bigr]\ge 0</span>，立得 <strong><span class="math">f(\mathbf{x}^{(k)})\ge f(\mathbf{x}^{(k+1)})</span></strong>（目标值从上方单调下降逼近最优值！）。</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 8.5（内点法收敛定理）</span><span class="badge src">补充证明（对应陈宝林 p.493）· PDF P41</span></div>
+    <p><strong>定理陈述：</strong>设 (NLP2) 可行域内部 <span class="math">\operatorname{int} S</span> 非空（并满足正则条件 <span class="math">S=\overline{\operatorname{int} S}</span>，即任意可行点都可由内点逼近），原问题存在最优解 <span class="math">\mathbf{x}^*</span>；对每个 <span class="math">r_k\to 0^+</span>，<span class="math">G(\mathbf{x},r_k)</span> 在 <span class="math">\operatorname{int} S</span> 内存在极小点 <span class="math">\mathbf{x}^{(k)}</span>；若 <span class="math">\{\mathbf{x}^{(k)}\}</span> 存在子列收敛于 <span class="math">\bar{\mathbf{x}}</span>，则 <strong><span class="math">\bar{\mathbf{x}}</span> 是 (NLP2) 的全局最优解</strong>。</p>
+    <details>
+      <summary>展开逐步板书证明（任意给 ε → 找内点夹逼）</summary>
+      <ol class="step-list">
+        <li><strong>先证 <span class="math">\bar{\mathbf{x}}\in S</span>：</strong>每个 <span class="math">\mathbf{x}^{(k_j)}\in\operatorname{int} S\subset S</span>，而连续函数定义的可行域 <span class="math">S=\{\mathbf{x}\mid g_i(\mathbf{x})\ge 0\}</span> 是闭集，闭集中收敛子列的极限必仍在 <span class="math">S</span> 中，故 <span class="math">\bar{\mathbf{x}}\in S</span>，从而 <span class="math">f(\bar{\mathbf{x}})\ge f(\mathbf{x}^*)</span>。</li>
+        <li><strong>再证 <span class="math">f(\bar{\mathbf{x}})\le f(\mathbf{x}^*)</span>：</strong>任给一个很小的 <span class="math">\eta&gt;0</span>。由 <span class="math">f</span> 的连续性和 <span class="math">S=\overline{\operatorname{int} S}</span>，在最优解 <span class="math">\mathbf{x}^*</span> 附近一定能挑出一个严格内点 <span class="math">\tilde{\mathbf{x}}\in\operatorname{int} S</span>，使得 <span class="math">f(\tilde{\mathbf{x}})&lt;f(\mathbf{x}^*)+\eta</span>（注意：<span class="math">\tilde{\mathbf{x}}</span> 是固定内点，所以 <span class="math">B(\tilde{\mathbf{x}})</span> 是一个有限常数！）。</li>
+        <li>对子列中每一项 <span class="math">k_j</span>，利用 <span class="math">\mathbf{x}^{(k_j)}</span> 是 <span class="math">G(\cdot,r_{k_j})</span> 的极小点（先按非负障碍 <span class="math">B\ge 0</span> 写出）：
+          <div class="formula">f(\mathbf{x}^{(k_j)})\le f(\mathbf{x}^{(k_j)})+r_{k_j}B(\mathbf{x}^{(k_j)})=G(\mathbf{x}^{(k_j)},r_{k_j})\le G(\tilde{\mathbf{x}},r_{k_j})=f(\tilde{\mathbf{x}})+r_{k_j}B(\tilde{\mathbf{x}}).</div>
+        </li>
+        <li>令 <span class="math">j\to\infty</span>（此时 <span class="math">r_{k_j}\to 0^+</span>，所以 <span class="math">r_{k_j}B(\tilde{\mathbf{x}})\to 0</span>），左边趋于 <span class="math">f(\bar{\mathbf{x}})</span>，故得 <span class="math">f(\bar{\mathbf{x}})\le f(\tilde{\mathbf{x}})&lt;f(\mathbf{x}^*)+\eta</span>。因 <span class="math">\eta&gt;0</span> 任意小，必有 <span class="math">f(\bar{\mathbf{x}})\le f(\mathbf{x}^*)</span>！结合第一步即得 <span class="math">f(\bar{\mathbf{x}})=f(\mathbf{x}^*)</span>（证毕）。</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<section id="compare-alm">
+  <h2><small>§4 · PDF 第 42—49 页</small>内外点对比、病态根源与乘子罚函数法</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：内外点 5 条对比、病态原因</span><span class="badge">建议学会：乘子法公式与更新推导</span><span class="badge src">PDF 第 42—49 页</span></div>
+
+  <h3>4.1 内点法与外点法全面对比（PDF 第 42—43 页 · 简答题高频！）</h3>
+  <div class="table-wrap"><table class="pen-table">
+    <thead><tr><th>比较维度</th><th>外点罚函数法（Exterior）</th><th>内点障碍函数法（Interior）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. 初始点要求</strong></td><td>任意选取 <span class="math">\mathbf{x}^{(0)}\in\mathbb{R}^n</span>，不要求可行</td><td>必须取严格内点 <span class="math">\mathbf{x}^{(0)}\in\operatorname{int} S</span>（有时找初点本身就要解辅助问题）</td></tr>
+      <tr><td><strong>2. 适用约束类型</strong></td><td>不等式、等式及混合约束<strong>均适用</strong></td><td><strong>仅适用于不等式约束</strong>（等式约束无内点，<span class="math">\operatorname{int} S=\varnothing</span>）</td></tr>
+      <tr><td><strong>3. 中间解可行性</strong></td><td>往往不可行，仅在极限处趋于可行；目标值从<strong>下方</strong>单调递增逼近 <span class="math">f^*</span></td><td>每一步都是严格可行解，<strong>随时停机均可用</strong>；目标值从<strong>上方</strong>单调递减逼近 <span class="math">f^*</span></td></tr>
+      <tr><td><strong>4. 凸性要求</strong></td><td colspan="2">二者对<strong>非凸规划均适用</strong>（注意：局部无约束求解器求得的是局部极小，全局收敛定理依赖每步求得全局极小）</td></tr>
+      <tr><td><strong>5. 共同固有缺点</strong></td><td colspan="2">收敛快慢依赖经验参数 <span class="math">\sigma_k / r_k</span>；当参数趋于极限（<span class="math">\sigma_k\to+\infty</span> 或 <span class="math">r_k\to 0^+</span>）时，辅助函数的 <strong>Hessian 矩阵条件数趋于无穷大，严重病态</strong>！</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>4.2 为什么会病态？乘子法（增广 Lagrange 法）如何破局？（PDF 第 44—49 页）</h3>
+  <p>回顾原例 8.2：<span class="math">F(\mathbf{x},\sigma)=(x_1-1)^2+x_2^2+\sigma(x_2-1)^2</span>，它的 Hessian 矩阵是 <span class="math">\nabla^2 F=\begin{bmatrix}2&amp;0\\0&amp;2+2\sigma\end{bmatrix}</span>。最大与最小特征值之比（条件数）为 <span class="math">\kappa=1+\sigma</span>！想让约束误差降到 <span class="math">10^{-6}</span>，就必须把 <span class="math">\sigma</span> 放大到 <span class="math">10^6</span>，等高线被压扁成 100 万比 1 的窄缝，最速下降法甚至牛顿法都寸步难行。</p>
+  <p>1969 年 Hestenes 与 Powell 各自独立提出<strong>乘子罚函数法（增广 Lagrange 法）</strong>：针对等式约束问题 (NLP1)（<span class="math">f,h_j</span> 二次连续可微），把 Lagrange 函数与二次罚项合二为一：</p>
+  <div class="formula">\phi(\mathbf{x},\mathbf{v},\sigma)=f(\mathbf{x})-\sum_{j=1}^{\ell} v_j h_j(\mathbf{x})+\frac{\sigma}{2}\sum_{j=1}^{\ell} h_j^2(\mathbf{x})=f(\mathbf{x})-\mathbf{v}^{\mathsf T}\mathbf{h}(\mathbf{x})+\frac{\sigma}{2}\mathbf{h}(\mathbf{x})^{\mathsf T}\mathbf{h}(\mathbf{x}),\qquad \sigma&gt;0.</div>
+  <p><strong>乘子更新公式是怎么推出来的？（板书级动机，PDF P48）：</strong></p>
+  <ol class="step-list">
+    <li>固定当前乘子估计 <span class="math">\mathbf{v}^{(k)}</span> 与有限罚因子 <span class="math">\sigma&gt;0</span>，求无约束极小点 <span class="math">\mathbf{x}^{(k)}=\arg\min_{\mathbf{x}}\phi(\mathbf{x},\mathbf{v}^{(k)},\sigma)</span>。在极小点处一阶梯度为零：
+      <div class="formula">\boldsymbol{\nabla}_{\mathbf{x}}\phi(\mathbf{x}^{(k)},\mathbf{v}^{(k)},\sigma)=\boldsymbol{\nabla}f(\mathbf{x}^{(k)})-\sum_{j=1}^{\ell}\Bigl[\underbrace{v_j^{(k)}-\sigma h_j(\mathbf{x}^{(k)})}_{\text{天然构成新的乘子估计！}}\Bigr]\boldsymbol{\nabla}h_j(\mathbf{x}^{(k)})=\mathbf{0}.</div>
+    </li>
+    <li>拿上式和第 08 章等式约束的一阶 K-T 条件 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)-\sum_{j=1}^{\ell} v_j^*\boldsymbol{\nabla}h_j(\mathbf{x}^*)=\mathbf{0}</span> 逐项对照，立刻得到著名的 Hestenes–Powell 乘子迭代式：
+      <div class="formula">v_j^{(k+1)}=v_j^{(k)}-\sigma\,h_j(\mathbf{x}^{(k)}),\qquad j=1,2,\dots,\ell.</div>
+    </li>
+  </ol>
+  <div class="example-box">
+    <div class="box-title"><span>10 秒看懂乘子法的神奇之处（把原例 8.2 改成等式 <span class="math">h(\mathbf{x})=x_2-1=0</span>）</span><span class="badge">补充直觉例</span></div>
+    <p>取很温和的有限罚因子 <strong><span class="math">\sigma=2</span></strong>（绝不放大到无穷！），从 <span class="math">v^{(1)}=0</span> 开始：<span class="math">\phi=(x_1-1)^2+x_2^2-v(x_2-1)+\frac{\sigma}{2}(x_2-1)^2</span>，令偏导为零得 <span class="math">x_1=1,\ x_2=\dfrac{v+\sigma}{2+\sigma}</span>：</p>
+    <ul>
+      <li>第 1 轮（<span class="math">v^{(1)}=0,\ \sigma=2</span>）：<span class="math">x_2^{(1)}=\frac{2}{4}=0.5</span>，更新乘子 <span class="math">v^{(2)}=0-2(0.5-1)=1</span>；</li>
+      <li>第 2 轮（<span class="math">v^{(2)}=1,\ \sigma=2</span>）：<span class="math">x_2^{(2)}=\frac{3}{4}=0.75</span>，更新乘子 <span class="math">v^{(3)}=1-2(0.75-1)=1.5</span>；</li>
+      <li>……几何级数迅速逼近 <span class="math">v^*=2,\ x_2^*=1</span>！全程 <span class="math">\sigma=2</span> 保持不变，Hessian 条件数恒为 <span class="math">2</span>，<strong>彻底消除了病态</strong>！</li>
+    </ul>
+  </div>
+</section>
+
+<section id="summary-quiz">
+  <h2><small>§5 · 考试速查与自测</small>考题套路、小结与互动自测</h2>
+  <div class="callout">
+    <b>考场 10 分计算题标准 4 步拿满分模板（4/4 真题通用！）</b>
+    <p>① <strong>规范改写约束：</strong>不等式统一写成 <span class="math">g_i(\mathbf{x})\ge 0</span>，等式写成 <span class="math">h_j(\mathbf{x})=0</span>；<br>
+    ② <strong>准确写出辅助函数：</strong>外点法写分段 <span class="math">F(\mathbf{x},\sigma)</span>；内点法看清题面要求的是<strong>倒数障碍</strong>还是<strong>对数障碍</strong>并注明定义域 <span class="math">g_i(\mathbf{x})&gt;0</span>；<br>
+    ③ <strong>令梯度为零解参数化驻点 <span class="math">\mathbf{x}(\sigma)</span> 或 <span class="math">\mathbf{x}(r)</span>：</strong>出现多根时必须用<strong>可行区/不可行区条件</strong>明确写清“舍去哪一根、为什么舍去”，若为高次方程可用原例 8.4 隐式方程取极限法；<br>
+    ④ <strong>取极限并写结论：</strong>令 <span class="math">\sigma\to+\infty</span>（或 <span class="math">r\to 0^+</span>）给出最优解 <span class="math">\mathbf{x}^*</span> 与最优值 <span class="math">f(\mathbf{x}^*)</span>，最好再代入 K-T 条件或原约束口算验算一遍！</p>
+  </div>
+  <p class="source">课件课后作业题号记录（PDF 第 50 页）：<code>8.1, 8.2, 8.7, 8.8, 8.9, 8.10</code>（对应陈宝林《最优化理论与算法》第八章习题）。</p>
+
+  <div class="quiz">
+    <h4>自测 1：单调性记忆检查</h4>
+    <p>在外点罚函数法中，随着罚因子严格递增 <span class="math">0&lt;\sigma_k&lt;\sigma_{k+1}</span>，以下三组单调关系哪一组完全正确？</p>
+    <button type="button" data-feedback="正确！罚款越重，越界违约度 P 被压得越小（P↓）；迭代点被迫退回可行域，丧失墙外便宜，所以原目标 f 越高（f↑），连带总费用 F=f+σP 也单调不减（F↑），印证引理 8.1。">A. F 递增、P 递减、f 递增</button>
+    <button type="button" data-feedback="不对哦！注意原目标 f 在墙外往往比真最优值更小，随着罚因子增大、点退回可行域，f 是从下方单调递增逼近 f* 的（不是递减；递减是内点法引理 8.4 的性质）。">B. F 递增、P 递减、f 递减</button>
+    <button type="button" data-feedback="不对哦！外点法罚因子越大，惩罚越狠，违约程度 P 应该单调不增（P↓），而不是增大。">C. F 递减、P 递增、f 递增</button>
+    <p class="feedback"></p>
+  </div>
+
+  <div class="quiz">
+    <h4>自测 2：内点法适用边界</h4>
+    <p>若优化问题为 <span class="math">\min\ x_1^2+x_2^2</span>，s.t. <span class="math">x_1+x_2-2=0,\ x_1\ge 0</span>，能否直接使用纯内点障碍函数法求解？</p>
+    <button type="button" data-feedback="不对。存在等式约束 x₁+x₂=2 时，可行域只是一条一维线段，在 ℝ² 中没有严格内点（int S = ∅），障碍函数无法构造。">A. 可以，把等式拆成两个不等式即可</button>
+    <button type="button" data-feedback="正确！即使把 h(x)=0 强行拆成 h(x)≥0 和 −h(x)≥0，也不存在同时满足 h(x)>0 且 −h(x)>0 的严格内点（int S = ∅）。有等式约束必须用外点法、混合罚函数法或乘子法！">B. 不能，等式约束导致可行域内部为空，应改用外点法或乘子法</button>
+    <p class="feedback"></p>
+  </div>
+
+  <div class="quiz">
+    <h4>自测 3：对数障碍函数符号陷阱</h4>
+    <p>用对数障碍法处理不等式约束 <span class="math">2x_1+x_2\le 5</span> 时，对应的障碍项应写为哪一个？</p>
+    <button type="button" data-feedback="危险！可行域内 2x₁+x₂−5 < 0，直接取对数无实数定义。必须先把约束写成 g(x) = 5−2x₁−x₂ ≥ 0！">A. −r ln(2x₁ + x₂ − 5)</button>
+    <button type="button" data-feedback="正确！先把约束写成标准形式 g(x)=5−2x₁−x₂ ≥ 0，在严格内点 g(x)>0，当靠近边界 g(x)→0⁺ 时 −r ln(5−2x₁−x₂) → +∞，成功立起障碍墙！">B. −r ln(5 − 2x₁ − x₂)</button>
+    <button type="button" data-feedback="符号反了！当 g(x)→0⁺ 时 +r ln(5−2x₁−x₂) → −∞，极小化会把点死死吸进边界穿墙而过，完全起反作用！">C. +r ln(5 − 2x₁ − x₂)</button>
+    <p class="feedback"></p>
+  </div>
+
+  <div class="quiz">
+    <h4>自测 4：乘子法为什么能克服病态？</h4>
+    <p>对比普通外点法，乘子罚函数法（增广 Lagrange 法）克服 Hessian 矩阵病态的根本原因是什么？</p>
+    <button type="button" data-feedback="正确！引入乘子项 −vᵀh(x) 并按 v^(k+1)=v^(k)−σh(x^(k)) 迭代修正乘子后，只需取适中的有限罚因子 σ（不必令 σ→+∞）即可收敛到原问题最优解，从而避免 Hessian 条件数无限增大。">A. 通过迭代修正 Lagrange 乘子 v，在有限大小的 σ 下就能精确收敛到最优解，无需 σ → +∞</button>
+    <button type="button" data-feedback="不对哦，增广 Lagrange 函数 φ(x,v,σ) 依然保留了二次罚项 (σ/2)‖h(x)‖²，它靠的是乘子迭代免除了 σ→+∞。">B. 它完全去掉了二次罚项，只剩普通的 Lagrange 函数</button>
+    <p class="feedback"></p>
+  </div>
+
+  <p class="source">页码以 PDF 从封面起计数为准。<span class="source-local">原课件：罚函数法(工优)<small>（本地参考资料）</small></span></p>
+  <nav class="bottom-nav" aria-label="课程导航">
+    <a href="chapter08.html">← 上一章：约束最优性条件（F-J / K-T）</a>
+    <a href="../index.html">课程目录</a>
+    <a href="chapter10.html">下一章：可行方向法（Zoutendijk / F-W） →</a>
+  </nav>
+</section>
+
+</main>
+</div>
+<script defer src="../../../portal/ai-tutor.js"></script></body>
+</html>

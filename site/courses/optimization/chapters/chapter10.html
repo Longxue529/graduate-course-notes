@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 10 章 · 可行方向法：Zoutendijk 与 Frank–Wolfe 方法 | 工程优化方法</title>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/textbook.css">
+  <link rel="stylesheet" href="../assets/css/chapter-methods.css">
+  <link rel="stylesheet" href="../assets/css/chapter10.css">
+  <script defer src="../assets/vendor/katex.min.js"></script>
+  <script defer src="../assets/js/textbook.js"></script>
+  <script defer src="../assets/js/chapter10.js"></script>
+<link rel="stylesheet" href="../../../portal/reader.css"><link rel="stylesheet" href="../../../portal/ai-tutor.css"></head>
+<body class="fd-chapter"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header>
+  <div><strong>工程优化方法</strong><span>交互式教材 / 第 10 章 · 可行方向法</span></div>
+  <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
+</header>
+<div class="layout">
+<aside>
+  <div class="label">第 10 章 · 可行方向法</div>
+  <nav aria-label="章节目录">
+    <a href="#start">导读与考试重点</a>
+    <a href="#zout-dir">§1 线性约束与 Zoutendijk 方向</a>
+    <a href="#zout-step">§2 步长上限 λ_max 与算法步骤</a>
+    <a href="#ex1-full">§3 原例 1 完整三轮手算（含习题 1）</a>
+    <a href="#lab">交互实验：Zoutendijk vs. F-W</a>
+    <a href="#conv-tv">§4 闭映射反例与 Topkis–Veinott</a>
+    <a href="#frank-wolfe">§5 Frank–Wolfe 方法与异同对比</a>
+    <a href="#summary-quiz">§6 习题 2 指引、勘误与自测</a>
+  </nav>
+  <p><a href="chapter09.html">← 上一章：罚函数法</a></p>
+  <p><a href="../index.html">← 课程目录</a></p>
+</aside>
+<main>
+
+<section id="start">
+  <h1>可行方向法：贴着可行域内部大步下山</h1>
+  <p class="lead">第 09 章的罚函数法靠“把约束编进目标”绕开了约束，代价是后期矩阵病态。现在换一条完全直接的思路——<strong>可行方向法</strong>：像无约束下降算法一样，从可行点 <span class="math">\mathbf{x}^{(k)}</span> 出发，每一步只挑一个<strong>既能让函数值下降、又不会穿出可行域墙外</strong>的方向 <span class="math">\mathbf{d}^{(k)}</span>，再沿着它走到“最低点”或“撞墙前”，步步合法、直奔最优点！</p>
+  <p>对应《可行方向法（工优）.pdf》第 1—37 页（原课件编号为“第九章 可行方向法”，本教材按课程连贯顺排为第 10 章），直接衔接<a href="chapter05.html">第 05—07 章</a>线性规划求解与<a href="chapter08.html">第 08 章</a>K-T 条件。</p>
+
+  <div class="priority">
+    <p><strong>重点掌握</strong>　可行方向与可行下降方向的概念及判定（定理 9.1）；<strong>Zoutendijk 方向子问题 (LP1)</strong> 的列写与求解、定理 9.2（<span class="math">\mathbf{x}</span> 为 K-T 点 <span class="math">\iff</span> (LP1) 最优值为 0）的完整证明；<strong>步长上限 <span class="math">\lambda_{\max}</span></strong> 的推导与计算（式 9.4）及受限一维搜索（式 9.5）；<strong>Zoutendijk 完整迭代手算</strong>（原例 1 及历年真题 10—15 分大题）；<strong>Frank–Wolfe 方向、定理 9.3/9.4 证明</strong>，以及 <strong>Zoutendijk 与 F-W 的异同比较</strong>。</p>
+    <p><strong>建议学会</strong>　算法映射 <span class="math">A=M\circ D</span> 非闭导致锯齿/不收敛的几何直觉（原例 2）；Topkis–Veinott 修正子问题如何通过引入辅助变量 <span class="math">z</span> 让非积极约束平滑参与以防止方向突变。</p>
+    <p><strong>可暂缓</strong>　Frank–Wolfe 全局收敛定理 9.5 依赖一般闭映射定理（Zangwill 定理）的完整抽象拓扑证明（掌握结论与假设即可）。</p>
+  </div>
+
+  <p class="source">复习与真题依据（见 <code>notes/exam-reference.md</code>）：老师复习单（<code>exam/复习.pdf</code>）第 9 项明确列出“<strong>可行方向、可行下降方向；Zoutendijk 的证明、算法、算例和 K-T 点；F-W 方向及 K-T 点</strong>”。全部 4 套真题 <strong>100%（4/4）重分考查本章</strong>：2022 上（第六题，15 分 Zoutendijk 求解）、2022 下（第五题，10 分 Zoutendijk 计算）、2023 上（第六题，15 分 Zoutendijk 求下一点）、2023 下（第一题，5 分简答 Zoutendijk 与 F-W 异同；第五题，13 分 Zoutendijk 求解）。本章是期末冲刺拿高分的核心大题章！</p>
+</section>
+
+<section id="zout-dir">
+  <h2><small>§1 · PDF 第 2—8 页</small>线性约束问题与 Zoutendijk 方向构造</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：定理 9.1 证明、LP1 构造、定理 9.2 证明</span><span class="badge src">PDF 第 2—8 页</span></div>
+
+  <p>本章聚焦一类工程中最常见、也最规整的约束优化模型——<strong>带线性约束的非线性规划 (NLP3)</strong>（目标是光滑非线性函数，但所有约束都是线性不等式与线性等式）：</p>
+  <div class="formula">(\text{NLP3})\qquad \min\ f(\mathbf{x}),\qquad \text{s.t.}\quad A\mathbf{x}\ge \mathbf{b},\quad E\mathbf{x}=\mathbf{e},</div>
+  <p>其中 <span class="math">f(\mathbf{x})</span> 在 <span class="math">\mathbb{R}^n</span> 上连续可微，可行域记为 <span class="math">S</span>；<span class="math">A</span> 为 <span class="math">m\times n</span> 矩阵，<span class="math">\mathbf{b}\in\mathbb{R}^m</span>；<span class="math">E</span> 为 <span class="math">\ell\times n</span> 矩阵，<span class="math">\mathbf{e}\in\mathbb{R}^\ell</span>（<em>勘误：课件 P4 将 <span class="math">\mathbf{b}</span> 笔误印成“n 维列向量”，按矩阵尺寸 <span class="math">A_{m\times n}\mathbf{x}_{n\times 1}</span> 应为 <strong><span class="math">m</span> 维列向量</strong></em>）。</p>
+
+  <h3>1.1 拆分起作用约束与可行方向充要条件（定理 9.1，PDF 第 5 页）</h3>
+  <p>站在当前可行点 <span class="math">\mathbf{x}\in S</span>，把 <span class="math">m</span> 条线性不等式约束按“是否顶在墙上”一分为二：把正好取等号的<strong>起作用（积极）约束</strong>排在上面记为 <span class="math">A_1,\mathbf{b}_1</span>，把留有严格余量的<strong>不起作用（非积极）约束</strong>排在下面记为 <span class="math">A_2,\mathbf{b}_2</span>：</p>
+  <div class="formula">A=\begin{bmatrix}A_1\\ A_2\end{bmatrix},\quad \mathbf{b}=\begin{bmatrix}\mathbf{b}_1\\ \mathbf{b}_2\end{bmatrix},\qquad \text{满足}\quad A_1\mathbf{x}=\mathbf{b}_1,\quad A_2\mathbf{x}&gt;\mathbf{b}_2,\quad E\mathbf{x}=\mathbf{e}.</div>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 9.1（线性约束下可行方向的充要条件）</span><span class="badge src">补充证明（对应陈宝林 p.434）· PDF P5</span></div>
+    <p><strong>定理陈述：</strong>设 <span class="math">\mathbf{x}\in S</span> 是 (NLP3) 的可行解，按上式分块有 <span class="math">A_1\mathbf{x}=\mathbf{b}_1,\ A_2\mathbf{x}&gt;\mathbf{b}_2</span>，则非零向量 <span class="math">\mathbf{d}\in\mathbb{R}^n</span> 是 <span class="math">\mathbf{x}</span> 处的<strong>可行方向</strong>（即存在 <span class="math">\delta&gt;0</span> 使对所有 <span class="math">\lambda\in[0,\delta]</span> 均有 <span class="math">\mathbf{x}+\lambda\mathbf{d}\in S</span>）的<strong>充要条件</strong>是：</p>
+    <div class="formula">A_1\mathbf{d}\ge \mathbf{0},\qquad E\mathbf{d}=\mathbf{0}.</div>
+    <p><strong>先用一句话懂直觉：</strong>离开当前点迈一小步 <span class="math">\lambda\mathbf{d}</span> 时，等式约束要求寸步不离超平面（所以 <span class="math">E\mathbf{d}=\mathbf{0}</span>），贴着的墙不能往墙外穿（所以 <span class="math">A_1\mathbf{d}\ge\mathbf{0}</span>），而离得很远的不起作用墙只要步子够小，怎么走一时半会儿都撞不上！</p>
+    <details open>
+      <summary>展开逐步板书证明（必要性 + 充分性，重点掌握！）</summary>
+      <ol class="step-list">
+        <li><strong>必要性（<span class="math">\mathbf{d}</span> 是可行方向 <span class="math">\implies A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0}</span>）：</strong><br>
+          由可行方向定义，存在 <span class="math">\delta&gt;0</span> 使对一切 <span class="math">\lambda\in(0,\delta]</span>，点 <span class="math">\mathbf{x}+\lambda\mathbf{d}</span> 都满足全部约束，特别地满足起作用不等式与等式：
+          <div class="formula">A_1(\mathbf{x}+\lambda\mathbf{d})\ge\mathbf{b}_1,\qquad E(\mathbf{x}+\lambda\mathbf{d})=\mathbf{e}.</div>
+          展开并将 <span class="math">A_1\mathbf{x}=\mathbf{b}_1,\ E\mathbf{x}=\mathbf{e}</span> 代入两边消去，得 <span class="math">\lambda A_1\mathbf{d}\ge\mathbf{0}</span> 和 <span class="math">\lambda E\mathbf{d}=\mathbf{0}</span>。因为 <span class="math">\lambda&gt;0</span>，两边同除以 <span class="math">\lambda</span> 即得 <strong><span class="math">A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0}</span></strong>。
+        </li>
+        <li><strong>充分性（<span class="math">A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0} \implies \mathbf{d}</span> 是可行方向）：</strong><br>
+          我们需要明确造出一个正步长上限 <span class="math">\delta&gt;0</span>，使得对任意 <span class="math">\lambda\in[0,\delta]</span>，三条约束块同时成立：
+          <ul>
+            <li>等式块：<span class="math">E(\mathbf{x}+\lambda\mathbf{d})=E\mathbf{x}+\lambda E\mathbf{d}=\mathbf{e}+\mathbf{0}=\mathbf{e}</span>（对任意 <span class="math">\lambda</span> 恒成立）；</li>
+            <li>起作用块：<span class="math">A_1(\mathbf{x}+\lambda\mathbf{d})=A_1\mathbf{x}+\lambda A_1\mathbf{d}=\mathbf{b}_1+\lambda A_1\mathbf{d}\ge \mathbf{b}_1</span>（因 <span class="math">\lambda\ge 0,\ A_1\mathbf{d}\ge\mathbf{0}</span> 恒成立）；</li>
+            <li>不起作用块：记 <span class="math">\mathbf{r}=A_2\mathbf{x}-\mathbf{b}_2&gt;\mathbf{0}</span>（每个分量 <span class="math">r_i&gt;0</span>），记 <span class="math">\mathbf{w}=A_2\mathbf{d}</span>。我们要保证 <span class="math">A_2(\mathbf{x}+\lambda\mathbf{d})-\mathbf{b}_2=\mathbf{r}+\lambda\mathbf{w}\ge\mathbf{0}</span>。逐分量检查：若 <span class="math">w_i\ge 0</span>，则 <span class="math">r_i+\lambda w_i&gt;0</span> 恒成立；若某些 <span class="math">w_i&lt;0</span>，只要取
+              <div class="formula">\delta=\min_{\{i\mid w_i&lt;0\}}\left\{\frac{r_i}{-w_i}\right\}&gt;0</div>
+              （若所有 <span class="math">w_i\ge 0</span> 则任意取 <span class="math">\delta=1&gt;0</span>），就能保证对一切 <span class="math">\lambda\in[0,\delta]</span> 都有 <span class="math">r_i+\lambda w_i\ge 0</span>！
+            </li>
+          </ul>
+          三块约束全部满足，故 <span class="math">\mathbf{d}</span> 是 <span class="math">\mathbf{x}</span> 处的可行方向！（证毕）
+        </li>
+      </ol>
+    </details>
+  </div>
+
+  <h3>1.2 选出“最陡的可行下降方向”：子问题 (LP1) 与定理 9.2（PDF 第 6—8 页）</h3>
+  <p>回忆第 08 章：方向 <span class="math">\mathbf{d}</span> 使目标函数 <span class="math">f</span> 局部下降的充分条件是方向导数为负，即 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}&lt;0</span>。为了挑出<strong>下降最快（内积最负）</strong>的可行方向，Zoutendijk 构造了线性规划子问题 <strong>(LP1)</strong>：</p>
+  <div class="formula">(\text{LP1})\qquad \min_{\mathbf{d}}\ \boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}\qquad \text{s.t.}\quad \begin{cases} A_1\mathbf{d}\ge \mathbf{0},\\ E\mathbf{d}=\mathbf{0},\\ -1\le d_j\le 1,\quad j=1,2,\dots,n. \end{cases}</div>
+  <p><strong>为什么要加盒约束 <span class="math">-1\le d_j\le 1</span>（即 <span class="math">|d_j|\le 1</span>）？</strong>因为如果没有长度限制，一旦存在某个 <span class="math">\mathbf{d}</span> 满足 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}&lt;0</span>，把 <span class="math">\mathbf{d}</span> 放大 <span class="math">1000</span> 倍仍然可行，目标值就会冲向 <span class="math">-\infty</span>（无界）！加上 <span class="math">-1\le d_j\le 1</span>（等价于 <span class="math">\|\mathbf{d}\|_\infty\le 1</span>）既把可行域锁进紧致超立方体保证有有限最优解，又保持约束全是线性的，直接用单纯形法就能解！</p>
+  <p>注意 <span class="math">\mathbf{d}=\mathbf{0}</span> 永远是 (LP1) 的可行解（目标值为 <span class="math">0</span>），所以 (LP1) 的最优值 <span class="math">z^*\le 0</span>，只会出现两种结局：① <span class="math">z^*&lt;0</span>，最优解 <span class="math">\mathbf{d}^*</span> 必非零且是一个可行下降方向；② <span class="math">z^*=0</span>，说明<strong>任何可行方向都下不去了</strong>——这等价于 <span class="math">\mathbf{x}</span> 就是 K-T 点！</p>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 9.2（Zoutendijk 停止判据与 K-T 点的等价性）</span><span class="badge src">补充证明（对应陈宝林 p.436）· PDF P8</span></div>
+    <p><strong>定理陈述：</strong>设 <span class="math">\mathbf{x}\in S</span> 是 (NLP3) 的可行解，在 <span class="math">\mathbf{x}</span> 处 <span class="math">A_1\mathbf{x}=\mathbf{b}_1,\ A_2\mathbf{x}&gt;\mathbf{b}_2</span>。则 <strong><span class="math">\mathbf{x}</span> 为 (NLP3) 的 K-T 点的充要条件是 (LP1) 的目标函数最优值为 0</strong>。</p>
+    <details open>
+      <summary>展开完整板书证明（衔接第 07 章 LP 对偶与第 08 章 K-T 条件，必考重点！）</summary>
+      <p><strong>先写出 (NLP3) 在 <span class="math">\mathbf{x}</span> 处的 K-T 条件（对照第 08 章，所有约束均为线性，自动满足约束规范）：</strong><br>
+        把不等式写成 <span class="math">\mathbf{g}(\mathbf{x})=A\mathbf{x}-\mathbf{b}\ge\mathbf{0}</span>，其梯度矩阵转置就是 <span class="math">A^{\mathsf T}</span>；不起作用约束 <span class="math">A_2\mathbf{x}&gt;\mathbf{b}_2</span> 由互补松弛强制对应乘子 <span class="math">\mathbf{w}_2=\mathbf{0}</span>。因此 <span class="math">\mathbf{x}</span> 是 K-T 点当且仅当存在起作用不等式乘子 <span class="math">\mathbf{w}_1\ge\mathbf{0}</span> 与等式乘子 <span class="math">\mathbf{v}\in\mathbb{R}^\ell</span>（无符号限制），使得：
+      </p>
+      <div class="formula">\boldsymbol{\nabla}f(\mathbf{x})-A_1^{\mathsf T}\mathbf{w}_1-E^{\mathsf T}\mathbf{v}=\mathbf{0}\quad\Longleftrightarrow\quad \boldsymbol{\nabla}f(\mathbf{x})=A_1^{\mathsf T}\mathbf{w}_1+E^{\mathsf T}\mathbf{v},\quad \mathbf{w}_1\ge\mathbf{0}. \qquad (\star)</div>
+      <ol class="step-list">
+        <li><strong>充分性（若 <span class="math">\mathbf{x}</span> 是 K-T 点 <span class="math">\implies</span> (LP1) 最优值为 0）：</strong><br>
+          设 <span class="math">(\star)</span> 成立。对 (LP1) 的任意可行方向 <span class="math">\mathbf{d}</span>（满足 <span class="math">A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0}</span>），两边与 <span class="math">\mathbf{d}</span> 作内积：
+          <div class="formula">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}=\mathbf{w}_1^{\mathsf T}(A_1\mathbf{d})+\mathbf{v}^{\mathsf T}(E\mathbf{d})=\underbrace{\mathbf{w}_1^{\mathsf T}}_{\ge\mathbf{0}}\underbrace{(A_1\mathbf{d})}_{\ge\mathbf{0}}+\mathbf{v}^{\mathsf T}\mathbf{0}\ge 0.</div>
+          又因为 <span class="math">\mathbf{d}=\mathbf{0}</span> 是可行解且使目标取到 <span class="math">0</span>，所以 (LP1) 的最小目标值必为 <strong>0</strong>！
+        </li>
+        <li><strong>必要性（若 (LP1) 最优值为 0 <span class="math">\implies \mathbf{x}</span> 是 K-T 点）：</strong><br>
+          把 (LP1) 的盒约束写成 <span class="math">\mathrm{I}_n\mathbf{d}\ge -\mathbf{1}</span> 和 <span class="math">-\mathrm{I}_n\mathbf{d}\ge -\mathbf{1}</span>，引入对偶变量 <span class="math">\mathbf{w}_1\ge\mathbf{0}</span>（对应 <span class="math">A_1\mathbf{d}\ge\mathbf{0}</span>）、<span class="math">\mathbf{v}</span> 无约束（对应 <span class="math">E\mathbf{d}=\mathbf{0}</span>）、<span class="math">\mathbf{u}_+,\mathbf{u}_-\ge\mathbf{0}</span>（分别对应 <span class="math">\mathbf{d}\ge -\mathbf{1}</span> 和 <span class="math">-\mathbf{d}\ge -\mathbf{1}</span>）。<br>
+          由第 07 章线性规划对偶规则，(LP1) 的对偶问题是：
+          <div class="formula">\max\ (-\mathbf{1}^{\mathsf T}\mathbf{u}_+-\mathbf{1}^{\mathsf T}\mathbf{u}_-),\qquad \text{s.t.}\quad A_1^{\mathsf T}\mathbf{w}_1+E^{\mathsf T}\mathbf{v}+\mathbf{u}_+-\mathbf{u}_-=\boldsymbol{\nabla}f(\mathbf{x}),\quad \mathbf{w}_1,\mathbf{u}_+,\mathbf{u}_-\ge\mathbf{0}.</div>
+          因为原问题 (LP1) 有有限最优值 <span class="math">0</span>，由<strong>强对偶定理</strong>，对偶问题存在最优解 <span class="math">(\mathbf{w}_1^*,\mathbf{v}^*,\mathbf{u}_+^*,\mathbf{u}_-^*)</span> 且最优目标值也为 <span class="math">0</span>：
+          <div class="formula">-\mathbf{1}^{\mathsf T}\mathbf{u}_+^*-\mathbf{1}^{\mathsf T}\mathbf{u}_-^*=0.</div>
+          由于 <span class="math">\mathbf{u}_+^*\ge\mathbf{0},\ \mathbf{u}_-^*\ge\mathbf{0}</span>，它们的各项之和为 <span class="math">0</span> 必然推出 <strong><span class="math">\mathbf{u}_+^*=\mathbf{0},\ \mathbf{u}_-^*=\mathbf{0}</span></strong>！代回对偶约束立刻得到 <span class="math">A_1^{\mathsf T}\mathbf{w}_1^*+E^{\mathsf T}\mathbf{v}^*=\boldsymbol{\nabla}f(\mathbf{x}),\ \mathbf{w}_1^*\ge\mathbf{0}</span>，正好就是 K-T 条件 <span class="math">(\star)</span>！（证毕）
+        </li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<section id="zout-step">
+  <h2><small>§2 · PDF 第 9—17 页</small>步长上限 <span class="math">\lambda_{\max}</span> 推导与 Zoutendijk 算法步骤</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：λ_max 公式 (9.4)、一维搜索 (9.5) 与完整流程</span><span class="badge src">PDF 第 9—17 页</span></div>
+
+  <h3>2.1 从一般约束一维搜索化简出步长上限 <span class="math">\lambda_{\max}</span>（式 9.1—9.5）</h3>
+  <p>已经找到可行下降方向 <span class="math">\mathbf{d}^{(k)}</span> 后，下一步沿射线 <span class="math">\mathbf{x}^{(k+1)}=\mathbf{x}^{(k)}+\lambda_k\mathbf{d}^{(k)}</span> 走多远？步长 <span class="math">\lambda\ge 0</span> 要同时兼顾两件事：① 落点保持可行；② 让目标函数尽可能小。也就是解约束一维问题 (9.1)：</p>
+  <div class="formula">(9.1)\qquad \min_{\lambda}\ f(\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)}),\qquad \text{s.t.}\quad A(\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)})\ge\mathbf{b},\quad E(\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)})=\mathbf{e},\quad \lambda\ge 0.</div>
+  <p>一步步消掉多余约束，把它化成一个极其简单的闭区间一维搜索：</p>
+  <ol class="step-list">
+    <li><strong>消去等式约束：</strong>因为 <span class="math">E\mathbf{x}^{(k)}=\mathbf{e}</span> 且 <span class="math">E\mathbf{d}^{(k)}=\mathbf{0}</span>，所以 <span class="math">E(\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)})=\mathbf{e}</span> 对一切 <span class="math">\lambda</span> 自动成立，直接删去！</li>
+    <li><strong>消去起作用不等式约束：</strong>把 <span class="math">A,\mathbf{b}</span> 分块为 <span class="math">A_1,\mathbf{b}_1</span>（起作用）和 <span class="math">A_2,\mathbf{b}_2</span>（不起作用）。对起作用块，由于 <span class="math">A_1\mathbf{x}^{(k)}=\mathbf{b}_1</span>、<span class="math">A_1\mathbf{d}^{(k)}\ge\mathbf{0}</span> 且 <span class="math">\lambda\ge 0</span>，必有 <span class="math">A_1\mathbf{x}^{(k)}+\lambda A_1\mathbf{d}^{(k)}\ge\mathbf{b}_1</span> 自然成立，也删去！</li>
+    <li><strong>仅剩不起作用块 (9.3) 决定“最多能走多远不撞墙”：</strong>
+      <div class="formula">(9.3)\qquad A_2\mathbf{x}^{(k)}+\lambda A_2\mathbf{d}^{(k)}\ge \mathbf{b}_2 \iff \lambda\underbrace{\bigl(A_2\mathbf{d}^{(k)}\bigr)}_{\text{记作 }\hat{\mathbf{d}}}\ge \underbrace{\mathbf{b}_2-A_2\mathbf{x}^{(k)}}_{\text{记作 }\hat{\mathbf{b}}&lt;\mathbf{0}}.</div>
+      逐分量看 <span class="math">\lambda \hat{d}_i\ge \hat{b}_i</span>（注意每个 <span class="math">\hat{b}_i&lt;0</span>！）：
+      <ul>
+        <li>若 <span class="math">\hat{d}_i\ge 0</span>：左边 <span class="math">\lambda\hat{d}_i\ge 0&gt;\hat{b}_i</span> 恒成立（沿该方向远离第 <span class="math">i</span> 堵墙，永远撞不上）；</li>
+        <li>若 <span class="math">\hat{d}_i&lt;0</span>：两边同除以负数 <span class="math">\hat{d}_i</span> 要<strong>反转不等号</strong>，得 <span class="math">\lambda\le \dfrac{\hat{b}_i}{\hat{d}_i}</span>（负除以负为正数，这就是撞上第 <span class="math">i</span> 堵墙的精确步长！）。</li>
+      </ul>
+      对所有可能撞上的墙取最小值，即得步长上限公式 <strong>(9.4)</strong> 与最终受限一维搜索 <strong>(9.5)</strong>：
+      <div class="formula">(9.4)\quad \lambda_{\max}=\begin{cases}\min\left\{\dfrac{\hat{b}_i}{\hat{d}_i}\ \middle|\ \hat{d}_i&lt;0\right\}, &amp; \text{若 }\hat{\mathbf{d}}\text{ 存在负分量},\\[8pt] +\infty, &amp; \text{若 }\hat{\mathbf{d}}\ge\mathbf{0},\end{cases} \qquad (9.5)\quad \min_{0\le\lambda\le\lambda_{\max}} f(\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)}).</div>
+    </li>
+  </ol>
+
+  <h3>2.2 Zoutendijk 可行方向法完整 6 步算法（PDF 第 15—17 页）</h3>
+  <ol class="step-list">
+    <li><strong>步骤 1（初始化）：</strong>给定初始可行点 <span class="math">\mathbf{x}^{(1)}\in S</span>、允许误差 <span class="math">\varepsilon&gt;0</span>，置 <span class="math">k=1</span>。</li>
+    <li><strong>步骤 2（分块与求梯度）：</strong>在 <span class="math">\mathbf{x}^{(k)}</span> 处将 <span class="math">A,\mathbf{b}</span> 分解为起作用块 <span class="math">A_1\mathbf{x}^{(k)}=\mathbf{b}_1</span> 与不起作用块 <span class="math">A_2\mathbf{x}^{(k)}&gt;\mathbf{b}_2</span>，计算梯度 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})</span>。</li>
+    <li><strong>步骤 3（解方向 LP）：</strong>求解 (LP1)：<span class="math">\min\ \boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d},\ \text{s.t.}\ A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0},\ -1\le d_j\le 1</span>，得最优解 <span class="math">\mathbf{d}^{(k)}</span>。</li>
+    <li><strong>步骤 4（K-T 停止检验）：</strong>若 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}=0</span>（或数值计算中 <span class="math">\bigl|\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}\bigr|\le\varepsilon</span>），停止并输出 K-T 点 <span class="math">\mathbf{x}^{(k)}</span>；否则转步骤 5。</li>
+    <li><strong>步骤 5（算上限与一维搜索）：</strong>用 (9.4) 算 <span class="math">\lambda_{\max}</span>，用 (9.5) 在区间 <span class="math">[0,\lambda_{\max}]</span> 上求极小步长 <span class="math">\lambda_k</span>，令 <span class="math">\mathbf{x}^{(k+1)}=\mathbf{x}^{(k)}+\lambda_k\mathbf{d}^{(k)}</span>。</li>
+    <li><strong>步骤 6（迭代推进）：</strong>置 <span class="math">k:=k+1</span>，返回步骤 2。</li>
+  </ol>
+
+  <div class="errata-box">
+    <b>课件关键笔误提醒（PDF 第 16 页与第 33 页：停止条件漏了绝对值！）</b>
+    <p>原课件第 16 页印作“若 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}\le\varepsilon</span> 则停止”（第 33 页 F-W 法也有同类印刷）。注意可行下降方向满足 <span class="math">\boldsymbol{\nabla}f^{\mathsf T}\mathbf{d}&lt;0</span>，任何负数天然都小于正数 <span class="math">\varepsilon</span>！若按无绝对值写法，算法第一步就会误停。正确停止条件必须加绝对值：<strong><span class="math">\bigl|\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}\bigr|\le\varepsilon</span></strong>（等价于 <span class="math">-\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}\le\varepsilon</span>）。</p>
+  </div>
+</section>
+
+<section id="ex1-full">
+  <h2><small>§3 · PDF 第 18—21 页 &amp; 习题 1</small>课件原例 1 完整三轮板书手算（把习题 1 彻底补齐）</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：4/4 真题核心计算模板</span><span class="badge src">PDF 第 18—21、37 页</span></div>
+
+  <div class="example-box">
+    <div class="box-title"><span>课件原例 1（补全全部 3 轮迭代直至到达 K-T 点）</span><span class="badge src">PDF P18—21 + 习题 1</span></div>
+    <p><strong>题目：</strong>用 Zoutendijk 法从初点 <span class="math">\mathbf{x}^{(1)}=(0,0)^{\mathsf T}</span> 出发求解：</p>
+    <div class="formula">\min\ f(\mathbf{x})=x_1^2+x_2^2-2x_1-4x_2+6,\qquad \text{s.t.}\quad \begin{cases}-2x_1+x_2\ge -1,\\ -x_1-x_2\ge -2,\\ x_1\ge 0,\quad x_2\ge 0.\end{cases}</div>
+    <p><strong>先备好梯度与全约束矩阵（每次迭代只查一次）：</strong><span class="math">\boldsymbol{\nabla}f(\mathbf{x})=\begin{bmatrix}2x_1-2\\ 2x_2-4\end{bmatrix}</span>，且注意 <span class="math">\nabla^2 f(\mathbf{x})=2\mathrm{I}_2</span> 正定（严格凸二次函数），可行域为线性多边形（凸集），故原问题是<strong>严格凸规划</strong>——只要到达 K-T 点就一定是唯一全局最优解！</p>
+
+    <ol class="step-list">
+      <li><strong>第 1 次迭代（在 <span class="math">\mathbf{x}^{(1)}=(0,0)^{\mathsf T}</span>，课件 P19—21）：</strong>
+        <ul>
+          <li>梯度：<span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(1)})=(-2,-4)^{\mathsf T}</span>。逐条代入四条约束：<span class="math">x_1=0,\ x_2=0</span> 均取等（起作用）；<span class="math">-2(0)+0=0&gt;-1,\ -0-0=0&gt;-2</span>（不起作用）。故：
+            <div class="formula">A_1=\begin{bmatrix}1&amp;0\\0&amp;1\end{bmatrix},\ \mathbf{b}_1=\begin{bmatrix}0\\0\end{bmatrix};\qquad A_2=\begin{bmatrix}-2&amp;1\\-1&amp;-1\end{bmatrix},\ \mathbf{b}_2=\begin{bmatrix}-1\\-2\end{bmatrix}.</div>
+          </li>
+          <li>解 (LP1)：<span class="math">\min (-2d_1-4d_2),\ \text{s.t.}\ d_1\ge 0,\ d_2\ge 0,\ -1\le d_1,d_2\le 1</span>。两个分量独立取最大值 <span class="math">1</span> 最负，直接读出最优解 <strong><span class="math">\mathbf{d}^{(1)}=(1,1)^{\mathsf T}</span></strong>，最优值 <span class="math">-6&lt;0</span>（非 K-T 点）。</li>
+          <li>算 <span class="math">\lambda_{\max}</span>：
+            <div class="formula">\hat{\mathbf{d}}=A_2\mathbf{d}^{(1)}=\begin{bmatrix}-2&amp;1\\-1&amp;-1\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}-1\\-2\end{bmatrix},\qquad \hat{\mathbf{b}}=\mathbf{b}_2-A_2\mathbf{x}^{(1)}=\begin{bmatrix}-1\\-2\end{bmatrix},</div>
+            两个分量全负，故 <span class="math">\lambda_{\max}=\min\left\{\dfrac{-1}{-1},\,\dfrac{-2}{-2}\right\}=1</span>。
+          </li>
+          <li>一维搜索：<span class="math">\phi_1(\lambda)=f(\lambda,\lambda)=2\lambda^2-6\lambda+6</span>，在 <span class="math">0\le\lambda\le 1</span> 上求极小。抛物线对称轴在 <span class="math">\lambda=\frac{3}{2}&gt;1</span>，所以在区间 <span class="math">[0,1]</span> 上单调递减，端点处取最小：<strong><span class="math">\lambda_1=1</span></strong>！</li>
+          <li>更新：<strong><span class="math">\mathbf{x}^{(2)}=\mathbf{x}^{(1)}+1\cdot(1,1)^{\mathsf T}=(1,1)^{\mathsf T}</span></strong>，<span class="math">f(\mathbf{x}^{(2)})=2</span>（从 6 降到了 2）。</li>
+        </ul>
+      </li>
+      <li><strong>第 2 次迭代（在 <span class="math">\mathbf{x}^{(2)}=(1,1)^{\mathsf T}</span>，补充课件习题 1！）：</strong>
+        <ul>
+          <li>梯度：<span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(2)})=(2\cdot 1-2,\,2\cdot 1-4)^{\mathsf T}=(0,-2)^{\mathsf T}</span>。检查 4 条约束：
+            前两条 <span class="math">-2(1)+1=-1</span> 与 <span class="math">-1-1=-2</span> 恰好同时取等（起作用）；后两条 <span class="math">x_1=1&gt;0,\ x_2=1&gt;0</span>（不起作用）。于是 <span class="math">A_1,A_2</span> 刚好对调：
+            <div class="formula">A_1=\begin{bmatrix}-2&amp;1\\-1&amp;-1\end{bmatrix},\ \mathbf{b}_1=\begin{bmatrix}-1\\-2\end{bmatrix};\qquad A_2=\begin{bmatrix}1&amp;0\\0&amp;1\end{bmatrix},\ \mathbf{b}_2=\begin{bmatrix}0\\0\end{bmatrix}.</div>
+          </li>
+          <li>解 (LP1)：<span class="math">\min (-2d_2),\ \text{s.t.}\ -2d_1+d_2\ge 0,\ -d_1-d_2\ge 0,\ -1\le d_1,d_2\le 1</span>。
+            想让 <span class="math">-2d_2</span> 最小就是让 <span class="math">d_2</span> 尽量大！第二条要求 <span class="math">d_2\le -d_1</span>；而 <span class="math">-d_1\le 1</span>（因 <span class="math">d_1\ge -1</span>）。取 <span class="math">d_1=-1,\ d_2=1</span> 核验第一条：<span class="math">-2(-1)+1=3\ge 0</span> 成立！故最优方向 <strong><span class="math">\mathbf{d}^{(2)}=(-1,1)^{\mathsf T}</span></strong>，最优值 <span class="math">-2&lt;0</span>。</li>
+          <li>算 <span class="math">\lambda_{\max}</span>：
+            <div class="formula">\hat{\mathbf{d}}=A_2\mathbf{d}^{(2)}=\begin{bmatrix}-1\\1\end{bmatrix},\qquad \hat{\mathbf{b}}=\mathbf{b}_2-A_2\mathbf{x}^{(2)}=\begin{bmatrix}-1\\-1\end{bmatrix}.</div>
+            只有第 1 分量 <span class="math">\hat{d}_1=-1&lt;0</span>，故 <span class="math">\lambda_{\max}=\dfrac{-1}{-1}=1</span>。
+          </li>
+          <li>一维搜索：<span class="math">\mathbf{x}^{(2)}+\lambda\mathbf{d}^{(2)}=(1-\lambda,\ 1+\lambda)^{\mathsf T}</span>，代入目标函数展开：
+            <div class="formula">\phi_2(\lambda)=(1-\lambda)^2+(1+\lambda)^2-2(1-\lambda)-4(1+\lambda)+6=2\lambda^2-2\lambda+2,\quad 0\le\lambda\le 1.</div>
+            令 <span class="math">\phi_2'(\lambda)=4\lambda-2=0\implies \lambda=\dfrac{1}{2}\in[0,1]</span>（落在区间内，不被截断！），故 <strong><span class="math">\lambda_2=\dfrac{1}{2}</span></strong>。
+          </li>
+          <li>更新：<strong><span class="math">\mathbf{x}^{(3)}=\begin{bmatrix}1\\1\end{bmatrix}+\frac{1}{2}\begin{bmatrix}-1\\1\end{bmatrix}=\begin{bmatrix}\frac{1}{2}\\[3pt]\frac{3}{2}\end{bmatrix}</span></strong>，<span class="math">f(\mathbf{x}^{(3)})=\dfrac{3}{2}=1.5</span>。</li>
+        </ul>
+      </li>
+      <li><strong>第 3 次迭代（在 <span class="math">\mathbf{x}^{(3)}=(\frac{1}{2},\frac{3}{2})^{\mathsf T}</span>，检验终止！）：</strong>
+        <ul>
+          <li>梯度：<span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(3)})=(-1,-1)^{\mathsf T}</span>。检查 4 条约束：仅第 2 条 <span class="math">-\frac{1}{2}-\frac{3}{2}=-2</span> 起作用，故 <span class="math">A_1=[-1,-1]</span>。</li>
+          <li>解 (LP1)：<span class="math">\min (-d_1-d_2),\ \text{s.t.}\ -d_1-d_2\ge 0,\ -1\le d_1,d_2\le 1</span>。约束本身就要求目标函数 <span class="math">-d_1-d_2\ge 0</span>，故最小值为 <strong><span class="math">0</span></strong>！</li>
+          <li><strong>结论：</strong>由定理 9.2，<span class="math">\mathbf{x}^*=\bigl(\frac{1}{2},\frac{3}{2}\bigr)^{\mathsf T}</span> 是 K-T 点；又由凸规划充分性，它是原问题的<strong>唯一全局最优解</strong>，最优值 <span class="math">f^*=\frac{3}{2}</span>！（与课件 P21 最终结论完全吻合！）</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="lab">
+  <h2><small>交互式实验室</small>同题对比：Zoutendijk 法 vs. Frank–Wolfe 法步进演示</h2>
+  <p>点击下方切换算法并逐步推进，把上面刚算完的原例 1 搬到二维平面里，亲眼对比 <strong>Zoutendijk（拆起作用约束 + 盒约束 LP）</strong> 与 <strong>Frank–Wolfe（全多边形线性化跳顶点）</strong> 如何走出两条截然不同的路线并殊途同归！</p>
+
+  <div class="fd-lab">
+    <div class="fd-lab-head">
+      <div class="fd-tabs">
+        <button type="button" class="fd-tab active" data-algo="zout">Zoutendijk 可行方向法</button>
+        <button type="button" class="fd-tab" data-algo="fw">Frank–Wolfe 方法（条件梯度）</button>
+      </div>
+      <div class="fd-step-btns">
+        <button type="button" class="fd-btn" id="fd-prev">← 上一步</button>
+        <button type="button" class="fd-btn primary" id="fd-next">下一步 →</button>
+        <button type="button" class="fd-btn" id="fd-reset">重置</button>
+      </div>
+    </div>
+    <div class="fd-lab-grid">
+      <div class="fd-svg-wrap">
+        <svg id="fd-lab-svg" viewBox="0 0 500 350" role="img" aria-label="Zoutendijk与Frank-Wolfe算法二维迭代路径对比图"></svg>
+        <div class="fd-legend">
+          <span><i class="fd-dot" style="background:var(--accent)"></i>可行域 S 与最优解 x*</span>
+          <span><i class="fd-dot" style="background:#16a34a"></i>负梯度 −∇f</span>
+          <span><i class="fd-dot" style="background:#c96420"></i>当前点与可行搜索方向 d</span>
+        </div>
+      </div>
+      <div class="fd-info">
+        <div class="fd-metrics">
+          <div class="fd-metric"><span>当前阶段</span><strong id="fd-m-step">—</strong></div>
+          <div class="fd-metric"><span>当前迭代点与目标值</span><strong id="fd-m-pt">—</strong></div>
+          <div class="fd-metric"><span>搜索方向与最优步长</span><strong id="fd-m-dir">—</strong></div>
+          <div class="fd-metric"><span>当前子问题约束</span><strong id="fd-m-val">—</strong></div>
+        </div>
+        <div class="fd-note" id="fd-note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="conv-tv">
+  <h2><small>§4 · PDF 第 22—29 页</small>Zoutendijk 收敛隐患（反例 2）与 Topkis–Veinott 修正</h2>
+  <div class="badge-row"><span class="badge">建议学会：方向映射非闭的原因、Topkis–Veinott 修正 LP</span><span class="badge src">PDF 第 22—29 页</span></div>
+
+  <h3>4.1 为什么 Zoutendijk 无限迭代时可能不收敛到 K-T 点？（PDF P22—28）</h3>
+  <p>如果 Zoutendijk 算法在<strong>有限步</strong>内终止（像原例 1 那样 3 步停止），由定理 9.2，得到的点<strong>一定</strong>是 K-T 点。但如果产生无穷点列 <span class="math">\{\mathbf{x}^{(k)}\}</span>，却<strong>不能保证极限点一定是 K-T 点</strong>（Wolfe 1972 年给出了著名的“锯齿阻塞”反例）。</p>
+  <p>根源在于：把 Zoutendijk 的一步迭代写成两个映射的复合 <span class="math">A=M\circ D</span>（先由方向映射 <span class="math">D(\mathbf{x})</span> 选出方向 <span class="math">\mathbf{d}</span>，再由一维搜索映射 <span class="math">M(\mathbf{x},\mathbf{d})</span> 走到下一点）。数学上全局收敛需要映射是<strong>闭映射</strong>——用通俗语言说，就是当点列 <span class="math">\mathbf{x}^{(k)}\to\hat{\mathbf{x}}</span> 时，各步算出的方向 <span class="math">\mathbf{d}^{(k)}\to\tilde{\mathbf{d}}</span> 不能突然“跳变”到极限点合法方向集 <span class="math">D(\hat{\mathbf{x}})</span> 的外面！而 Zoutendijk 只盯当前<strong>严格取等</strong>的起作用约束，只要还没踩到墙面哪怕差 <span class="math">10^{-9}</span>，就完全无视那堵墙，一旦踩上墙方向瞬间突变，导致 <span class="math">D</span> 不闭！</p>
+
+  <div class="example-box">
+    <div class="box-title"><span>课件原例 2（方向映射 <span class="math">D</span> 非闭的经典几何反例）</span><span class="badge src">PDF 第 25—28 页</span></div>
+    <p><strong>题目：</strong>考虑线性规划 <span class="math">\min\ (-2x_1-x_2),\ \text{s.t.}\ -x_1-x_2+2\ge 0,\ x_1\ge 0,\ x_2\ge 0</span>，考察沿纵轴趋向顶点的点列 <span class="math">\mathbf{x}^{(k)}=(0,\,2-\frac{1}{k})^{\mathsf T}\to \hat{\mathbf{x}}=(0,2)^{\mathsf T}</span>。</p>
+    <figure style="margin:12px 0;text-align:center">
+      <svg viewBox="0 0 440 215" style="max-width:440px;width:100%;height:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px" role="img" aria-label="原例2中方向映射D在顶点(0,2)处发生突变的示意图">
+        <defs>
+          <marker id="ex2-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="#c96420"/></marker>
+          <marker id="ex2-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="#135f8a"/></marker>
+        </defs>
+        <polygon points="85,175 245,175 85,35" fill="#135f8a" fill-opacity="0.12" stroke="#135f8a" stroke-width="2"/>
+        <line x1="55" y1="175" x2="290" y2="175" stroke="#64748b" stroke-width="1.4"/>
+        <line x1="85" y1="195" x2="85" y2="15" stroke="#64748b" stroke-width="1.4"/>
+        <circle cx="85" cy="58" r="4.5" fill="#c96420"/>
+        <line x1="85" y1="58" x2="145" y2="14" stroke="#c96420" stroke-width="2.2" marker-end="url(#ex2-a)"/>
+        <circle cx="85" cy="35" r="5" fill="#135f8a"/>
+        <line x1="85" y1="35" x2="145" y2="87" stroke="#135f8a" stroke-width="2.2" marker-end="url(#ex2-b)"/>
+        <text x="296" y="180" style="font-size:12px;fill:var(--ink)">x₁</text>
+        <text x="72" y="20" style="font-size:12px;fill:var(--ink)">x₂</text>
+        <text x="245" y="192" text-anchor="middle" style="font-size:11.5px;fill:var(--muted)">(2,0)</text>
+        <text x="64" y="40" text-anchor="end" style="font-size:11.5px;font-weight:700;fill:#135f8a">x̂=(0,2)</text>
+        <text x="78" y="72" text-anchor="end" style="font-size:11.5px;fill:#c96420">x⁽ᵏ⁾=(0,2−1/k)</text>
+        <text x="155" y="24" style="font-size:11.5px;font-weight:700;fill:#c96420">d⁽ᵏ⁾=(1,1)ᵀ 冲出斜边墙！</text>
+        <text x="154" y="88" style="font-size:11.5px;font-weight:700;fill:#135f8a">d̂=(1,−1)ᵀ 沿斜边滑下</text>
+        <text x="235" y="135" style="font-size:11.5px;fill:var(--muted)">斜边：−x₁−x₂+2 = 0</text>
+        <text x="235" y="154" style="font-size:11.5px;fill:var(--muted)">d⁽ᵏ⁾→(1,1)ᵀ ∉ D(x̂)</text>
+      </svg>
+    </figure>
+    <ol class="step-list">
+      <li><strong>在任意点 <span class="math">\mathbf{x}^{(k)}=(0,2-\frac{1}{k})^{\mathsf T}</span> 处：</strong>斜边约束 <span class="math">-0-(2-\frac{1}{k})+2=\frac{1}{k}&gt;0</span> <strong>不起作用</strong>！唯一积极约束只有 <span class="math">x_1\ge 0</span>。于是 (LP1) 为 <span class="math">\min(-2d_1-d_2),\ \text{s.t.}\ 0\le d_1\le 1,\ -1\le d_2\le 1</span>，解得每一步都恒指向右上方 <strong><span class="math">\mathbf{d}^{(k)}=(1,1)^{\mathsf T}</span></strong>（直接一头撞向咫尺之遥的斜边墙！）。</li>
+      <li><strong>在极限顶点 <span class="math">\hat{\mathbf{x}}=(0,2)^{\mathsf T}</span> 处：</strong>斜边约束 <span class="math">-x_1-x_2+2\ge 0</span> 突然生效！LP1 变成 <span class="math">\min(-2d_1-d_2),\ \text{s.t.}\ -d_1-d_2\ge 0,\ 0\le d_1\le 1,\ -1\le d_2\le 1</span>，最优方向瞬间折向右下 <strong><span class="math">\hat{\mathbf{d}}=(1,-1)^{\mathsf T}</span></strong>。</li>
+      <li><strong>结论：</strong>尽管 <span class="math">\mathbf{x}^{(k)}\to\hat{\mathbf{x}}</span> 且 <span class="math">\mathbf{d}^{(k)}\to (1,1)^{\mathsf T}</span>，但 <span class="math">(\hat{\mathbf{x}},(1,1)^{\mathsf T})\notin D(\hat{\mathbf{x}})</span>！故映射 <span class="math">D</span> 在 <span class="math">\hat{\mathbf{x}}</span> 处<strong>不是闭映射</strong>。</li>
+    </ol>
+  </div>
+
+  <h3>4.2 Topkis–Veinott 修正思想（PDF 第 29 页）</h3>
+  <p>怎样防止“离墙差一毫米却完全无视墙”的方向突变？Topkis 与 Veinott 把所有不等式约束 <span class="math">g_i(\mathbf{x})\ge 0\ (i=1,\dots,m)</span>（无论积极还是非积极）全部放进方向子问题，引入辅助标量 <span class="math">z</span>：</p>
+  <div class="formula">\min_{\mathbf{d},z}\ z,\qquad \text{s.t.}\quad \begin{cases}\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}-z\le 0,\\ \boldsymbol{\nabla}g_i(\mathbf{x})^{\mathsf T}\mathbf{d}+z\ge -g_i(\mathbf{x}), &amp; i=1,2,\dots,m,\\ |d_j|\le 1, &amp; j=1,2,\dots,n.\end{cases}</div>
+  <p><strong>看透第二条约束的妙处：</strong>① 若第 <span class="math">i</span> 堵墙离得很远（<span class="math">g_i(\mathbf{x})</span> 很大），右边 <span class="math">-g_i(\mathbf{x})</span> 是很负的数，对 <span class="math">\mathbf{d}</span> 几乎没束缚；② 随着迭代点<strong>渐渐靠近</strong>这堵墙，<span class="math">-g_i(\mathbf{x})\to 0^-</span> 平滑收紧，迫使 <span class="math">\boldsymbol{\nabla}g_i^{\mathsf T}\mathbf{d}\ge -z&gt;0</span> 提前把方向平滑扭转平行于墙面，从而让映射 <span class="math">D</span> 变成闭映射！（<em>勘误：课件 P3/P29 标题误印为“Topkio-Veinott”，标准人名为 Topkis–Veinott；P29 约束下标印作 <span class="math">i=1,\dots,n</span>，应为不等式个数 <span class="math">i=1,\dots,m</span>。</em>）</p>
+</section>
+
+<section id="frank-wolfe">
+  <h2><small>§5 · PDF 第 30—36 页</small>Frank–Wolfe 方法（条件梯度法）与异同对比</h2>
+  <div class="badge-row"><span class="badge key">重点掌握：F-W 算法、定理 9.3/9.4 证明、与 Zoutendijk 异同</span><span class="badge src">PDF 第 30—36 页</span></div>
+
+  <h3>5.1 算法思想与步骤（PDF 第 30—33 页）</h3>
+  <p>同样针对线性约束问题 (NLP3)：<span class="math">\min\ f(\mathbf{x}),\ \text{s.t.}\ A\mathbf{x}\ge\mathbf{b},\ E\mathbf{x}=\mathbf{e}</span>（假设对任意 <span class="math">\mathbf{x}\in S</span>，线性函数 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{y}</span> 在 <span class="math">S</span> 上有下界，例如 <span class="math">S</span> 有界）。Frank–Wolfe（简称 F-W）的思路极其优雅——<strong>干脆在当前点用一阶 Taylor 展开把非线性目标近似成线性函数</strong>：</p>
+  <div class="formula">f(\mathbf{y})\approx f(\mathbf{x}^{(k-1)})+\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}(\mathbf{y}-\mathbf{x}^{(k-1)}).</div>
+  <p>去掉与决策变量 <span class="math">\mathbf{y}</span> 无关的常数项，就在<strong>整个原可行域 <span class="math">S</span> 上直接解一个线性规划</strong>：</p>
+  <ol class="step-list">
+    <li><strong>步骤 1：</strong>给定初始可行点 <span class="math">\mathbf{x}^{(0)}\in S</span>、允许误差 <span class="math">\varepsilon&gt;0</span>，置 <span class="math">k=1</span>。</li>
+    <li><strong>步骤 2（解线性化 LP 得辅助顶点 <span class="math">\mathbf{y}^{(k-1)}</span>）：</strong>求解
+      <div class="formula">(\text{LP}_{\text{FW}})\qquad \min_{\mathbf{x}\in\mathbb{R}^n}\ \boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}\mathbf{x},\qquad \text{s.t.}\quad A\mathbf{x}\ge\mathbf{b},\quad E\mathbf{x}=\mathbf{e},</div>
+      设其最优解为 <span class="math">\mathbf{y}^{(k-1)}\in S</span>（常在多面体顶点处取得）。因 <span class="math">\mathbf{x}^{(k-1)}\in S</span> 也是可行解，必有 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}(\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)})\le 0</span>。</li>
+    <li><strong>步骤 3（终止检验与免上限一维搜索）：</strong>若 <span class="math">\bigl|\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}(\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)})\bigr|\le\varepsilon</span>（理论为 <span class="math">=0</span>），则停止，输出 K-T 点 <span class="math">\mathbf{x}^{(k-1)}</span>；否则以 <span class="math">\mathbf{d}^{(k-1)}=\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)}</span> 为搜索方向，<strong>直接在闭区间 <span class="math">[0,1]</span> 上做一维搜索</strong>：
+      <div class="formula">\lambda_k=\arg\min_{0\le\lambda\le 1} f\!\Bigl(\mathbf{x}^{(k-1)}+\lambda\bigl(\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)}\bigr)\Bigr),</div>
+      令 <span class="math">\mathbf{x}^{(k)}=\mathbf{x}^{(k-1)}+\lambda_k(\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)})</span>，置 <span class="math">k:=k+1</span> 返回步骤 2。</li>
+  </ol>
+
+  <div class="theorem-box">
+    <div class="box-title"><span>定理 9.3 与 定理 9.4（Frank–Wolfe 的 K-T 判定与可行下降性）</span><span class="badge src">补充证明（对应陈开周 p.232）· PDF P34—35</span></div>
+    <p><strong>定理 9.3：</strong>若 <span class="math">(\text{LP}_{\text{FW}})</span> 的最优解 <span class="math">\mathbf{y}^{(k-1)}</span> 满足 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}(\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)})=0</span>，则 <strong><span class="math">\mathbf{x}^{(k-1)}</span> 是 (NLP3) 的 K-T 点</strong>（当 <span class="math">f</span> 为凸函数时即全局最优点）。</p>
+    <p><strong>定理 9.4：</strong>若 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}(\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)})&lt;0</span>，则：① <span class="math">\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)}</span> 是点 <strong><span class="math">\mathbf{x}^{(k-1)}</span></strong> 处的一个可行下降方向（<em>勘误：课件 P35 笔误印成了“点 <span class="math">y^{(k-1)}</span> 处”</em>）；② 经 <span class="math">[0,1]</span> 精确一维搜索后必有严格下降 <span class="math">f(\mathbf{x}^{(k)})&lt;f(\mathbf{x}^{(k-1)})</span>。</p>
+    <details open>
+      <summary>展开完整板书证明（两条定理一气呵成！）</summary>
+      <ol class="step-list">
+        <li><strong>证定理 9.3（终止即 K-T 点）：</strong><br>
+          因为 <span class="math">\mathbf{y}^{(k-1)}</span> 是 <span class="math">(\text{LP}_{\text{FW}})</span> 的最优解，对任意 <span class="math">\mathbf{x}\in S</span> 均有 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}\mathbf{x}\ge \boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}\mathbf{y}^{(k-1)}</span>。又题设 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}\mathbf{y}^{(k-1)}=\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}\mathbf{x}^{(k-1)}</span>，说明 <strong><span class="math">\mathbf{x}^{(k-1)}</span> 本身也是线性规划 <span class="math">(\text{LP}_{\text{FW}})</span> 的最优解</strong>！<br>
+          把 (LP_FW) 视作线性规划写出它在最优点 <span class="math">\mathbf{x}^{(k-1)}</span> 处的 K-T 条件（目标梯度就是常向量 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})</span>，约束仍是 <span class="math">A\mathbf{x}\ge\mathbf{b},\ E\mathbf{x}=\mathbf{e}</span>）：存在 <span class="math">\mathbf{w}\ge\mathbf{0},\ \mathbf{v}</span> 使
+          <div class="formula">\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})-A^{\mathsf T}\mathbf{w}-E^{\mathsf T}\mathbf{v}=\mathbf{0},\qquad \mathbf{w}^{\mathsf T}(A\mathbf{x}^{(k-1)}-\mathbf{b})=0.</div>
+          这与原非线性规划 (NLP3) 在 <span class="math">\mathbf{x}^{(k-1)}</span> 处的 K-T 条件<strong>逐字完全一致</strong>！故 <span class="math">\mathbf{x}^{(k-1)}</span> 是 (NLP3) 的 K-T 点。若 <span class="math">f</span> 为凸函数（<span class="math">S</span> 为线性多面体必凸），由第 08 章凸规划充分性定理，它即是全局最优解！（证毕）
+        </li>
+        <li><strong>证定理 9.4（可行性 + 下降性 + 严格减值）：</strong><br>
+          ① <strong>可行性：</strong>因为 <span class="math">S=\{\mathbf{x}\mid A\mathbf{x}\ge\mathbf{b},\ E\mathbf{x}=\mathbf{e}\}</span> 是凸集，且 <span class="math">\mathbf{x}^{(k-1)}\in S,\ \mathbf{y}^{(k-1)}\in S</span>，所以对一切 <span class="math">\lambda\in[0,1]</span>，凸组合 <span class="math">\mathbf{x}^{(k-1)}+\lambda(\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)})=(1-\lambda)\mathbf{x}^{(k-1)}+\lambda\mathbf{y}^{(k-1)}\in S</span>！故 <span class="math">\mathbf{d}=\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)}</span> 必为可行方向（且最大可行步长天然至少为 <span class="math">1</span>）。<br>
+          ② <strong>下降性：</strong>已知 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}\mathbf{d}&lt;0</span>，由方向导数意义（一阶 Taylor 展开 <span class="math">f(\mathbf{x}^{(k-1)}+\lambda\mathbf{d})=f(\mathbf{x}^{(k-1)})+\lambda\boldsymbol{\nabla}f(\mathbf{x}^{(k-1)})^{\mathsf T}\mathbf{d}+o(\lambda)</span>），必存在足够小的 <span class="math">\tilde{\lambda}\in(0,1]</span> 使 <span class="math">f(\mathbf{x}^{(k-1)}+\tilde{\lambda}\mathbf{d})&lt;f(\mathbf{x}^{(k-1)})</span>。<br>
+          ③ <strong>严格下降：</strong>因为 <span class="math">\mathbf{x}^{(k)}</span> 是 <span class="math">\lambda\in[0,1]</span> 上的精确极小点，故 <span class="math">f(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k-1)}+\tilde{\lambda}\mathbf{d})&lt;f(\mathbf{x}^{(k-1)})</span>！（证毕）
+        </li>
+      </ol>
+    </details>
+  </div>
+
+  <p><strong>定理 9.5（F-W 全局收敛性，PDF P36，可暂缓证明）：</strong>设 <span class="math">f(\mathbf{x})</span> 连续可微且 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{y}</span> 在 <span class="math">S</span> 上恒有下界，则 F-W 法或在有限步到达 K-T 点，或产生无穷点列 <span class="math">\{\mathbf{x}^{(k)}\}</span> 且其<strong>任意极限点都是 K-T 点</strong>（这一点克服了原始 Zoutendijk 不一定收敛到 K-T 点的缺陷！）。</p>
+
+  <h3>5.2 考场必背对比：Zoutendijk 法 vs. Frank–Wolfe 法异同（直击 2023 下第一题！）</h3>
+  <div class="table-wrap"><table class="fd-table">
+    <thead><tr><th>比较维度</th><th>Zoutendijk 可行方向法</th><th>Frank–Wolfe 方法（条件梯度法）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>共同点</strong></td><td colspan="2">① 均适用于线性约束非线性规划 (NLP3)；② 均从可行点出发，每步通过求解一个<strong>线性规划子问题</strong>确定可行下降方向，再做一维搜索保持迭代点始终可行；③ 停止条件均对应到达原问题的 <strong>K-T 点</strong>。</td></tr>
+      <tr><td><strong>方向 LP 的构造</strong></td><td>在当前点拆分起作用约束 <span class="math">A_1</span>，以方向 <span class="math">\mathbf{d}</span> 为变量，须额外加<strong>盒约束 <span class="math">-1\le d_j\le 1</span></strong> 防止无界</td><td><strong>不拆分起作用约束</strong>，直接在整个原可行域 <span class="math">S</span> 上极小化线性化目标 <span class="math">\boldsymbol{\nabla}f^{\mathsf T}\mathbf{x}</span> 得顶点 <span class="math">\mathbf{y}</span>，取 <span class="math">\mathbf{d}=\mathbf{y}-\mathbf{x}</span></td></tr>
+      <tr><td><strong>步长上限计算</strong></td><td>必须由不起作用约束 <span class="math">A_2</span> 专门计算步长上限 <span class="math">\lambda_{\max}</span>（式 9.4），再在 <span class="math">[0,\lambda_{\max}]</span> 搜步长</td><td><strong>无需计算 <span class="math">\lambda_{\max}</span></strong>！由凸集性质，连线段上 <span class="math">\lambda\in[0,1]</span> 自动全部可行</td></tr>
+      <tr><td><strong>收敛性特点</strong></td><td>有限步停必为 K-T 点；无限迭代时映射 <span class="math">D</span> 不闭，可能不收敛到 K-T 点（需 Topkis–Veinott 修正）</td><td>全局收敛性好（任意极限点必为 K-T 点）；但当最优点落在约束边界内部而非顶点时，后期常出现<strong>锯齿慢收敛</strong></td></tr>
+      <tr><td><strong>可行域有界要求</strong></td><td>可行域可无界（盒约束保证了 LP1 必有有限解）</td><td>要求线性化目标在 <span class="math">S</span> 上有下界（通常要求可行域 <span class="math">S</span> 有界）</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="summary-quiz">
+  <h2><small>§6 · 习题指引、勘误与自测</small>课后习题 2 验算指引、课件勘误与互动自测</h2>
+
+  <div class="example-box">
+    <div class="box-title"><span>课件课后习题 2（三变量 Zoutendijk 练手题与自查里程碑）</span><span class="badge src">PDF 第 37 页</span></div>
+    <p><strong>题目：</strong>用 Zoutendijk 法从 <span class="math">\mathbf{x}^{(1)}=(0,0,0)^{\mathsf T}</span> 求解 <span class="math">\min\ f(\mathbf{x})=x_1^2+2x_2^2+3x_3^2+x_1x_2-2x_1x_3+x_2x_3-4x_1-6x_2</span>，满足 <span class="math">x_1+2x_2+x_3\le 4,\ x_1,x_2,x_3\ge 0</span>。</p>
+    <details>
+      <summary>展开关键检查点（建议自己先动手算第 1 步再核对！）</summary>
+      <ul>
+        <li><strong>先标准化不等式（<span class="math">A\mathbf{x}\ge\mathbf{b}</span>）：</strong>第 1 条改写为 <span class="math">-x_1-2x_2-x_3\ge -4</span>，加上 <span class="math">x_1,x_2,x_3\ge 0</span>。</li>
+        <li><strong>凸性预检：</strong>Hessian 矩阵 <span class="math">H=\begin{bmatrix}2&amp;1&amp;-2\\1&amp;4&amp;1\\-2&amp;1&amp;6\end{bmatrix}</span> 的三个顺序主子式分别为 <span class="math">2&gt;0,\ 7&gt;0,\ 20&gt;0</span>，严格正定！</li>
+        <li><strong>无约束驻点检验：</strong><span class="math">\boldsymbol{\nabla}f=\mathbf{0}\implies \mathbf{x}_{\text{unc}}=\bigl(\frac{11}{5},\frac{4}{5},\frac{3}{5}\bigr)^{\mathsf T}</span>，代入第 1 条约束得 <span class="math">x_1+2x_2+x_3=\frac{22}{5}=4.4&gt;4</span>（落在墙外，所以真最优解必贴在平面 <span class="math">x_1+2x_2+x_3=4</span> 上！）。</li>
+        <li><strong>第 1 步核对：</strong>在 <span class="math">\mathbf{x}^{(1)}=(0,0,0)^{\mathsf T}</span> 处 <span class="math">\boldsymbol{\nabla}f=(-4,-6,0)^{\mathsf T}</span>，起作用约束为 <span class="math">x_1,x_2,x_3\ge 0</span>，故 (LP1) 最优方向可取 <span class="math">\mathbf{d}^{(1)}=(1,1,0)^{\mathsf T}</span>（因 <span class="math">d_3</span> 系数为 0，<span class="math">d_3\in[0,1]</span> 均可，取 <span class="math">0</span> 最简），算得 <span class="math">\lambda_{\max}=\frac{4}{3}</span>，一维搜索 <span class="math">\phi(\lambda)=4\lambda^2-10\lambda\implies \lambda_1=\frac{5}{4}&lt;\frac{4}{3}\implies \mathbf{x}^{(2)}=(\frac{5}{4},\frac{5}{4},0)^{\mathsf T}</span>！</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="errata-box">
+    <b>本章原课件细节勘误汇总（PDF 第 4、16、29、33、35 页）</b>
+    <ul>
+      <li><strong>P4：</strong><span class="math">A</span> 为 <span class="math">m\times n</span> 矩阵，右端向量 <span class="math">\mathbf{b}</span> 应为 <strong><span class="math">m</span> 维</strong>列向量（原片笔误作 n 维）。</li>
+      <li><strong>P16、P33：</strong>Zoutendijk 与 F-W 数值停止条件应加绝对值 <span class="math">|\boldsymbol{\nabla}f^{\mathsf T}\mathbf{d}|\le\varepsilon</span>（原片漏绝对值）。</li>
+      <li><strong>P3、P29：</strong>算法人名为 <strong>Topkis–Veinott</strong>（标题误印 Topkio）；P29 约束索引应为 <span class="math">i=1,\dots,m</span>（误印 <span class="math">1,\dots,n</span>）。</li>
+      <li><strong>P35 定理 9.4 第 1 条：</strong><span class="math">\mathbf{y}^{(k-1)}-\mathbf{x}^{(k-1)}</span> 是在当前点 <strong><span class="math">\mathbf{x}^{(k-1)}</span></strong> 处的可行下降方向（原片误印作点 <span class="math">y^{(k-1)}</span> 处）。</li>
+    </ul>
+  </div>
+
+  <div class="quiz">
+    <h4>自测 1：为什么要给 Zoutendijk 的 LP1 加盒约束 <span class="math">|d_j|\le 1</span>？</h4>
+    <p>求解方向子问题 (LP1) 时，为什么不能只写 <span class="math">\min\ \boldsymbol{\nabla}f^{\mathsf T}\mathbf{d},\ \text{s.t.}\ A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0}</span>？</p>
+    <button type="button" data-feedback="正确！如果存在可行下降方向 d 使 ∇fᵀd < 0，那么把 d 乘以任意大正数 t 仍然满足齐次约束 A₁(td)≥0、E(td)=0，目标值 t(∇fᵀd)→−∞ 无界，根本求不出有限解！加 |dⱼ|≤1 锁住长度且保持线性。">A. 避免存在下降方向时把 d 无限拉长导致目标趋于 −∞ 无界</button>
+    <button type="button" data-feedback="不对哦，d 只是搜索方向，真正控制步长不撞墙的是步骤 5 的 λ_max 而不是 |dⱼ|≤1。">B. 为了保证一步走完 x+d 一定不会撞上不起作用约束</button>
+    <p class="feedback"></p>
+  </div>
+
+  <div class="quiz">
+    <h4>自测 2：步长上限 <span class="math">\lambda_{\max}</span> 的决定者</h4>
+    <p>在 Zoutendijk 算法中，沿着可行方向 <span class="math">\mathbf{d}^{(k)}</span> 移动时，哪一类约束真正决定了步长上限 <span class="math">\lambda_{\max}</span>？</p>
+    <button type="button" data-feedback="不对，起作用约束已经满足 A₁d≥0，所以沿 d 走多远都不会违背起作用约束！">A. 当前起作用约束 A₁x = b₁</button>
+    <button type="button" data-feedback="正确！等式约束与起作用不等式均自动满足；只有不起作用约束中满足 d̂ᵢ = (A₂d)ᵢ < 0（正在逼近的墙）才会截断步长，λ_max = min{b̂ᵢ/d̂ᵢ | d̂ᵢ < 0}。">B. 不起作用约束中满足 (A₂d)ᵢ &lt; 0 的那些约束</button>
+    <button type="button" data-feedback="不对，等式约束满足 Ed=0，沿 d 走任意远都始终停在超平面 Ex=e 上。">C. 等式约束 Ex = e</button>
+    <p class="feedback"></p>
+  </div>
+
+  <div class="quiz">
+    <h4>自测 3：Frank–Wolfe 步长区间为什么永远是 <span class="math">[0,1]</span>？</h4>
+    <p>为什么 Frank–Wolfe 方法不需要像 Zoutendijk 那样专门算 <span class="math">\lambda_{\max}</span>？</p>
+    <button type="button" data-feedback="正确！线性约束构成的可行域 S 是凸集，当前点 x⁽ᵏ⁻¹⁾ 与 LP 最优顶点 y⁽ᵏ⁻¹⁾ 都在 S 内，因此它们之间的整条连线段 x⁽ᵏ⁻¹⁾ + λ(y⁽ᵏ⁻¹⁾−x⁽ᵏ⁻¹⁾) (0≤λ≤1) 全部自然落在 S 内！">A. 因为线性可行域 S 是凸集，两可行点之间的凸组合（0 ≤ λ ≤ 1）自动保持可行</button>
+    <button type="button" data-feedback="不对，F-W 的目标函数 f(x) 依然可以是任意光滑非线性函数，只是求解方向时做了线性近似。">B. 因为 Frank–Wolfe 只用来求解目标函数也是线性的问题</button>
+    <p class="feedback"></p>
+  </div>
+
+  <div class="quiz">
+    <h4>自测 4：K-T 点判据</h4>
+    <p>在 Zoutendijk 法中，若某可行点 <span class="math">\mathbf{x}^{(k)}</span> 处解得 (LP1) 的最优目标值为 <span class="math">0</span>，以下判断哪项最严谨？</p>
+    <button type="button" data-feedback="不完全严谨！定理 9.2 只保证它是 K-T 点；只有在补充验证原问题为凸规划（或二阶充分条件）后，才能断言它是全局最优解！">A. x⁽ᵏ⁾ 必是原非线性规划的全局最优解</button>
+    <button type="button" data-feedback="正确！由定理 9.2，LP1 最优值为 0 充要等价于 x⁽ᵏ⁾ 为 K-T 点；若再验证 f 为凸函数（因约束已线性），即可由凸规划充分性进一步断定其为全局最优解。">B. x⁽ᵏ⁾ 必是原问题的 K-T 点；若目标 f 还是凸函数，则必为全局最优解</button>
+    <p class="feedback"></p>
+  </div>
+
+  <p class="source">页码以 PDF 从封面起计数为准。<span class="source-local">原课件：可行方向法（工优）<small>（本地参考资料）</small></span></p>
+  <nav class="bottom-nav" aria-label="课程导航">
+    <a href="chapter09.html">← 上一章：罚函数法（外点/内点/乘子法）</a>
+    <a href="../index.html">课程目录</a>
+    <a href="#start">回到本章开头 ↑</a>
+  </nav>
+</section>
+
+</main>
+</div>
+<script defer src="../../../portal/ai-tutor.js"></script></body>
+</html>

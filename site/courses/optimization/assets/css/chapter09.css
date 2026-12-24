@@ -1,0 +1,250 @@
+/* Chapter 09: Penalty & Barrier Methods (chapter09.css) */
+body.penalty-chapter {
+  font-family: Cambria, Georgia, "Microsoft YaHei", "PingFang SC", serif;
+}
+
+.penalty-chapter .formula {
+  padding: 29px 12px 10px;
+}
+
+.penalty-chapter .katex-display > .katex {
+  min-width: max-content;
+}
+
+.penalty-chapter main,
+.penalty-chapter section,
+.penalty-chapter details,
+.penalty-chapter figure {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.penalty-chapter .table-wrap {
+  position: relative;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 18px 0;
+}
+
+.penalty-chapter table.pen-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 15px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.penalty-chapter table.pen-table th,
+.penalty-chapter table.pen-table td {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.penalty-chapter table.pen-table thead th {
+  background: var(--soft);
+  font-weight: 600;
+}
+
+.penalty-chapter .theorem-box,
+.penalty-chapter .example-box,
+.penalty-chapter .errata-box {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin: 22px 0;
+}
+
+.penalty-chapter .theorem-box {
+  border-left: 4px solid var(--accent);
+}
+
+.penalty-chapter .example-box {
+  border-left: 4px solid var(--warm);
+}
+
+.penalty-chapter .errata-box {
+  border-left: 4px solid #b45309;
+  background: color-mix(in srgb, var(--soft) 55%, var(--paper));
+}
+
+.penalty-chapter .box-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.penalty-chapter .step-list {
+  padding-left: 20px;
+  margin: 10px 0;
+}
+
+.penalty-chapter .step-list > li {
+  margin: 10px 0;
+}
+
+/* Interactive Penalty / Barrier Lab */
+.pen-lab {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin: 24px 0;
+}
+
+.pen-lab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pen-lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pen-tab {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  font: 600 13.5px/1.4 Cambria, Georgia, "Microsoft YaHei", sans-serif;
+  padding: 7px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pen-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.pen-lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.pen-canvas-wrap {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  overflow: hidden;
+}
+
+.pen-canvas-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pen-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pen-slider-box {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+
+.pen-slider-box label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.pen-slider-box input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.pen-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pen-metric {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+
+.pen-metric span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pen-metric strong {
+  display: block;
+  font-size: 15px;
+  margin-top: 2px;
+  color: var(--ink);
+  font-family: Cambria, Georgia, serif;
+}
+
+.pen-metric.warn strong {
+  color: var(--warm);
+}
+
+.pen-explain {
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 11px 13px;
+  border-radius: 8px;
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+}
+
+.pen-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.pen-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+@media (max-width: 860px) {
+  .pen-lab-grid {
+    grid-template-columns: 1fr;
+  }
+  .penalty-chapter .theorem-box,
+  .penalty-chapter .example-box,
+  .penalty-chapter .errata-box {
+    padding: 14px 15px;
+  }
+}

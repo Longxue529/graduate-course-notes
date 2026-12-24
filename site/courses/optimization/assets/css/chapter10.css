@@ -1,0 +1,233 @@
+/* Chapter 10: Feasible Direction Methods (chapter10.css) */
+body.fd-chapter {
+  font-family: Cambria, Georgia, "Microsoft YaHei", "PingFang SC", serif;
+}
+
+.fd-chapter .formula {
+  padding: 29px 12px 10px;
+}
+
+.fd-chapter .katex-display > .katex {
+  min-width: max-content;
+}
+
+.fd-chapter main,
+.fd-chapter section,
+.fd-chapter details,
+.fd-chapter figure {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fd-chapter .table-wrap {
+  position: relative;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 18px 0;
+}
+
+.fd-chapter table.fd-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 15px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.fd-chapter table.fd-table th,
+.fd-chapter table.fd-table td {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.fd-chapter table.fd-table thead th {
+  background: var(--soft);
+  font-weight: 600;
+}
+
+.fd-chapter .theorem-box,
+.fd-chapter .example-box,
+.fd-chapter .errata-box {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin: 22px 0;
+}
+
+.fd-chapter .theorem-box {
+  border-left: 4px solid var(--accent);
+}
+
+.fd-chapter .example-box {
+  border-left: 4px solid var(--warm);
+}
+
+.fd-chapter .errata-box {
+  border-left: 4px solid #b45309;
+  background: color-mix(in srgb, var(--soft) 55%, var(--paper));
+}
+
+.fd-chapter .box-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.fd-chapter .step-list {
+  padding-left: 20px;
+  margin: 10px 0;
+}
+
+.fd-chapter .step-list > li {
+  margin: 10px 0;
+}
+
+/* Interactive Zoutendijk vs Frank-Wolfe Lab */
+.fd-lab {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin: 24px 0;
+}
+
+.fd-lab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.fd-tabs,
+.fd-step-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fd-tab,
+.fd-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  font: 600 13.5px/1.4 Cambria, Georgia, "Microsoft YaHei", sans-serif;
+  padding: 7px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.fd-tab.active,
+.fd-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.fd-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fd-lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(250px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.fd-svg-wrap {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.fd-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.fd-info {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.fd-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fd-metric {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+
+.fd-metric span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.fd-metric strong {
+  display: block;
+  font-size: 14.5px;
+  margin-top: 2px;
+  color: var(--ink);
+  font-family: Cambria, Georgia, serif;
+}
+
+.fd-note {
+  font-size: 14px;
+  line-height: 1.66;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+}
+
+.fd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.fd-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+@media (max-width: 860px) {
+  .fd-lab-grid {
+    grid-template-columns: 1fr;
+  }
+  .fd-chapter .theorem-box,
+  .fd-chapter .example-box,
+  .fd-chapter .errata-box {
+    padding: 14px 15px;
+  }
+}
