@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>去重母题库 · 2012—2025 十八套真题按知识点分类 | 工程优化方法</title>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/textbook.css">
+  <link rel="stylesheet" href="../assets/css/chapter-methods.css">
+  <link rel="stylesheet" href="../assets/css/review-suite.css">
+  <script defer src="../assets/vendor/katex.min.js"></script>
+  <script defer src="../assets/js/textbook.js"></script>
+  <script defer src="../assets/js/review-suite.js"></script>
+<link rel="stylesheet" href="../../../portal/reader.css"><link rel="stylesheet" href="../../../portal/ai-tutor.css"></head>
+<body class="review-page"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header>
+  <div><strong>工程优化方法</strong><span>去重母题库 · 18 套真题（2012—2025）按知识点精编</span></div>
+  <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
+</header>
+<div class="layout">
+<aside>
+  <div class="label">去重母题库目录</div>
+  <nav aria-label="母题库分类导航">
+    <a href="#bank-intro">母题库说明与筛选</a>
+    <a href="#m-unconstrained">一、无约束算法（DFP/FR/牛顿）</a>
+    <a href="#m-lp">二、线性规划与对偶计算</a>
+    <a href="#m-kt">三、K-T 与 F-J 条件</a>
+    <a href="#m-penalty">四、内外点罚函数法</a>
+    <a href="#m-feasible">五、可行方向法（Zoutendijk/F-W）</a>
+    <a href="#m-modeling">六、实际问题建模</a>
+    <a href="#m-oned">七、一维搜索（简答/经典题）</a>
+    <a href="#m-proof-map">八、证明题母题索引</a>
+  </nav>
+  <p><a href="review-01-summary.html">← 返回期末总复习主站</a></p>
+  <p><a href="review-02-proofs.html">→ 进入独立证明题专栏</a></p>
+  <p><a href="../index.html">← 返回课程目录</a></p>
+</aside>
+<main>
+
+<section id="bank-intro">
+  <div class="eyebrow">Deduplicated Question Bank · 2012—2025 十八套真题</div>
+  <h1>《工程优化方法》去重母题库</h1>
+  <p class="lead">本页把 2012.1—2025.1 共 <strong>18 套独立真题</strong>（剔除 7 页重复扫描副本）全部拆解、合并同源原题与微调变式，按 <strong>8 大知识点模块</strong>凝练为 <strong>36 道高含金量母题</strong>。2025 年 1 月最新卷中 8 道大题有 6 道直接回流自 2012—2019 老题库——把本页常青母题与近五年新题刷透，考场命中率极高。</p>
+
+  <div class="review-hero">
+    <strong>刷题使用建议（按“原题重现次数 + 近五年趋势”优先排序）</strong>
+    <p>优先点选下方<strong>“多次原题重现（≥2 次）”</strong>与<strong>“2025.1 最新卷回流”</strong>标签，先把高频母题亲手算一遍，再展开每道题的“变式对照与核对答案”检查数值与踩坑点。</p>
+    <div class="review-hero-actions">
+      <button type="button" class="btn-link primary" id="collapse-all-proofs">折叠全部参考答案（刷题模式）</button>
+      <button type="button" class="btn-link" id="expand-all-proofs">展开全部答案与变式</button>
+      <a class="btn-link" href="review-01-summary.html">← 期末总复习主站</a>
+      <a class="btn-link" href="review-02-proofs.html">证明题专栏（22 题）→</a>
+    </div>
+  </div>
+
+  <div class="progress-panel">
+    <div class="progress-head">
+      <strong>母题刷题打卡进度（自动保存）</strong>
+      <div>
+        <span id="mastery-count">已打卡 0 / 32 项（0%）</span>
+        <button id="reset-mastery" type="button" style="margin-left:10px;font-size:12.5px;padding:3px 9px">清空本页打卡</button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="mastery-fill"></div></div>
+  </div>
+
+  <div class="filter-bar" data-filter-group="bank">
+    <button type="button" class="chip active" data-tag="all">全部母题</button>
+    <button type="button" class="chip" data-tag="repeat">多次原题重现（≥2 次）</button>
+    <button type="button" class="chip" data-tag="y2025">2025.1 最新卷</button>
+    <button type="button" class="chip" data-tag="recent">近五年（2021–2025）</button>
+    <button type="button" class="chip" data-tag="official">含 12–14 官方解</button>
+    <input type="search" placeholder="搜索母题（如：DFP、两阶段、倒数障碍、反推偏导、Zoutendijk）" aria-label="搜索母题">
+    <span class="caption" id="filter-count-bank">当前显示 32 / 32 项</span>
+  </div>
+</section>
+
+<section id="m-unconstrained">
+  <h2><small>模块一 · 18/18 卷必考（15–25 分）</small>无约束优化算法母题（DFP / FR / 阻尼牛顿 / 反推方向）</h2>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat y2025 recent official">
+    <div class="card-head">
+      <h3>Q01 · 二元二次经典母题（DFP / FR / 牛顿 / 最速下降）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb01">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">3 次原题重现</span>
+      <span class="badge hot">2025.1 四（15 分）</span>
+      <span class="badge src">2013.1 四 · 2017.1 统三(2) · 2025.1 四</span>
+    </div>
+    <p><strong>母题题面：</strong>利用 DFP 方法（或 FR / 阻尼牛顿法）求解 <span class="math">\min\ f(\mathbf{x})=x_1^2-2x_1x_2+2x_2^2-4x_1</span> 的极小点，初点 <span class="math">\mathbf{x}^{(1)}=(0,0)^{\mathsf T}</span>，<span class="math">H_1=\mathrm{I}_2</span>，停止精度 <span class="math">\varepsilon=10^{-8}</span>。</p>
+    <details>
+      <summary>展开变式对照与核对答案</summary>
+      <ul>
+        <li><strong>历年变式</strong>：`2013.1 四` 取初点 <span class="math">(1,1)^{\mathsf T}</span> 用四法同解；`2017.1 统三(2)` 与 `2025.1 四` 均取初点 <span class="math">(0,0)^{\mathsf T}</span>。</li>
+        <li><strong>标准核对</strong>：<span class="math">A=\begin{bmatrix}2&-2\\-2&4\end{bmatrix}\succ 0</span>，<span class="math">\mathbf{b}=(-4,0)^{\mathsf T}</span>；唯一全局极小点 <strong><span class="math">\mathbf{x}^*=(4,2)^{\mathsf T}</span></strong>，最优值 <strong><span class="math">f^*=-8</span></strong>。DFP 从 <span class="math">(0,0)^{\mathsf T}</span> 出发两步精确到达：<span class="math">\mathbf{g}_1=(-4,0)^{\mathsf T}\Rightarrow \mathbf{d}_1=(4,0)^{\mathsf T},\ \alpha_1=\tfrac{1}{2}\Rightarrow \mathbf{x}^{(2)}=(2,0)^{\mathsf T}</span>，第二步直达 <span class="math">(4,2)^{\mathsf T}</span>。</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat y2025 recent official">
+    <div class="card-head">
+      <h3>Q02 · 三元对称二次母题（FR 共轭梯度 / DFP / 牛顿）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb02">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次原题一字不差</span>
+      <span class="badge hot">2025.1 五（10 分）</span>
+      <span class="badge src">2014 四 · 2025.1 五</span>
+    </div>
+    <p><strong>母题题面：</strong>利用 FR 共轭梯度法求解 <span class="math">\min\ f(\mathbf{x})=(x_1-x_2+x_3)^2+(-x_1+x_2+x_3)^2+(x_1+x_2-x_3)^2</span>，初始点 <span class="math">\mathbf{x}^{(1)}=\bigl(\tfrac{1}{2},1,\tfrac{1}{2}\bigr)^{\mathsf T}</span>。</p>
+    <details>
+      <summary>展开变式对照与核对答案</summary>
+      <ul>
+        <li><strong>标准核对（含 2014 官方解）</strong>：化为标准二次型 <span class="math">A=\begin{bmatrix}6&-2&-2\\-2&6&-2\\-2&-2&6\end{bmatrix}\succ 0</span>，<span class="math">\mathbf{b}=\mathbf{0}</span>。初梯度 <span class="math">\mathbf{g}_1=(0,4,0)^{\mathsf T}</span>，第一步沿 <span class="math">\mathbf{d}_1=(0,-4,0)^{\mathsf T}</span> 算得 <span class="math">\alpha_1=\tfrac{1}{6}\Rightarrow \mathbf{x}^{(2)}=\bigl(\tfrac{1}{2},\tfrac{1}{3},\tfrac{1}{2}\bigr)^{\mathsf T}</span>；第二步即归零到达最优解 <strong><span class="math">\mathbf{x}^*=(0,0,0)^{\mathsf T}</span></strong>，<span class="math">f^*=0</span>（因对称性只需 2 步！）。</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q03 · 高频坑题：精确线搜索反推缺失偏导 + 求下一步 FR / DFP 方向</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb03">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">4 次同套路重现</span>
+      <span class="badge key">近五年高频</span>
+      <span class="badge src">2016.1 二(2) · 2018.1 三 · 2021.1 三(2) · 2023.6 四(2)</span>
+    </div>
+    <p><strong>母题代表 A（FR 型，2021.1 三(2)）：</strong>用 FR 法，<span class="math">\mathbf{x}\in\mathbb{R}^4</span>，初方向 <span class="math">\mathbf{d}^{(1)}=(1,-1,1,1)^{\mathsf T}</span>，沿 <span class="math">\mathbf{d}^{(1)}</span> 精确一维搜索得 <span class="math">\mathbf{x}^{(2)}</span>，已知 <span class="math">\partial f(\mathbf{x}^{(2)})/\partial x_1=2,\ \partial f/\partial x_2=2,\ \partial f/\partial x_3=-1</span>，求 <span class="math">\mathbf{d}^{(2)}</span>。<br>
+    <strong>母题代表 B（DFP 型，2023.6 四(2)）：</strong><span class="math">H_0=\mathrm{I}_2</span>，<span class="math">\mathbf{x}^{(0)}=(0,0)^{\mathsf T}</span>，<span class="math">\mathbf{d}^{(0)}=(-1,1)^{\mathsf T}</span>，精确搜索得 <span class="math">\mathbf{x}^{(1)}=(-1,1)^{\mathsf T}</span>，已知 <span class="math">\partial f(\mathbf{x}^{(1)})/\partial x_1=-1</span>，求 <span class="math">\mathbf{d}^{(1)}</span>。</p>
+    <details>
+      <summary>展开破题两步杀与核对答案</summary>
+      <ol class="step-list">
+        <li><strong>关键两隐藏等式</strong>：① 首步默认负梯度初始化 <span class="math">\mathbf{d}^{(0)}=-\mathbf{g}_0\Rightarrow \mathbf{g}_0=-\mathbf{d}^{(0)}</span>；② 精确一维搜索正交性 <span class="math">\mathbf{g}_1^{\mathsf T}\mathbf{d}^{(0)}=0</span>，直接解出缺少的那个偏导数分量！</li>
+        <li><strong>代表 A 答案</strong>：<span class="math">\mathbf{g}_1=(-1,1,-1,-1)^{\mathsf T}</span>；由 <span class="math">2(1)+2(-1)+(-1)(1)+g_{2,4}(1)=0\Rightarrow g_{2,4}=1</span>，故 <span class="math">\mathbf{g}_2=(2,2,-1,1)^{\mathsf T}</span>，<span class="math">\beta_1=\tfrac{\|\mathbf{g}_2\|^2}{\|\mathbf{g}_1\|^2}=\tfrac{10}{4}=\tfrac{5}{2}</span>，<span class="math">\mathbf{d}^{(2)}=-\mathbf{g}_2+\tfrac{5}{2}\mathbf{d}^{(1)}=\bigl(\tfrac{1}{2},-\tfrac{9}{2},\tfrac{7}{2},\tfrac{3}{2}\bigr)^{\mathsf T}</span>。</li>
+        <li><strong>代表 B 答案</strong>：<span class="math">\mathbf{g}_0=(1,-1)^{\mathsf T}</span>；由 <span class="math">(-1)(-1)+g_{1,2}(1)=0\Rightarrow g_{1,2}=-1</span>，故 <span class="math">\mathbf{g}_1=(-1,-1)^{\mathsf T}</span>，<span class="math">\mathbf{s}_0=(-1,1)^{\mathsf T}</span>，<span class="math">\mathbf{y}_0=(-2,0)^{\mathsf T}</span>；代入 DFP 公式得 <span class="math">H_1=\begin{bmatrix}\tfrac{1}{2}&-\tfrac{1}{2}\\-\tfrac{1}{2}&\tfrac{3}{2}\end{bmatrix}</span>，<span class="math">\mathbf{d}^{(1)}=-H_1\mathbf{g}_1=(0,1)^{\mathsf T}</span>。</li>
+      </ol>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q04 · 阻尼牛顿 + FR + DFP 三法同题大计算（近年 15–20 分标配）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb04">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">4 套同型联考</span>
+      <span class="badge key">2023.1 二 · 2024.1 三</span>
+      <span class="badge src">2018.7 三 · 2019.12 三 · 2023.1 二 · 2024.1 三</span>
+    </div>
+    <p><strong>近年两道标杆原题（必练）：</strong><br>
+    ① `2023.1 二`：<span class="math">f(\mathbf{x})=2x_1^2+x_2^2-2x_1x_2-4x_2+3</span>，初点 <span class="math">(1,1)^{\mathsf T}</span>，三法求解；<br>
+    ② `2024.1 三`：<span class="math">f(\mathbf{x})=x_1^2+2x_2^2-2x_1x_2+2x_2+2</span>，初点 <span class="math">(0,0)^{\mathsf T}</span>，三法求解；<br>
+    ③ `2018.7 三 / 2019.12 三`（重现 2 次）：<span class="math">f(\mathbf{x})=2x_1^2+2x_1x_2+x_2^2+x_1-x_2</span>，初点 <span class="math">(0,0)^{\mathsf T}</span>。</p>
+    <details>
+      <summary>展开三题精确最优解核对</summary>
+      <ul>
+        <li>① `2023.1 二`：<span class="math">A=\begin{bmatrix}4&-2\\-2&2\end{bmatrix},\ \mathbf{b}=(0,-4)^{\mathsf T}\implies \mathbf{x}^*=(2,4)^{\mathsf T},\ f^*=-5</span>。</li>
+        <li>② `2024.1 三`：<span class="math">A=\begin{bmatrix}2&-2\\-2&4\end{bmatrix},\ \mathbf{b}=(0,2)^{\mathsf T}\implies \mathbf{x}^*=(-1,-1)^{\mathsf T},\ f^*=1</span>。</li>
+        <li>③ `2018.7 / 2019.12`：<span class="math">A=\begin{bmatrix}4&2\\2&2\end{bmatrix},\ \mathbf{b}=(1,-1)^{\mathsf T}\implies \mathbf{x}^*=(-1,\tfrac{3}{2})^{\mathsf T},\ f^*=-\tfrac{5}{4}</span>（注：`2018.1 四` 是同一矩阵与 <span class="math">\mathbf{b}</span> 的矩阵写法！）。</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat y2025 recent official">
+    <div class="card-head">
+      <h3>Q05 · 三元二次函数判凸 + 写牛顿方向并证下降方向</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb05">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">3 次原题/同型</span>
+      <span class="badge hot">2025.1 二（10 分）</span>
+      <span class="badge src">2012.1 一 · 2019.12 二 · 2025.1 二</span>
+    </div>
+    <p><strong>母题题面（2012.1 一 = 2025.1 二）：</strong>设 <span class="math">f(x_1,x_2,x_3)=x_1^2+2x_2^2+x_3^2+x_1x_2-2x_3-7x_1+12</span>。(1) 证明该函数是凸函数；(2) 写出在 <span class="math">\mathbf{x}=(1,1,1)^{\mathsf T}</span> 处的牛顿方向，并证明该方向为下降方向。</p>
+    <details>
+      <summary>展开标准解（含 2012 官方解）</summary>
+      <p>(1) Hessian <span class="math">G=\begin{bmatrix}2&1&0\\1&4&0\\0&0&2\end{bmatrix}</span>，顺序主子式 <span class="math">\Delta_1=2&gt;0,\ \Delta_2=7&gt;0,\ \Delta_3=14&gt;0</span>，故 <span class="math">G\succ 0</span>，<span class="math">f</span> 为严格凸函数；<br>
+      (2) <span class="math">\mathbf{g}(1,1,1)=(-4,5,0)^{\mathsf T}</span>，解 <span class="math">G\mathbf{d}=-\mathbf{g}</span> 得牛顿方向 <strong><span class="math">\mathbf{d}=(3,-2,0)^{\mathsf T}</span></strong>；验证方向导数 <span class="math">\mathbf{g}^{\mathsf T}\mathbf{d}=(-4)(3)+5(-2)+0=-22&lt;0</span>，必为下降方向！</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat">
+    <div class="card-head">
+      <h3>Q06 · 非二次 Rosenbrock 变体（阻尼牛顿与 FR）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb06">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次原题重现</span>
+      <span class="badge src">2019.1 三 · 2019.7 三（20 分）</span>
+    </div>
+    <p><strong>母题题面：</strong>分别用阻尼牛顿法与 FR 法求 <span class="math">f(\mathbf{x})=(1-x_1)^2+2(x_2-x_1^2)^2</span>，初点 <span class="math">(0,0)^{\mathsf T}</span>，<span class="math">\varepsilon=0.1</span>。</p>
+    <details>
+      <summary>展开核对要点</summary>
+      <p>非二次函数 Hessian 随点变化：<span class="math">\boldsymbol{\nabla}f=(-2(1-x_1)-8x_1(x_2-x_1^2),\,4(x_2-x_1^2))^{\mathsf T}</span>，极小点为 <span class="math">\mathbf{x}^*=(1,1)^{\mathsf T},\ f^*=0</span>；在 <span class="math">(0,0)^{\mathsf T}</span> 处 <span class="math">\mathbf{g}_1=(-2,0)^{\mathsf T}</span>，<span class="math">G(0,0)=\begin{bmatrix}2&0\\0&4\end{bmatrix}</span>，牛顿方向 <span class="math">\mathbf{d}_1=(1,0)^{\mathsf T}</span>，注意沿该方向需用一维搜索找 <span class="math">\varphi(\lambda)=(1-\lambda)^2+2\lambda^4</span> 的极小步长而非直接取 <span class="math">\lambda=1</span>。</p>
+    </details>
+  </article>
+</section>
+
+<section id="m-lp">
+  <h2><small>模块二 · 18/18 卷压轴 20 分</small>线性规划母题（写对偶 / 大 M 法 / 两阶段法 / 最优基）</h2>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat y2025 recent">
+    <div class="card-head">
+      <h3>Q07 · LP 超级母题 A（写对偶 + 两阶段 / 大 M 法）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb07">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">4 次原题/同族重现</span>
+      <span class="badge hot">2025.1 六（20 分）</span>
+      <span class="badge src">2019.12 七/九 · 2025.1 六；同族：2016.1 十 · 2022.6 九</span>
+    </div>
+    <p><strong>版本 A（2019.12 七/九 = 2025.1 六）：</strong><span class="math">\min\ -2x_1-x_2</span>，<span class="math">\text{s.t.}\ x_1+x_2\ge 3,\ -x_1+x_2\ge 2,\ x_2\le 3,\ x_1,x_2\ge 0</span>。(1) 写对偶；(2) 用两阶段法（或大 M 法）求最优解与最优值。<br>
+    <strong>版本 B（2016.1 十 = 2022.6 九）：</strong><span class="math">\min\ -2x_1-x_2</span>，<span class="math">\text{s.t.}\ x_1+x_2\ge 2,\ x_1-x_2\ge 1,\ x_1\le 3,\ x_1,x_2\ge 0</span>。（注：2022.6 扫描原卷证实第二约束正是 <span class="math">x_1-x_2\ge 1</span>！）</p>
+    <details>
+      <summary>展开标准对偶与最优解核对</summary>
+      <ul>
+        <li><strong>版本 A（2025.1 六）</strong>：对偶为 <span class="math">\max\ 3y_1+2y_2+3y_3</span>，<span class="math">\text{s.t.}\ y_1-y_2\le -2,\ y_1+y_2+y_3\le -1,\ y_1,y_2\ge 0,\ y_3\le 0</span>。原问题可行域顶点为 <span class="math">(1,3)</span> 与 <span class="math">(\tfrac{1}{2},\tfrac{5}{2})</span> 及 <span class="math">(0,3)</span>，但需注意 <span class="math">-x_1+x_2\ge 2</span> 与 <span class="math">x_2\le 3\Rightarrow x_1\le x_2-2\le 1</span>，故最优解 <strong><span class="math">\mathbf{x}^*=(1,3)^{\mathsf T}</span></strong>，最优值 <strong><span class="math">z^*=-5</span></strong>；对偶最优解 <span class="math">\mathbf{y}^*=(0,2,-3)^{\mathsf T}</span>（检验 <span class="math">0+4-9=-5</span>！）。</li>
+        <li><strong>版本 B（2022.6 九）</strong>：最优解 <span class="math">\mathbf{x}^*=(3,2)^{\mathsf T}</span>，最优值 <span class="math">z^*=-8</span>。</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q08 · LP 超级母题 B（写对偶 + 大 M / 两阶段 + 最优基矩阵）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb08">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次完全一字不差</span>
+      <span class="badge key">2023.6 七/九（20 分）</span>
+      <span class="badge src">2018.1 六/九 · 2023.6 七/九</span>
+    </div>
+    <p><strong>母题题面：</strong><span class="math">\min\ 3x_1+5x_2</span>，<span class="math">\text{s.t.}\ x_1+x_2\le 4,\ 5x_1+3x_2\ge 8,\ x_1,x_2\ge 0</span>。1) 写对偶；2) 大 M 法 / 两阶段法求解；3) 写最优基矩阵。</p>
+    <details>
+      <summary>展开标准答案核对</summary>
+      <p>对偶：<span class="math">\max\ 4y_1+8y_2</span>，<span class="math">\text{s.t.}\ y_1+5y_2\le 3,\ y_1+3y_2\le 5,\ y_1\le 0,\ y_2\ge 0</span>。原最优解 <strong><span class="math">\mathbf{x}^*=\bigl(\tfrac{8}{5},0\bigr)^{\mathsf T}</span></strong>，最优值 <strong><span class="math">z^*=\tfrac{24}{5}</span></strong>；基变量为 <span class="math">(x_3,x_1)</span>（<span class="math">x_3</span> 为第一约束松弛变量），最优基矩阵 <span class="math">B=\begin{bmatrix}1&1\\0&5\end{bmatrix}</span>；对偶最优解 <span class="math">\mathbf{y}^*=\bigl(0,\tfrac{3}{5}\bigr)^{\mathsf T}</span>。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q09 · 四变量纯“≥”型 LP 母题（大 M / 对偶单纯形 + 对偶最优解）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb09">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次完全一字不差</span>
+      <span class="badge key">2021.1 八（20 分）</span>
+      <span class="badge src">2016.1 七 · 2021.1 八</span>
+    </div>
+    <p><strong>母题题面：</strong><span class="math">\min\ 12x_1+8x_2+16x_3+12x_4</span>，<span class="math">\text{s.t.}\ 2x_1+x_2+4x_3\ge 2,\ 2x_1+2x_2+4x_4\ge 3,\ x_1,x_2,x_3,x_4\ge 0</span>。求解并反求对偶最优解。</p>
+    <details>
+      <summary>展开标准答案核对</summary>
+      <p>目标系数全正且两约束均可乘 <span class="math">-1</span> 直接用对偶单纯形法（2016.1）或添人工变量用大 M 法（2021.1）。最优解 <strong><span class="math">\mathbf{x}^*=\bigl(0,\tfrac{3}{2},\tfrac{1}{8},0\bigr)^{\mathsf T}</span></strong>（或等价最优解 <span class="math">(1,0,0,\tfrac{1}{4})^{\mathsf T}</span> 等），最优值 <strong><span class="math">z^*=14</span></strong>；对偶最优解 <span class="math">\mathbf{y}^*=(4,2)^{\mathsf T}</span>（验 <span class="math">2\times 4+3\times 2=14</span>！）。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="recent">
+    <div class="card-head">
+      <h3>Q10 · 含非正变量 <span class="math">x_1\le 0</span> 替换的 LP 陷阱题（2023.1 十）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb10">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">2023.1 十（20 分）· 变量替换高频坑</span>
+      <span class="badge src">2023.1 八/十 · 2022.6 七</span>
+    </div>
+    <p><strong>母题题面：</strong><span class="math">\min\ -4x_1-6x_2+6x_3</span>，<span class="math">\text{s.t.}\ 2x_1-x_2+x_3\ge 1,\ x_1+2x_2-2x_3\le 2,\ -x_1\le 1,\ x_1\le 0,\ x_2,x_3\ge 0</span>。1) 用大 M 法求解；2) 求对偶最优解。</p>
+    <details>
+      <summary>展开标准化关键一步</summary>
+      <p>必须先令 <strong><span class="math">x_1'=-x_1\ge 0</span></strong> 代回原问题：<span class="math">\min\ 4x_1'-6x_2+6x_3</span>，<span class="math">\text{s.t.}\ -2x_1'-x_2+x_3\ge 1,\ -x_1'+2x_2-2x_3\le 2,\ x_1'\le 1,\ x_1',x_2,x_3\ge 0</span>；求完最优解后再把 <span class="math">x_1=-x_1'</span> 还原回去！</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat official">
+    <div class="card-head">
+      <h3>Q11 · 含等式与负右端混合约束 LP（2013.1 八/十 · 2014 七/九）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb11">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge src">含官方标准解析</span>
+      <span class="badge src">2013.1 八/十 · 2014 七/九 · 2019.1/7 六/八</span>
+    </div>
+    <p><strong>代表题（2014 七/九）：</strong><span class="math">\min\ 2x_1-x_2+x_3</span>，<span class="math">\text{s.t.}\ 3x_1+x_2+x_3+x_4=60,\ -x_1+2x_2-2x_3\ge -10,\ x_1+x_2-x_3\le 20,\ x\ge\mathbf{0}</span>。单表求解 + 写对偶 + 对偶求解。</p>
+    <details>
+      <summary>展开官方解析核对</summary>
+      <p>注意第二约束右端为 <span class="math">-10</span>，两边同乘 <span class="math">-1</span> 变为 <span class="math">x_1-2x_2+2x_3\le 10</span>（加松弛变量即获单位基，免人工变量！）。官方解：<span class="math">\mathbf{x}^*=(0,20,0,40)^{\mathsf T},\ f^*=-20</span>；对偶最优解 <span class="math">\mathbf{y}^*=(0,0,-1)^{\mathsf T}</span>（若按 <span class="math">y_3\ge 0</span> 反向定义则取正 1）。</p>
+    </details>
+  </article>
+</section>
+
+<section id="m-kt">
+  <h2><small>模块三 · 17/18 卷必考（近年 6/6 = 100%）</small>约束最优性条件母题（K-T 与 F-J 条件）</h2>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat y2025 recent">
+    <div class="card-head">
+      <h3>Q12 · K-T 常青母题 A（抛物线 + 直线约束，验点与最优性）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb12">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">3 次原题重现</span>
+      <span class="badge hot">2025.1 八（15 分）</span>
+      <span class="badge src">2016.1 五 · 2018.1 八 · 2025.1 八</span>
+    </div>
+    <p><strong>母题题面（2018.1 八 = 2025.1 八）：</strong><span class="math">\min\ (x_1-3)^2+(x_2-1)^2</span>，<span class="math">\text{s.t.}\ -x_1^2+x_2\ge 0,\ 2x_1+x_2-3=0</span>。(1) 写出 K-T 条件；(2) 验证 <span class="math">(1,1)^{\mathsf T}</span> 是否为 K-T 点？是否为最优解，并说明原因。</p>
+    <details>
+      <summary>展开标准解答核对</summary>
+      <p>在 <span class="math">(1,1)^{\mathsf T}</span> 处两条约束均取等号（均积极）。<span class="math">\boldsymbol{\nabla}f=(-4,0)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}g=(-2,1)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}h=(2,1)^{\mathsf T}</span>。列 <span class="math">\boldsymbol{\nabla}f-\lambda\boldsymbol{\nabla}g-\mu\boldsymbol{\nabla}h=\mathbf{0}</span> 解得 <strong><span class="math">\lambda=1\ge 0,\ \mu=-1</span></strong>（等式乘子无符号限制），故 <span class="math">(1,1)^{\mathsf T}</span> <strong>是 K-T 点</strong>！<br>
+      <strong>最优性理由</strong>：<span class="math">f</span> 凸（Hessian <span class="math">2\mathrm{I}_2\succ 0</span>）；不等式约束 <span class="math">g(\mathbf{x})=-x_1^2+x_2</span> 凹（Hessian <span class="math">\operatorname{diag}(-2,0)\preceq 0</span>）；等式 <span class="math">h</span> 线性。因此原问题是<strong>凸规划</strong>，K-T 条件是充分条件，故 <span class="math">(1,1)^{\mathsf T}</span> 必为<strong>全局最优解</strong>！</p>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent official">
+    <div class="card-head">
+      <h3>Q13 · K-T 常青母题 B（圆域 + 直线，验点 <span class="math">(2,1)^{\mathsf T}</span> 与最优性）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb13">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">3 次原题重现</span>
+      <span class="badge key">2023.1 三（10 分）</span>
+      <span class="badge src">2013.1 九 · 2017.1 统七 · 2023.1 三</span>
+    </div>
+    <p><strong>母题题面：</strong><span class="math">\min\ (x_1-3)^2+(x_2-2)^2</span>，<span class="math">\text{s.t.}\ x_1^2+x_2^2\le 5,\ x_1+2x_2=4,\ x_1,x_2\ge 0</span>。验证 <span class="math">(2,1)^{\mathsf T}</span> 是否为 K-T 点，并进一步判断是否为全局最优解。</p>
+    <details>
+      <summary>展开标准解答核对（含 2013 官方解）</summary>
+      <p>将圆约束改写为 <span class="math">g_1=5-x_1^2-x_2^2\ge 0</span>。在 <span class="math">(2,1)^{\mathsf T}</span> 处 <span class="math">g_1=0</span> 与 <span class="math">h=0</span> 积极，<span class="math">x_1,x_2&gt;0</span> 非积极（对应乘子为 0）。解梯度方程得 <strong><span class="math">\lambda_1=\tfrac{1}{3}\ge 0,\ \mu=-\tfrac{2}{3}</span></strong>（或按 <span class="math">h=4-x_1-2x_2</span> 得 <span class="math">+\tfrac{2}{3}</span>），故是 K-T 点；又 <span class="math">f</span> 凸、<span class="math">g_1</span> 凹、<span class="math">h</span> 线性，属于凸规划，故 <span class="math">(2,1)^{\mathsf T}</span> 必为全局最优解！（2017.1 另验 <span class="math">(3,1)^{\mathsf T}</span>：直接不满足 <span class="math">3^2+1^2\le 5</span>，非可行点，直接否定！）</p>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q14 · K-T 常青母题 C（直接求全部 K-T 点与最优解，2022.6 / 2024.1）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb14">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次原题重现</span>
+      <span class="badge key">2022.6 五 · 2024.1 四（12 分）</span>
+      <span class="badge src">2022.6 五 · 2024.1 四</span>
+    </div>
+    <p><strong>母题题面：</strong><span class="math">\min\ x_1^2+x_2</span>，<span class="math">\text{s.t.}\ x_1^2+x_2^2\le 9,\ x_1+x_2\le 1</span>（2024.1 写成 <span class="math">-x_1-x_2+1\ge 0</span>）。写出 K-T 条件并求最优解与最优值。</p>
+    <details>
+      <summary>展开分类求解核对</summary>
+      <p>改写 <span class="math">g_1=9-x_1^2-x_2^2\ge 0,\ g_2=1-x_1-x_2\ge 0</span>，梯度方程：<span class="math">2x_1+2\lambda_1 x_1+\lambda_2=0,\ 1+2\lambda_1 x_2+\lambda_2=0</span>。分类讨论 4 种积极组合，唯一满足全部可行性与 <span class="math">\lambda_1,\lambda_2\ge 0</span> 的 K-T 点为仅 <span class="math">g_1</span> 起作用情形：<strong><span class="math">\mathbf{x}^*=(0,-3)^{\mathsf T}</span></strong>（<span class="math">\lambda_1=\tfrac{1}{6},\ \lambda_2=0</span>），最优值 <strong><span class="math">f^*=-3</span></strong>！（本问题为凸规划，故全局最优！）</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="recent">
+    <div class="card-head">
+      <h3>Q15 · 尖点约束规范失效反例（是 F-J 点，但不是 K-T 点！）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb15">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2023.6 五（10 分）· 极易踩坑</span>
+      <span class="badge src">第 08 章 尖点反例</span>
+    </div>
+    <p><strong>母题题面：</strong><span class="math">\min\ -x_1</span>，<span class="math">\text{s.t.}\ x_2-(1-x_1)^3=0,\ -x_2-(1-x_1)^3=0</span>。(1) 求可行点；(2) 是否 F-J 点；(3) 是否 K-T 点，说明原因。</p>
+    <details>
+      <summary>展开标准解答核对</summary>
+      <p>(1) 两约束相加得 <span class="math">-2(1-x_1)^3=0\Rightarrow x_1=1,\ x_2=0</span>，唯一可行点 <strong><span class="math">(1,0)^{\mathsf T}</span></strong>；<br>
+      (2) 在 <span class="math">(1,0)^{\mathsf T}</span> 处 <span class="math">\boldsymbol{\nabla}f=(-1,0)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}h_1=(0,1)^{\mathsf T}</span>，<span class="math">\boldsymbol{\nabla}h_2=(0,-1)^{\mathsf T}</span>。取 <span class="math">\lambda_0=0,\ \mu_1=\mu_2=1</span> 满足 <span class="math">\lambda_0\boldsymbol{\nabla}f+\mu_1\boldsymbol{\nabla}h_1+\mu_2\boldsymbol{\nabla}h_2=\mathbf{0}</span> 且乘子不全零，故<strong>是 F-J 点</strong>；<br>
+      (3) 若取 <span class="math">\lambda_0=1</span>，第一分量方程 <span class="math">-1+0+0=0</span> 无解！故<strong>不是 K-T 点</strong>。原因：起作用约束梯度 <span class="math">(0,1)^{\mathsf T}</span> 与 <span class="math">(0,-1)^{\mathsf T}</span> <strong>线性相关</strong>（不满足约束规范 LICQ）。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat official">
+    <div class="card-head">
+      <h3>Q16 · K-T 其他高频母题（点到凸集距离 / 线性约束二次 K-T）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb16">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">多套重现</span>
+      <span class="badge src">2014 八 · 2018.7 四 · 2019.1/7/12 四 · 2014 十 · 2021.1 四</span>
+    </div>
+    <p><strong>两类经典速刷题：</strong><br>
+    ① `2014 八 = 2018.7 四`：<span class="math">\min\ -14x_1+x_1^2-6x_2+x_2^2-7</span>（2018.7 为等价 <span class="math">\max</span>），<span class="math">\text{s.t.}\ x_1+x_2\le 2,\ x_1+2x_2\le 3</span>，求 K-T 点及最优性；<br>
+    ② `2019.1/7 四`（2 次原题）：用最优性条件求 <span class="math">(0,0)^{\mathsf T}</span> 到凸集 <span class="math">\{x_1+x_2\ge 4,\ 2x_1+x_2\ge 5\}</span> 的最小距离（建模为 <span class="math">\min\ \tfrac{1}{2}(x_1^2+x_2^2)</span> 再用 K-T 求解！）。</p>
+    <details>
+      <summary>展开核对答案</summary>
+      <ul>
+        <li>① 唯一 K-T 点（也是全局最优解）：<strong><span class="math">\mathbf{x}^*=(3,-1)^{\mathsf T}</span></strong>（仅 <span class="math">x_1+x_2\le 2</span> 起作用，<span class="math">\lambda_1=8,\ \lambda_2=0</span>）。</li>
+        <li>② 在 <span class="math">x_1+x_2=4</span> 上投影得 <span class="math">(2,2)^{\mathsf T}</span>，核验满足 <span class="math">2(2)+2=6\ge 5</span>，故最小距离为 <strong><span class="math">2\sqrt{2}</span></strong>！</li>
+      </ul>
+    </details>
+  </article>
+</section>
+
+<section id="m-penalty">
+  <h2><small>模块四 · 16/18 卷必考（近年 6/6 = 100%，10 分）</small>内外点罚函数法母题（外点 / 对数障碍 / 倒数障碍）</h2>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent official">
+    <div class="card-head">
+      <h3>Q17 · 罚函数头号母题：<span class="math">\min x_1^2+x_2^2,\ x_1+x_2-1\ge 0</span>（内外点双通）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb17">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">4 次原题重现（+ 2 次微调变式）</span>
+      <span class="badge src">2012.1 四 · 2017.1 王 · 2018.7 七/九 · 2022.6 八；变式：2021.1 七 · 2024.1 七/九</span>
+    </div>
+    <p><strong>母题题面：</strong>分别用外点罚函数法与对数障碍内点法求解 <span class="math">\min\ x_1^2+x_2^2</span>，<span class="math">\text{s.t.}\ x_1+x_2-1\ge 0</span>（变式 `2024.1 七/九`：<span class="math">\min\ x_1^2+3x_2^2,\ x_1+x_2\ge 1</span>；变式 `2019.12 八`：等式 <span class="math">x_1+x_2=1</span>）。</p>
+    <details>
+      <summary>展开参数化极小点与极限核对</summary>
+      <ul>
+        <li><strong>母题外点法</strong>：<span class="math">F=x_1^2+x_2^2+\sigma(x_1+x_2-1)^2\ (x_1+x_2&lt;1)\implies x_1(\sigma)=x_2(\sigma)=\dfrac{\sigma}{1+2\sigma}\xrightarrow{\sigma\to\infty}\bigl(\tfrac{1}{2},\tfrac{1}{2}\bigr)^{\mathsf T},\ f^*=\tfrac{1}{2}</span>。</li>
+        <li><strong>母题对数内点法</strong>：<span class="math">G=x_1^2+x_2^2-r\ln(x_1+x_2-1)\implies x_1(r)=x_2(r)=\dfrac{1+\sqrt{1+4r}}{4}\xrightarrow{r\to 0^+}\bigl(\tfrac{1}{2},\tfrac{1}{2}\bigr)^{\mathsf T}</span>（凭 <span class="math">x_1+x_2&gt;1</span> 舍负根！）。</li>
+        <li><strong>2024.1 变式</strong>：<span class="math">x_1^2+3x_2^2</span> 给出 <span class="math">x_1^*=\tfrac{3}{4},\ x_2^*=\tfrac{1}{4},\ f^*=\tfrac{3}{4}</span>。</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="y2025 recent">
+    <div class="card-head">
+      <h3>Q18 · 倒数障碍法最新母题（2025.1 七，约束写成 <span class="math">\le 0</span> 防错！）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb18">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2025.1 七（10 分）</span>
+      <span class="badge src">2019.12 十同型 · 2025.1 七</span>
+    </div>
+    <p><strong>母题题面（2025.1 七）：</strong><span class="math">\min\ x_1^2+2x_2</span>，<span class="math">\text{s.t.}\ 1-x_1\le 0,\ 2-x_2\le 0</span>，利用倒数障碍函数法求解最优解和最优值。</p>
+    <details>
+      <summary>展开标准解核对</summary>
+      <p><strong>关键第一步：</strong>把 <span class="math">\le 0</span> 改为 <span class="math">g_1=x_1-1\ge 0,\ g_2=x_2-2\ge 0</span>！构造 <span class="math">G(\mathbf{x},r)=x_1^2+2x_2+r\!\left(\dfrac{1}{x_1-1}+\dfrac{1}{x_2-2}\right)</span>。<br>
+      求偏导：<span class="math">2-\dfrac{r}{(x_2-2)^2}=0\implies x_2(r)=2+\sqrt{\dfrac{r}{2}}</span>（取 <span class="math">&gt;2</span> 正根）；<span class="math">2x_1-\dfrac{r}{(x_1-1)^2}=0\implies 2x_1(x_1-1)^2=r</span>，当 <span class="math">r\to 0^+</span> 且 <span class="math">x_1&gt;1</span> 时必有 <span class="math">x_1(r)\to 1</span>（因 <span class="math">x_1&gt;1\Rightarrow 2x_1&gt;2</span>，故 <span class="math">(x_1-1)^2&lt;r/2\to 0</span>）。因此最优解 <strong><span class="math">\mathbf{x}^*=(1,2)^{\mathsf T}</span></strong>，最优值 <strong><span class="math">f^*=5</span></strong>！</p>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent official">
+    <div class="card-head">
+      <h3>Q19 · 三次目标内点法母题（倒数 / 对数障碍双考）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb19">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次原题重现（课件原例 8.3）</span>
+      <span class="badge key">2023.1 七/九（10 分）</span>
+      <span class="badge src">2013.1 五 · 2023.1 七/九；同族：2021.1 九 · 2022.6 十</span>
+    </div>
+    <p><strong>母题题面：</strong><span class="math">\min\ f(\mathbf{x})=\tfrac{1}{12}(x_1+1)^3+x_2</span>（2013.1 系数为 <span class="math">\tfrac{1}{3}</span>），<span class="math">\text{s.t.}\ x_1-1\ge 0,\ x_2\ge 0</span>，分别用对数障碍法与倒数障碍法求解。</p>
+    <details>
+      <summary>展开标准解核对</summary>
+      <p>分离变量极好求导！倒数法得 <span class="math">\tfrac{1}{4}(x_1+1)^2=\tfrac{r}{(x_1-1)^2}\implies x_1^2-1=2\sqrt{r}\implies x_1(r)=\sqrt{1+2\sqrt{r}}</span>，<span class="math">x_2(r)=\sqrt{r}</span>；对数法得 <span class="math">\tfrac{1}{4}(x_1+1)^2=\tfrac{r}{x_1-1}</span>，<span class="math">x_2(r)=r</span>。令 <span class="math">r\to 0^+</span> 均得 <strong><span class="math">\mathbf{x}^*=(1,0)^{\mathsf T},\ f^*=\tfrac{2}{3}</span></strong>（2013.1 系数 <span class="math">\tfrac{1}{3}</span> 对应 <span class="math">f^*=\tfrac{8}{3}</span>）。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q20 · 椭圆约束线性目标罚函数母题（2023.6 八/十 · 2017.7 六/九）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb20">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次同构重现</span>
+      <span class="badge key">2023.6 八/十（10 分）</span>
+      <span class="badge src">2017.7 六/九 · 2023.6 八/十</span>
+    </div>
+    <p><strong>母题题面（2023.6 八/十）：</strong><span class="math">\min\ x_1+2x_2</span>，<span class="math">\text{s.t.}\ x_1^2+2x_2^2-1\le 0</span>，分别用外点罚函数法与对数内点罚函数法求解。</p>
+    <details>
+      <summary>展开巧算技巧与答案</summary>
+      <p><strong>巧解核心：</strong>两个偏导方程相比立刻消去非线性因子！无论外点还是内点，由 <span class="math">\partial/\partial x_1=0</span> 与 <span class="math">\partial/\partial x_2=0</span> 均直接推出 <strong><span class="math">x_1=x_2</span></strong>（且同负）！代入边界 <span class="math">x_1^2+2x_2^2=1</span> 立即知极限最优解 <strong><span class="math">\mathbf{x}^*=\bigl(-\tfrac{1}{\sqrt{3}},-\tfrac{1}{\sqrt{3}}\bigr)^{\mathsf T}</span></strong>，最优值 <strong><span class="math">f^*=-\sqrt{3}</span></strong>！</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat">
+    <div class="card-head">
+      <h3>Q21 · 简单单约束外点/对数内点热身题（2018.1 七/十 · 2017.1 五/八）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb21">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge src">2017.1 五/八 · 2018.1 七/十</span>
+    </div>
+    <p><strong>母题 A（2018.1 七/十）：</strong><span class="math">\min\ x_1^2+x_2^2+2,\ \text{s.t.}\ x_1\ge 1</span>；<strong>母题 B（2017.1 五/八）：</strong><span class="math">\min\ x_1^2+x_2^2,\ \text{s.t.}\ x_1-x_2+1\le 0</span>。</p>
+    <details>
+      <summary>展开核对答案</summary>
+      <p>母题 A：<span class="math">\mathbf{x}^*=(1,0)^{\mathsf T},\ f^*=3</span>；母题 B：<span class="math">\mathbf{x}^*=\bigl(-\tfrac{1}{2},\tfrac{1}{2}\bigr)^{\mathsf T},\ f^*=\tfrac{1}{2}</span>。</p>
+    </details>
+  </article>
+</section>
+
+<section id="m-feasible">
+  <h2><small>模块五 · 近五年 5/6 卷考大计算 + 25.1 考简答</small>Zoutendijk 可行方向法母题</h2>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q22 · Zoutendijk 经典母题 A（2021.1 五 &amp; 2024.1 五同约束域！）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb22">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次同可行域重现</span>
+      <span class="badge key">2024.1 五（13 分）· 2021.1 五（15 分）</span>
+      <span class="badge src">2021.1 五 · 2024.1 五</span>
+    </div>
+    <p><strong>母题题面（2024.1 五）：</strong>取 <span class="math">\mathbf{x}^{(1)}=(0,2)^{\mathsf T}</span>，用 Zoutendijk 法求解 <span class="math">\min\ x_1^2+x_2^2-3x_1-5x_2-3</span>，<span class="math">\text{s.t.}\ -2x_1+x_2+1\ge 0,\ -x_1-x_2+2\ge 0,\ x_1\ge 0,\ x_2\ge 0</span>。（`2021.1 五` 同约束域，目标改为 <span class="math">x_1^2+x_2^2-2x_1-4x_2+6</span>，初点 <span class="math">(1,1)^{\mathsf T}</span>）。</p>
+    <details>
+      <summary>展开关键迭代核对</summary>
+      <ul>
+        <li><strong>2024.1 五</strong>：无约束极小 <span class="math">(1.5, 2.5)</span> 在域外；在 <span class="math">(0,2)</span> 处起作用约束为 <span class="math">-x_1-x_2+2=0</span> 与 <span class="math">x_1=0</span>，梯度 <span class="math">(-3,-1)^{\mathsf T}</span>，解 LP1 得 <span class="math">\mathbf{d}^{(1)}=(1,-1)^{\mathsf T}</span>（<span class="math">\mathbf{g}^{\mathsf T}\mathbf{d}=-2&lt;0</span>），撞墙上限 <span class="math">\lambda_{\max}=1</span>，而无约束沿线极小在 <span class="math">\lambda=\tfrac{1}{2}</span>，故一步直达 <span class="math">\mathbf{x}^{(2)}=\bigl(\tfrac{1}{2},\tfrac{3}{2}\bigr)^{\mathsf T}</span>；第二轮检验 LP1 最优值为 0（K-T 点），停止！最优解 <strong><span class="math">\bigl(\tfrac{1}{2},\tfrac{3}{2}\bigr)^{\mathsf T},\ f^*=-\tfrac{19}{2}</span></strong>！</li>
+        <li><strong>2021.1 五</strong>：最优解 <span class="math">\bigl(\tfrac{1}{2},\tfrac{3}{2}\bigr)^{\mathsf T}</span>（与 24.1 相同顶点边上点！）。</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q23 · Zoutendijk 三维经典母题 B（2019.7 五 → 2023.6 六加常数 2023！）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb23">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次原题重现</span>
+      <span class="badge key">2023.6 六（15 分）</span>
+      <span class="badge src">2019.7 五 · 2023.6 六</span>
+    </div>
+    <p><strong>母题题面（2023.6 六）：</strong><span class="math">\min\ x_1^2+2x_2^2+3x_3^2+x_1x_2-2x_1x_3+x_2x_3-4x_1-6x_2+2023</span>，<span class="math">\text{s.t.}\ x_1+2x_2+x_3\le 4,\ x_1,x_2,x_3\ge 0</span>，初点 <span class="math">\mathbf{x}^{(1)}=(0,2,0)^{\mathsf T}</span>，求下一个迭代点。</p>
+    <details>
+      <summary>展开单步核对</summary>
+      <p>在 <span class="math">(0,2,0)^{\mathsf T}</span> 处，起作用约束为 <span class="math">x_1+2x_2+x_3=4,\ x_1=0,\ x_3=0</span>（共 3 条，可行方向需满足 <span class="math">d_1+2d_2+d_3\le 0,\ d_1\ge 0,\ d_3\ge 0</span>）。算梯度 <span class="math">\mathbf{g}=(-2,2,2)^{\mathsf T}</span>，故最小化 <span class="math">-2d_1+2d_2+2d_3</span>（<span class="math">|d_j|\le 1</span>）直接取 <span class="math">d_1=1,\ d_3=0,\ d_2=-1</span>（或 <span class="math">d_2=-\tfrac{1}{2}</span>？注意 <span class="math">2d_2</span> 系数为正，越小越好，故取 <span class="math">d_2=-1</span> 满足 <span class="math">1+2(-1)+0=-1\le 0</span> 且目标 <span class="math">-4</span> 最小！）。沿 <span class="math">\mathbf{d}^{(1)}=(1,-1,0)^{\mathsf T}</span>：<span class="math">\lambda_{\max}=2</span>（撞 <span class="math">x_2\ge 0</span>），沿线 <span class="math">\varphi(\lambda)=2\lambda^2-4\lambda+\text{const}</span> 得 <span class="math">\lambda_1=1\le 2</span>，下一点 <strong><span class="math">\mathbf{x}^{(2)}=(1,1,0)^{\mathsf T}</span></strong>！</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q24 · Zoutendijk 教材原例型母题（2022.6 六 · 2023.1 五 · 2019.1/12）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb24">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2019.1 五 = 2019.12 六</span>
+      <span class="badge key">2022.6 六（15 分）· 2023.1 五（10 分）</span>
+    </div>
+    <p><strong>三道标准练手题：</strong><br>
+    ① `2022.6 六`（即第 10 章原例 1！）：<span class="math">\min\ 2x_1^2+2x_2^2-2x_1x_2-4x_1-6x_2</span>，<span class="math">x_1+x_2\le 2,\ x_1+5x_2\le 5,\ x\ge\mathbf{0}</span>，初点 <span class="math">(0,0)^{\mathsf T}</span>；<br>
+    ② `2023.1 五`：<span class="math">\min\ x_1^2+4x_2^2,\ x_1+x_2\ge 1,\ 15x_1+10x_2\ge 12,\ x\ge\mathbf{0}</span>，初点 <span class="math">\bigl(\tfrac{2}{5},\tfrac{3}{5}\bigr)^{\mathsf T}</span>；<br>
+    ③ `2019.1 五 = 2019.12 六`：<span class="math">\min\ x_1^2+4x_2^2-34x_1-32x_2,\ 2x_1+x_2\le 6,\ x_2\le 2,\ x\ge\mathbf{0}</span>，初点 <span class="math">(1,2)^{\mathsf T}</span>。</p>
+    <details>
+      <summary>展开核对要点</summary>
+      <p>① `2022.6 六` 完整三轮板书详见 <a href="chapter10.html#ex1-full">第 10 章 §3</a>，最优解 <span class="math">\mathbf{x}^*=\bigl(\tfrac{35}{31},\tfrac{27}{31}\bigr)^{\mathsf T}</span>（或按三步逼近精度）；② `2023.1 五` 最优解在 <span class="math">15x_1+10x_2=12</span> 上由 K-T 得 <span class="math">\mathbf{x}^*=\bigl(\tfrac{18}{25},\tfrac{3}{25}\bigr)^{\mathsf T}</span>（注意验 <span class="math">x_1+x_2=\tfrac{21}{25}&lt;1</span> 不满足第一约束，故真最优解在两直线交点或 <span class="math">x_1+x_2=1</span> 上：<span class="math">\bigl(\tfrac{4}{5},\tfrac{1}{5}\bigr)^{\mathsf T},\ f^*=\tfrac{4}{5}</span>！）。</p>
+    </details>
+  </article>
+</section>
+
+<section id="m-modeling">
+  <h2><small>模块六 · 16/18 卷考查（近年 5/6 = 83.3%，5–10 分）</small>实际问题数学建模母题（四大高频场景）</h2>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q25 · 场景 1：料场 / 超市选址与运输距离最小建模（近年最爱！）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb25">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">近年 3 次连续考查</span>
+      <span class="badge src">2022.6 一 · 2023.6 二 · 2024.1 二</span>
+    </div>
+    <p><strong>三层递进模板（只建模不求解）：</strong>① 已知两料场坐标求运量 <span class="math">c_{ij}\ge 0</span>（2022.6 一，LP 模型）；② 新建两料场坐标 <span class="math">(x_A,y_A),(x_B,y_B)</span> + 运量 <span class="math">c_{ij}</span> 联合建模（2023.6 二，非线性规划）；③ 建 1 家超市 <span class="math">(x,y)</span> 使到 5 小区欧氏距离和最小（2024.1 二，无约束非线性模型）。</p>
+    <details>
+      <summary>展开标准建模写法</summary>
+      <div class="formula">\min\ \sum_{i\in\{A,B\}}\sum_{j=1}^{N} c_{ij}\sqrt{(x_i-a_j)^2+(y_i-b_j)^2},\qquad \text{s.t.}\ \sum_{i}c_{ij}=d_j\ (\forall j),\ \sum_{j}c_{ij}\le S_i\ (\forall i),\ c_{ij}\ge 0.</div>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q26 · 场景 2：极小化无穷范数 / 最大误差（Chebyshev）转 LP + 写对偶</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb26">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">2 次同型重现</span>
+      <span class="badge key">2023.1 六（10 分）· 2019.12 五</span>
+    </div>
+    <p><strong>母题 A（2023.1 六）：</strong>将 <span class="math">\min\|\mathbf{x}\|_\infty,\ A\mathbf{x}=\mathbf{b}</span> 转化为 LP 并写对偶。<br>
+    <strong>母题 B（2019.12 五）：</strong>对超定方程组 <span class="math">A\mathbf{x}=\mathbf{b}\ (m\gg n)</span>，使最大误差 <span class="math">\max_i|\mathbf{a}_i^{\mathsf T}\mathbf{x}-b_i|</span> 最小，建 LP 模型。</p>
+    <details>
+      <summary>展开万能辅助变量 <span class="math">t</span> 技巧</summary>
+      <p>引入标量 <span class="math">t\ge 0</span> 兜住绝对值最大项：<br>
+      母题 A 化为 <span class="math">\min\ t,\ \text{s.t.}\ -t\mathbf{e}\le\mathbf{x}\le t\mathbf{e},\ A\mathbf{x}=\mathbf{b}</span>（<span class="math">\mathbf{x}</span> 无符号约束，写对偶时注意对应等式约束！）；母题 B 化为 <span class="math">\min\ t,\ \text{s.t.}\ -t\mathbf{e}\le A\mathbf{x}-\mathbf{b}\le t\mathbf{e}</span>。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat recent">
+    <div class="card-head">
+      <h3>Q27 · 场景 3：生产计划 / 运输调拨矩阵建模 + 写对偶（2021.1 一 · 2017.7 三 · 2012.1 三）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb27">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">3 次考查</span>
+      <span class="badge key">2021.1 一（10 分）</span>
+    </div>
+    <p><strong>母题（2021.1 一）：</strong><span class="math">m</span> 种资源（限量 <span class="math">\mathbf{b}</span>）生产 <span class="math">n</span> 种产品（消耗矩阵 <span class="math">A</span>、单价 <span class="math">\mathbf{c}</span>、下达指标 <span class="math">\mathbf{e}</span>），要求完成或超额完成指标且总产值最高。1) 建矩阵模型；2) 写对偶。</p>
+    <details>
+      <summary>展开模型与对偶</summary>
+      <p>原模型：<span class="math">\max\ \mathbf{c}^{\mathsf T}\mathbf{x},\ \text{s.t.}\ A\mathbf{x}\le\mathbf{b},\ \mathbf{x}\ge\mathbf{e}</span>（因 <span class="math">\mathbf{e}\ge\mathbf{0}</span> 自动非负）。改写 <span class="math">-\mathbf{x}\le -\mathbf{e}</span> 写对偶：<span class="math">\min\ \mathbf{b}^{\mathsf T}\mathbf{y}-\mathbf{e}^{\mathsf T}\mathbf{z},\ \text{s.t.}\ A^{\mathsf T}\mathbf{y}-\mathbf{z}\ge\mathbf{c},\ \mathbf{y}\ge\mathbf{0},\ \mathbf{z}\ge\mathbf{0}</span>。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat official">
+    <div class="card-head">
+      <h3>Q28 · 场景 4：经典整数规划 / 排班 / 货船装载 / 营养配比建模（早期高频库）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb28">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">货船装载 2 次一字不差</span>
+      <span class="badge src">2014 六 = 2018.7 一；排班：2013.1 六 · 2019.1 二；营养：2018.1 一</span>
+    </div>
+    <p><strong>提醒：</strong>货船装载（6 种货物，重量/体积/冷藏体积/可燃性四重约束 + 件数为非负整数）与人员轮班（设各班次开始上班人数 <span class="math">x_i\ge 0</span> 为整数）是最容易回流的经典建模题，务必记得写清<strong>“<span class="math">x_i\ge 0</span> 且为整数”</strong>！</p>
+    <details>
+      <summary>展开轮班建模核心技巧</summary>
+      <p>核心不是设“某时段在岗人数”，而是设<strong>“在时段 <span class="math">i</span> 刚开始上班（或休息结束后开始上班）的人数 <span class="math">x_i</span>”</strong>，再把覆盖时段 <span class="math">t</span> 的所有班次人数相加 <span class="math">\ge d_t</span>。</p>
+    </details>
+  </article>
+</section>
+
+<section id="m-oned">
+  <h2><small>模块七 · 近年 100% 考纯简答（2019 起连续 9 套 0 次数值手算）</small>一维搜索与简答母题</h2>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat y2025 recent">
+    <div class="card-head">
+      <h3>Q29 · 黄金分割（0.618）/ 三点二次 / 三次插值 / 精确与非精确搜索简答合集</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb29">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">11/18 卷考简答（近年 4/6）</span>
+      <span class="badge hot">2025.1 一（10 分）</span>
+      <span class="badge src">2019.1/7/12 一 · 2022.6 二 · 2023.1 一 · 2023.6 一 · 2025.1 一</span>
+    </div>
+    <p><strong>近 5 年必背 5 组简答原问：</strong>① 黄金分割法（0.618 法）基本思想（23.1、25.1）；② 可行方向法基本思想（13.1、25.1）及 Zoutendijk vs F-W 异同（24.1）；③ 三点二次插值 vs 0.618 法（23.1）；④ 二次插值 vs 三次插值思想与优势（22.6）；⑤ 精确一维搜索 vs 非精确一维搜索思想与异同（23.6）。</p>
+    <details>
+      <summary>展开标准答题要点链接</summary>
+      <p>上述 5 组简答题的满分逐条背诵版已整理在 <a href="review-01-summary.html#short-qa">期末总复习主站 §4 高频简答题速背清单</a>，考前直接背诵即可稳拿 10 分。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat">
+    <div class="card-head">
+      <h3>Q30 · 一维搜索经典热身手算题（防回流：成功-失败 + 0.618 + 三点二次）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb30">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge src">2017.1 二 · 2017.7 一 · 2018.1 二 · 2018.7 二</span>
+    </div>
+    <p><strong>代表母题（2017.7 一 / 2018.7 二）：</strong><span class="math">\min\ x^3-3x+1</span>：① 取初点 0、步长 1 用成功-失败法确定搜索区间；② 在 <span class="math">[0,3]</span> 用 0.618 法迭代一步；③ 取三点 <span class="math">0,1,3</span> 用三点二次插值求近似点。</p>
+    <details>
+      <summary>展开核心公式备忘</summary>
+      <p>0.618 两试探点：<span class="math">x_1=a+0.382(b-a),\ x_2=a+0.618(b-a)</span>，比大小后“弃高保低”；三点二次插值极小点公式见 <a href="chapter03.html">第 03 章</a>。</p>
+    </details>
+  </article>
+</section>
+
+<section id="m-proof-map">
+  <h2><small>模块八 · 18/18 卷必考（占卷面 ~20%）</small>证明题去重母题总索引（直达板书专栏）</h2>
+  <p>结合 18 套真题，全部实考证明题已完全去重并收入独立 <a href="review-02-proofs.html"><strong>证明题专栏（共 22 道完整板书证明）</strong></a>。下面两道打卡条目分别对应“近年必考无约束/LP 证明”与“2019 实考罚函数 + 凸性常青证明”：</p>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="repeat y2025 recent">
+    <div class="card-head">
+      <h3>Q31 · 近年 6/6 必考：无约束算法与 LP 理论证明母题组</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb31">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">近年 6/6 必考</span>
+      <span class="badge hot">2025.1 三 · 2024.1 六 · 2023.6 三/四 · 2023.1 四 · 2022.6 三/四 · 2021.1 三/六</span>
+    </div>
+    <ul>
+      <li><a href="review-02-proofs.html#p19">P19：正定二次函数精确线搜索步长与最速下降步长推导</a>（`2012.1 二`、`2025.1 三`）</li>
+      <li><a href="review-02-proofs.html#p01">P01：正定二次最优解与牛顿法一步收敛</a>（`2018.7 五(1)`、`2022.6 三`）</li>
+      <li><a href="review-02-proofs.html#p02">P02：FR 等四种共轭梯度 <span class="math">\beta</span> 推导与互推</a>（`2022.6 四` + 老师重点提醒）</li>
+      <li><a href="review-02-proofs.html#p20">P20：FR 搜索方向下降性</a>（`2016.1 二(1)`、`2021.1 三(1)`） &amp; <a href="review-02-proofs.html#p05">P05：DFP 保正定与下降性</a>（`2017.1 三(1)`、`2023.6 四(1)`）</li>
+      <li><a href="review-02-proofs.html#p04">P04：拟牛顿方程验证</a>（`2017.7 四(1)`、`2023.1 四(1)`） &amp; <a href="review-02-proofs.html#p03">P03 / P21：A 共轭表示极小点与至多 n 步终止</a>（`2013.1 三`、`2021.1 六(2)`、`2023.1 四(2)`）</li>
+      <li><a href="review-02-proofs.html#p08">P08：最速下降单步下降量公式</a>（`2024.1 六(2)`） &amp; <a href="review-02-proofs.html#p06">P06 / P15：LP 顶点最优性与对偶充分性</a>（`2021.1 六(1)`、`2023.6 三`）</li>
+    </ul>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="repeat">
+    <div class="card-head">
+      <h3>Q32 · 常青回流警戒：外点法单调性、F-W 方向与高频凸集/凸函数证明组</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb32">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">外点引理 8.1 实考 2 次</span>
+      <span class="badge src">2016—2019 高频 + 2024.1 六(1) · 2025.1 二(1)</span>
+    </div>
+    <ul>
+      <li><a href="review-02-proofs.html#p09">P09：外点罚函数单调性引理 8.1（<span class="math">F\uparrow, P\downarrow, f\uparrow</span>）</a>（<strong>2019.1 七/九、2019.7 七/九 连续两次真题实考！</strong>）</li>
+      <li><a href="review-02-proofs.html#p13">P13：Frank–Wolfe 可行下降方向证明</a>（`2018.1 五(2)` 实考）</li>
+      <li><a href="review-02-proofs.html#p07">P07：对数和凸性与内点驻点全局最优</a>（`2024.1 六(1)`） &amp; <a href="review-02-proofs.html#p22">P22：四大高频凸集/凸函数证明合集</a>（<span class="math">\{A\mathbf{y}\mid\mathbf{y}\ge\mathbf{0}\}</span> 3 次、Jensen 2 次、下水平集 <span class="math">D_\alpha</span>、逐点最大值、正齐次次可加）</li>
+    </ul>
+  </article>
+
+  <div class="bottom-nav">
+    <a href="review-02-proofs.html">← 独立证明题专栏（22 题）</a>
+    <a href="review-01-summary.html">返回期末总复习主站 →</a>
+  </div>
+</section>
+
+<footer>
+  <p>本母题库基于 2012.1—2025.1 共 18 套西电研究生《工程优化方法》独立真题逐页视觉核对与去重编制。公式由本地 KaTeX 离线渲染。</p>
+</footer>
+</main>
+</div>
+<script defer src="../../../portal/ai-tutor.js"></script></body>
+</html>

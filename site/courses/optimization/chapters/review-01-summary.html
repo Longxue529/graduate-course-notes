@@ -28,7 +28,8 @@
     <a href="#short-qa">§4 高频简答题速背清单</a>
     <a href="#sprint-quiz">§5 冲刺路线与综合自测</a>
   </nav>
-  <p><a href="review-02-proofs.html">→ 进入独立证明题专栏</a></p>
+  <p><a href="review-03-question-bank.html">→ 进入去重母题库（32 题）</a></p>
+  <p><a href="review-02-proofs.html">→ 进入独立证明题专栏（22 题）</a></p>
   <p><a href="chapter10.html">← 第 10 章：可行方向法</a></p>
   <p><a href="../index.html">← 返回课程目录</a></p>
 </aside>
@@ -37,23 +38,24 @@
 <section id="overview">
   <div class="eyebrow">Final Review Hub · 全课程总览</div>
   <h1>《工程优化方法》期末总复习站</h1>
-  <p class="lead">本页把全套 10 章交互式讲义、老师给出的复习范围（<code>exam/复习.pdf</code>）以及 2022 上—2023 下共 4 套闭卷真题整合为一张复习地图：先看清哪些板块 4/4 必考、每题怎么分值，再按模块背公式、照模板练算法，最后转入独立证明题专栏攻克 20% 证明大题。</p>
+  <p class="lead">本页把全套 10 章交互式讲义、老师给出的复习范围（<code>exam/复习.pdf</code>）以及 <strong>2012.1—2025.1 共 18 套西电研究生闭卷真题</strong>（重点聚焦 <strong>2021—2025 近五年 6 套</strong>趋势变化）整合为一张复习地图：先看清哪些板块 100% 必考、近年命题如何转向，再按模块背公式、照模板练算法，并配合去重母题库与独立证明题专栏高效冲刺。</p>
 
   <div class="review-hero">
-    <strong>闭卷考试基本盘（依据 2022—2023 四套西电研究生真题与复习单）</strong>
-    <p>考试时长 <strong>150 分钟</strong>，满分为 <strong>100 分</strong>。每套试卷 <strong>第 1—6 题为共同必做（70 分）</strong>；<strong>专业型研究生做第 7、8 题（30 分）</strong>，<strong>学术型研究生做第 9、10 题（30 分）</strong>。题型参考比例：简答题约 10 分、计算题约 70%、证明题约 20%（含计算与证明混合大题）。</p>
+    <strong>闭卷考试基本盘与 2025 最新风向（依据 2012—2025 共 18 套真题）</strong>
+    <p>考试时长 <strong>150 分钟</strong>，满分 <strong>100 分</strong>。2012—2024 传统结构为 <strong>共同题（约 70 分）+ 专业型 / 学术型分支题（约 30 分）</strong>；但最新 <strong>2025 年 1 月卷取消专/学硕分卷，全员同做 8 题（100 分）</strong>，且 8 道题中有 <strong>6 道直接回流自 2012—2019 历史原题</strong>！这意味着两阶段法与大 M 法、外点法与倒数/对数内点法都不可押宝分支，且刷透常青母题收益极高。</p>
     <div class="review-hero-actions">
-      <a class="btn-link primary" href="review-02-proofs.html">进入独立证明题专栏（18 道完整板书证明）→</a>
+      <a class="btn-link primary" href="review-03-question-bank.html">进入去重母题库（18 套真题按知识点精编）→</a>
+      <a class="btn-link primary" href="review-02-proofs.html">进入独立证明题专栏（22 道完整板书证明）→</a>
       <a class="btn-link" href="#algos">直达 7 大高频算法手算模板</a>
-      <a class="btn-link" href="#freq">查看 4 套真题逐题矩阵</a>
+      <a class="btn-link" href="#freq">查看 18 套频次与近五年趋势</a>
     </div>
   </div>
 
   <div class="kpi-grid">
-    <div class="kpi-card"><span>课程覆盖</span><strong>10 章</strong><small>对应复习单全部 9 大模块</small></div>
-    <div class="kpi-card"><span>样本真题</span><strong>4 套</strong><small>2022 上 / 22 下 / 23 上 / 23 下</small></div>
-    <div class="kpi-card"><span>100% 必考板块</span><strong>6 大项</strong><small>四卷均直接命制大题</small></div>
-    <div class="kpi-card"><span>证明题专栏</span><strong>18 题</strong><small>8 道真题级 + 10 道考纲级</small></div>
+    <div class="kpi-card"><span>样本真题</span><strong>18 套</strong><small>2012.1—2025.1（去重独立卷）</small></div>
+    <div class="kpi-card"><span>近年基准</span><strong>6 套</strong><small>2021.1—2025.1 趋势统计</small></div>
+    <div class="kpi-card"><span>去重母题库</span><strong>32 组</strong><small>按 8 大模块精编，标重现次数</small></div>
+    <div class="kpi-card"><span>证明题专栏</span><strong>22 题</strong><small>覆盖全部 18 套真题实考证明</small></div>
   </div>
 
   <div class="progress-panel">
@@ -69,193 +71,225 @@
 </section>
 
 <section id="freq">
-  <h2><small>§1 · 考点频次与命题规律</small>八大模块命中率与历年真题逐题矩阵</h2>
-  <p>下表以 4 套完整试卷为分母统计“直接命制大题的卷数”（同卷多题或专业/学术两分支不重复计数）。<strong>说明：</strong>历史频次只反映样本规律，不等于未来必然概率；凡列入老师复习单但 4 卷未直接单出的考点（如等值面读图、外点法收敛引理证明、Zoutendijk 停止判据证明），均单独标出，绝不遗漏。</p>
+  <h2><small>§1 · 基于 2012.1—2025.1 共 18 套独立真题</small>考点频率、近五年命题趋势与真题逐题矩阵</h2>
+  <p>下表同时给出<strong>全 18 套（2012—2025）</strong>、<strong>早期 12 套（2012—2019）</strong>与<strong>近五年 6 套（2021.1—2025.1）</strong>的直接命中率，<strong>备考优先级以近五年趋势为准</strong>（同时警戒 2025.1 出现的经典老题回流现象）。</p>
 
   <div class="chart-box">
-    <strong style="display:block;margin-bottom:8px;font-size:15.5px">八大核心板块在 4 套历年真题中的直接命中率与常见单卷分值</strong>
-    <svg viewBox="0 0 720 290" role="img" aria-label="八大核心板块历年真题命中率柱状图">
+    <strong style="display:block;margin-bottom:8px;font-size:15.5px">核心模块在近五年 6 套真题（2021.1—2025.1）中的直接命中率（括号内为全 18 套总频次）</strong>
+    <svg viewBox="0 0 720 324" role="img" aria-label="核心板块近五年与全18套历年真题命中率柱状图">
       <g font-family="Cambria, Georgia, Microsoft YaHei, sans-serif" font-size="13" fill="currentColor">
-        <text x="10" y="28">无约束算法手算（牛顿/FR/DFP）</text>
-        <rect x="235" y="14" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
-        <text x="575" y="28" font-weight="700">4/4 卷（15–20 分）</text>
+        <text x="10" y="28">无约束算法（牛顿/FR/DFP）</text>
+        <rect x="235" y="14" width="310" height="18" rx="4" fill="var(--warm)" opacity="0.9"></rect>
+        <text x="555" y="28" font-weight="700">6/6（全 18/18）</text>
 
-        <text x="10" y="62">线性规划（大M/两阶段 + 对偶）</text>
-        <rect x="235" y="48" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
-        <text x="575" y="62" font-weight="700">4/4 卷（20 分，分支）</text>
+        <text x="10" y="62">线性规划（大M/两阶段+对偶）</text>
+        <rect x="235" y="48" width="310" height="18" rx="4" fill="var(--warm)" opacity="0.9"></rect>
+        <text x="555" y="62" font-weight="700">6/6（全 18/18）</text>
 
-        <text x="10" y="96">Zoutendijk 可行方向法</text>
-        <rect x="235" y="82" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
-        <text x="575" y="96" font-weight="700">4/4 卷（10–18 分）</text>
+        <text x="10" y="96">K-T / F-J 约束最优性条件</text>
+        <rect x="235" y="82" width="310" height="18" rx="4" fill="var(--warm)" opacity="0.9"></rect>
+        <text x="555" y="96" font-weight="700">6/6（全 17/18）</text>
 
-        <text x="10" y="130">约束最优性条件（F-J / K-T）</text>
-        <rect x="235" y="116" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
-        <text x="575" y="130" font-weight="700">4/4 卷（10–12 分）</text>
+        <text x="10" y="130">内外点罚函数法（解析计算）</text>
+        <rect x="235" y="116" width="310" height="18" rx="4" fill="var(--warm)" opacity="0.9"></rect>
+        <text x="555" y="130" font-weight="700">6/6（全 16/18）</text>
 
-        <text x="10" y="164">内外点罚函数法（解析计算）</text>
-        <rect x="235" y="150" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
-        <text x="575" y="164" font-weight="700">4/4 卷（10 分，分支）</text>
+        <text x="10" y="164">理论证明大题（含无约束 6/6）</text>
+        <rect x="235" y="150" width="310" height="18" rx="4" fill="var(--accent)" opacity="0.9"></rect>
+        <text x="555" y="164" font-weight="700">6/6（全 18/18）</text>
 
-        <text x="10" y="198">理论推导与证明大题（综合）</text>
-        <rect x="235" y="184" width="330" height="18" rx="4" fill="var(--accent)" opacity="0.9"></rect>
-        <text x="575" y="198" font-weight="700">4/4 卷（15–25 分）</text>
+        <text x="10" y="198">Zoutendijk 可行方向法计算</text>
+        <rect x="235" y="184" width="258" height="18" rx="4" fill="var(--warm)" opacity="0.72"></rect>
+        <text x="555" y="198" font-weight="700">5/6 ↑（早 3/12）</text>
 
-        <text x="10" y="232">实际问题数学建模（运输/选址）</text>
-        <rect x="235" y="218" width="248" height="18" rx="4" fill="var(--accent)" opacity="0.72"></rect>
-        <text x="575" y="232" font-weight="700">3/4 卷（5–10 分）</text>
+        <text x="10" y="232">实际问题建模（选址/范数/LP）</text>
+        <rect x="235" y="218" width="258" height="18" rx="4" fill="var(--accent)" opacity="0.75"></rect>
+        <text x="555" y="232" font-weight="700">5/6（全 16/18）</text>
 
-        <text x="10" y="266">一维搜索方法简答与比较</text>
-        <rect x="235" y="252" width="248" height="18" rx="4" fill="var(--accent)" opacity="0.72"></rect>
-        <text x="575" y="266" font-weight="700">3/4 卷（10 分）</text>
+        <text x="10" y="266">一维搜索纯简答（思想与对比）</text>
+        <rect x="235" y="252" width="207" height="18" rx="4" fill="var(--accent)" opacity="0.62"></rect>
+        <text x="555" y="266" font-weight="700">4/6（手算已降至 0/6）</text>
+
+        <text x="10" y="300">对偶单纯形法数值计算</text>
+        <rect x="235" y="286" width="12" height="18" rx="4" fill="var(--muted)" opacity="0.45"></rect>
+        <text x="555" y="300" font-weight="700">0/6 ↓（早 3/12）</text>
       </g>
     </svg>
   </div>
 
-  <h3>1.1 考点频率汇总表（含专业型 vs 学术型分支规律）</h3>
+  <h3>1.1 近五年命题六大转向（2012—2019 vs 2021—2025）</h3>
+  <div class="priority">
+    <p><strong>转向 1 · 一维搜索彻底告别数值手算</strong>：2012—2018 年有 7 套考手算 0.618 / 三点二次，但 <strong>2019 起连续 9 套 0 次手算</strong>，全部定型为 5—10 分纯简答题（思想与优劣对比）。</p>
+    <p><strong>转向 2 · Zoutendijk 从 0 考查跃升为近五年核心大题</strong>：2012—2018 年 0/9 考计算；2021—2024 连续 5 套必考 10–15 分完整迭代，2025.1 考简答可行方向法思想。</p>
+    <p><strong>转向 3 · 对偶单纯形法退出计算主舞台</strong>：2018 起连续 11 套（近五年 0/6）均改用<strong>大 M 法 / 两阶段法</strong>求解原问题，再靠对偶理论求对偶最优解或写最优基矩阵。</p>
+    <p><strong>转向 4 · 证明题重心移向无约束算法与 LP 理论，且外点引理 8.1 确实在题库实考过</strong>：近 6 套 100% 必考无约束证明（精确步长、下降性、FR 推导、拟牛顿方程、A 共轭、最速下降量），LP 理论证明升至 2/6；同时 <strong>2019.1 与 2019.7 连续两次真题实考外点法单调性引理 8.1</strong>。</p>
+    <p><strong>转向 5 · 2025.1 首次取消专/学硕分卷</strong>：全员同做 8 题 100 分，两阶段与大 M、外点与倒数/对数内点不可再按培养类型押一半。</p>
+    <p><strong>转向 6 · 经典老题大比例回流</strong>：2025.1 卷 8 题中有 <strong>6 题直接出自 2012—2019 历史原题</strong>（占比超 75%），强烈建议配合 <a href="review-03-question-bank.html">去重母题库</a> 把 ≥2 次重现的常青母题逐一刷通！</p>
+  </div>
+
+  <h3>1.2 考点频率对照表（全 18 套 vs 早期 12 套 vs 近五年 6 套）</h3>
   <div class="table-wrap"><table class="rev-table">
     <thead>
       <tr>
         <th>考查模块</th>
         <th>对应章节</th>
-        <th>命中率</th>
-        <th>常见分值与题型</th>
-        <th>复习必达标准</th>
+        <th>全 18 套</th>
+        <th>近五年（21–25）</th>
+        <th>复习必达标准与母题入口</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td><strong>无约束优化算法</strong></td>
         <td><a href="chapter04.html">第 04 章</a></td>
-        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
-        <td>15–20 分（计算 + 证明）</td>
-        <td>同一二次目标下，手算阻尼牛顿、FR、DFP 不出错；会推 FR/PRP/CD/SW 四种 <span class="math">\beta</span> 互推及 DFP 下降性。</td>
+        <td>18/18（100%）</td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>6/6</strong></div></td>
+        <td>必会 DFP(14/18)、FR(14/18)、阻尼牛顿(10/18)手算及“精确搜索反推偏导(4 次)”；<a href="review-03-question-bank.html#m-unconstrained">去刷母题 →</a></td>
       </tr>
       <tr>
         <td><strong>线性规划与对偶</strong></td>
         <td><a href="chapter05.html">05</a>–<a href="chapter07.html">07 章</a></td>
-        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
-        <td>20 分（第 7/8 或 9/10 题）+ 10 分（LP 建模/顶点证明）</td>
-        <td>必会写任意 LP 的对偶问题；熟练大 M 法、两阶段法单纯形表；会用最优基或互补松弛反求对偶最优解；会图解与顶点最优性证明。</td>
-      </tr>
-      <tr>
-        <td><strong>Zoutendijk &amp; F-W</strong></td>
-        <td><a href="chapter10.html">第 10 章</a></td>
-        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
-        <td>10–15 分计算 + 5 分简答</td>
-        <td>熟练拆分起作用约束、列解方向 LP1、算 <span class="math">\lambda_{\max}</span>、做受限精确搜索；能对比 Zoutendijk 与 F-W 异同并证定理 9.1—9.4。</td>
+        <td>18/18（100%）</td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>6/6</strong></div></td>
+        <td>20 分压轴：写对偶 + 大 M / 两阶段 + 最优基 / 对偶最优解；对偶单纯形近 8 年未考计算；<a href="review-03-question-bank.html#m-lp">去刷母题 →</a></td>
       </tr>
       <tr>
         <td><strong>K-T 与 F-J 条件</strong></td>
         <td><a href="chapter08.html">第 08 章</a></td>
-        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
-        <td>10–12 分（求点 / 验点）</td>
-        <td>能写不等式与混合约束 K-T/F-J 条件；会按积极约束组合分类求解；会检验可行性、乘子非负性与凸规划全局最优充分性。</td>
+        <td>17/18（94%）</td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>6/6</strong></div></td>
+        <td>10–15 分：写条件 + 验点/求点 + 凸规划最优性判定 + 23.6 尖点 F-J 反例；<a href="review-03-question-bank.html#m-kt">去刷母题 →</a></td>
       </tr>
       <tr>
         <td><strong>内外点罚函数法</strong></td>
         <td><a href="chapter09.html">第 09 章</a></td>
-        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
-        <td>10 分（专业多外点，学术多内点，但 22 下专业也考了对数内点）</td>
-        <td><strong>三类手算必须全会</strong>：平方外点法、对数障碍法、倒数障碍法；会证外点法单调性引理 8.1/8.2 及收敛主线。</td>
+        <td>16/18（89%）</td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>6/6</strong></div></td>
+        <td>10 分：平方外点、对数障碍、倒数障碍三类全会；外点引理 8.1 实考 2 次；<a href="review-03-question-bank.html#m-penalty">去刷母题 →</a></td>
       </tr>
       <tr>
         <td><strong>理论证明与推导</strong></td>
         <td><a href="review-02-proofs.html">证明专栏</a></td>
-        <td><div class="freq-bar-wrap"><div class="freq-bar"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
-        <td>约 15–25 分（占卷面 ~20%）</td>
-        <td>覆盖无约束（牛顿/CG/DFP/最速下降）、LP（顶点/对偶）、凸规划（驻点/K-T）、罚函数与可行方向法核心定理。</td>
+        <td>18/18（100%）</td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar"><i style="width:100%"></i></div><strong>6/6</strong></div></td>
+        <td>无约束算法证明近年 6/6 必考；LP 理论 2/6；外点单调性 2/18；<a href="review-02-proofs.html">全部 22 题板书 →</a></td>
+      </tr>
+      <tr>
+        <td><strong>Zoutendijk &amp; F-W</strong></td>
+        <td><a href="chapter10.html">第 10 章</a></td>
+        <td>8/18（44%）</td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:83%"></i></div><strong>5/6 ↑</strong></div></td>
+        <td>21–24 连续 5 套大计算，25.1 考简答思想，24.1 考与 F-W 异同；<a href="review-03-question-bank.html#m-feasible">去刷母题 →</a></td>
       </tr>
       <tr>
         <td><strong>实际问题建模</strong></td>
         <td><a href="chapter01.html">01</a>、<a href="chapter05.html">05 章</a></td>
-        <td><div class="freq-bar-wrap"><div class="freq-bar"><i style="width:75%"></i></div><strong>3/4</strong></div></td>
-        <td>5–10 分（只建模不求解）</td>
-        <td>清晰定义决策变量、写出目标函数（欧氏距离和、吨千米数、极小化 <span class="math">\|\mathbf{x}\|_\infty</span> 转 LP）及完整供需/非负约束。</td>
+        <td>16/18（89%）</td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar"><i style="width:83%"></i></div><strong>5/6</strong></div></td>
+        <td>近年收敛为选址运输（3 次）与无穷范数/生产计划转 LP（2 次）；<a href="review-03-question-bank.html#m-modeling">去刷母题 →</a></td>
       </tr>
       <tr>
         <td><strong>一维搜索简答</strong></td>
         <td><a href="chapter03.html">第 03 章</a></td>
-        <td><div class="freq-bar-wrap"><div class="freq-bar"><i style="width:75%"></i></div><strong>3/4</strong></div></td>
-        <td>10 分简答</td>
-        <td>能用准确语言简述并对比：二次插值 vs 三次插值、三点二次插值 vs 0.618 法、精确搜索 vs 非精确搜索。</td>
+        <td>16/18（89%）</td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar"><i style="width:67%"></i></div><strong>4/6</strong></div></td>
+        <td>近五年 100% 考纯简答（0 次手算）：黄金分割、三点二次/三次插值、精确 vs 非精确；<a href="#short-qa">直达背诵 →</a></td>
       </tr>
     </tbody>
   </table></div>
 
-  <h3>1.2 四套历年真题逐题对照表</h3>
+  <h3>1.3 近五年六套真题（2021.1—2025.1）逐题对照表</h3>
   <div class="table-wrap"><table class="rev-table">
     <thead>
       <tr>
         <th>题号</th>
-        <th>2022 上（2022.6）</th>
-        <th>2022 下（2023.1）</th>
-        <th>2023 上（2023.6）</th>
-        <th>2023 下（2024.1）</th>
+        <th>2021.1</th>
+        <th>2022.6</th>
+        <th>2023.1</th>
+        <th>2023.6</th>
+        <th>2024.1</th>
+        <th><strong>2025.1（最新，不分卷）</strong></th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td><strong>一</strong></td>
-        <td>料场运输计划建模（10）</td>
-        <td>三点二次插值与 0.618 思想（10）</td>
-        <td>精确与非精确一维搜索思想与异同（10）</td>
-        <td>Zoutendijk 与 F-W 异同（5）</td>
+        <td>生产计划矩阵建模+对偶(10)</td>
+        <td>料场运输建模(10)</td>
+        <td>三点二次与 0.618 思想(10)</td>
+        <td>精确与非精确搜索异同(10)</td>
+        <td>Zoutendijk 与 F-W 异同(5)</td>
+        <td>黄金分割与可行方向法思想(10)</td>
       </tr>
       <tr>
         <td><strong>二</strong></td>
-        <td>二次 vs 三次插值思想与优势（10）</td>
-        <td>阻尼牛顿、FR、DFP 同题手算（15）</td>
-        <td>新料场选址 + 运输联合建模（10）</td>
-        <td>超市选址距离和最小建模（5）</td>
+        <td>最速下降手算(10)</td>
+        <td>二次 vs 三次插值(10)</td>
+        <td>阻尼牛顿/FR/DFP(15)</td>
+        <td>新料场选址运输建模(10)</td>
+        <td>超市选址距离和建模(5)</td>
+        <td>三元二次判凸+牛顿方向下降证(10)</td>
       </tr>
       <tr>
         <td><strong>三</strong></td>
-        <td>正定二次最优解 + 牛顿一步收敛证（10）</td>
-        <td>验证给定点是否 K-T 点及最优性（10）</td>
-        <td>有界标准型 LP 顶点最优性证明（10）</td>
-        <td>阻尼牛顿、FR、DFP 同题手算（20）</td>
+        <td>FR 下降性证+反推方向(10)</td>
+        <td>二次最优+牛顿一步证(10)</td>
+        <td>验 K-T 点与最优性(10)</td>
+        <td>有界 LP 顶点最优性证(10)</td>
+        <td>阻尼牛顿/FR/DFP(20)</td>
+        <td>二次精确步长+最速下降步长推导(10)</td>
       </tr>
       <tr>
         <td><strong>四</strong></td>
-        <td>FR 共轭梯度系数推导（15）</td>
-        <td>证拟牛顿方程 + A 共轭表示极小点（15）</td>
-        <td>DFP 下降性证明 + 求下步方向（15）</td>
-        <td>写 K-T 条件并求最优解与最优值（12）</td>
+        <td>验 K-T 点(10)</td>
+        <td>FR 系数推导(15)</td>
+        <td>拟牛顿方程+A 共轭证(15)</td>
+        <td>DFP 下降证+反推方向(15)</td>
+        <td>写 K-T 条件并求最优解(12)</td>
+        <td>DFP 拟牛顿手算(15)</td>
       </tr>
       <tr>
         <td><strong>五</strong></td>
-        <td>求约束问题 K-T 点（10）</td>
-        <td>Zoutendijk 可行方向法计算（10）</td>
-        <td>求可行点，判 F-J 与 K-T 及原因（10）</td>
-        <td>Zoutendijk 可行方向法求解（13）</td>
+        <td>Zoutendijk 求解(15)</td>
+        <td>求 K-T 点(10)</td>
+        <td>Zoutendijk 计算(10)</td>
+        <td>可行点、F-J 与 K-T 反例(10)</td>
+        <td>Zoutendijk 求解(13)</td>
+        <td>三元 FR 共轭梯度手算(10)</td>
       </tr>
       <tr>
         <td><strong>六</strong></td>
-        <td>Zoutendijk 求最优解与值（15）</td>
-        <td><span class="math">\min\|\mathbf{x}\|_\infty</span> 转 LP 并写对偶（10）</td>
-        <td>Zoutendijk 求下一迭代点（15）</td>
-        <td>证对数和凸性与驻点最优 + 最速下降量（15）</td>
+        <td>对偶充分性+共轭 n 步证(15)</td>
+        <td>Zoutendijk 求解(15)</td>
+        <td>min‖x‖∞ 转 LP+对偶(10)</td>
+        <td>Zoutendijk 下一点(15)</td>
+        <td>对数凸性驻点+最速下降量(15)</td>
+        <td>LP 写对偶+两阶段法(20)</td>
       </tr>
       <tr>
-        <td><strong>专业 7–8</strong></td>
-        <td>七：两阶段 + 对偶（20）<br>八：外点罚函数（10）</td>
-        <td>七：对数障碍内点（10）<br>八：大 M + 对偶解（20）</td>
-        <td>七：大 M + 对偶 + 最优基（20）<br>八：外点罚函数（10）</td>
-        <td>七：外点罚函数（10）<br>八：两阶段 + 对偶 + 图解（20）</td>
+        <td><strong>专 7–8</strong></td>
+        <td>七外点(10)；八大M+对偶(20)</td>
+        <td>七两阶段+对偶(20)；八外点(10)</td>
+        <td>七对数内点(10)；八大M+对偶(20)</td>
+        <td>七大M+对偶+最优基(20)；八外点(10)</td>
+        <td>七外点(10)；八两阶段+对偶+图解(20)</td>
+        <td>七倒数障碍内点法(10)</td>
       </tr>
       <tr>
-        <td><strong>学术 9–10</strong></td>
-        <td>九：大 M + 对偶（20）<br>十：对数障碍内点（10）</td>
-        <td>九：倒数障碍内点（10）<br>十：大 M + 对偶解（20）</td>
-        <td>九：两阶段 + 对偶 + 最优基（20）<br>十：对数内点罚函数（10）</td>
-        <td>九：内点罚函数（10）<br>十：大 M + 对偶 + 图解（20）</td>
+        <td><strong>学 9–10</strong></td>
+        <td>九对数内点(10)；十两阶段+对偶(20)</td>
+        <td>九大M+对偶(20)；十对数内点(10)</td>
+        <td>九倒数内点(10)；十大M+对偶(20)</td>
+        <td>九两阶段+对偶+最优基(20)；十对数内点(10)</td>
+        <td>九内点(10)；十大M+对偶+图解(20)</td>
+        <td>八 K-T 条件+验(1,1)+最优性(15)</td>
       </tr>
     </tbody>
   </table></div>
 
   <div class="trap-box">
-    <strong>刷旧真题避坑备忘（原卷视觉核对过的 3 处题面疑点，做题时切勿被卡死）</strong>
-    <p>① <strong>2022 上 第九题</strong>：题面称线性规划，但第二条约束印作乘积 <span class="math">x_1 x_2\ge 1</span>（疑漏运算符）；② <strong>2023 下 第八/十题</strong>：非负变量下同时要求 <span class="math">x_1+x_2\le 4</span> 与 <span class="math">2x_1+3x_2\ge 18</span>，可行域实际为空，练单纯形与图解时需识破矛盾；③ <strong>2023 下 第六(1)题</strong>：<span class="math">f(\mathbf{x})=-\sum\log(\alpha_i+x_i)</span> 必须先补写定义域 <span class="math">\alpha_i+x_i&gt;0</span>，且其真实梯度分量恒负，第 (2) 问应按严格条件命题“<em>若存在内点驻点，则必为全局极小点</em>”证明。</p>
+    <strong>刷真题勘误与避坑备忘（结合 82 页原卷扫描件最新核实）</strong>
+    <p>① <strong>2022.6 第九题已勘正</strong>：此前电子版漏印减号，对照原扫描件确认第二约束实为 <span class="math">x_1-x_2\ge 1</span>（与 2016.1 第十题完全一致，最优解 <span class="math">(3,2)^{\mathsf T}</span>）；② <strong>2024.1 第八/十题</strong>：<span class="math">x_1+x_2\le 4</span> 与 <span class="math">2x_1+3x_2\ge 18</span> 在非负约束下可行域为空，需识破无解矛盾；③ <strong>2023.6 第六(1)（24.1 六(1)）</strong>：对数和函数必须先补写定义域 <span class="math">\alpha_i+x_i&gt;0</span>，第 (2) 问按条件命题严格证明。</p>
   </div>
 </section>
 
@@ -687,8 +721,8 @@
   </div>
 
   <div class="bottom-nav">
-    <a href="chapter10.html">← 第 10 章：可行方向法</a>
-    <a href="review-02-proofs.html"><strong>进入独立证明题专栏（18 题板书汇编）→</strong></a>
+    <a href="review-03-question-bank.html">→ 去重母题库（18 套真题分类）</a>
+    <a href="review-02-proofs.html"><strong>进入独立证明题专栏（22 题板书汇编）→</strong></a>
   </div>
 </section>
 

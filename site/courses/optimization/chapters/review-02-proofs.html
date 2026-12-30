@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../../../portal/reader.css"><link rel="stylesheet" href="../../../portal/ai-tutor.css"></head>
 <body class="review-page"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
 <header>
-  <div><strong>工程优化方法</strong><span>独立证明题专栏 · 18 道真题与考纲核心证明</span></div>
+  <div><strong>工程优化方法</strong><span>独立证明题专栏 · 22 道真题与考纲核心证明</span></div>
   <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
 </header>
 <div class="layout">
@@ -22,11 +22,12 @@
   <div class="label">证明题专栏目录</div>
   <nav aria-label="证明题专栏目录">
     <a href="#proof-intro">专栏导读与背诵模式</a>
-    <a href="#tier1">第一档 · 真题原题与必背（P01–P08）</a>
-    <a href="#tier2">第二档 · 考纲点名候选（P09–P14）</a>
+    <a href="#tier1">第一档 · 真题原题与必背（P01–P08, P19–P22）</a>
+    <a href="#tier2">第二档 · 实考与考纲候选（P09–P14）</a>
     <a href="#tier3">第三档 · 对偶与基础工具（P15–P18）</a>
     <a href="#playbook">第四档 · 六大万能证明套路</a>
   </nav>
+  <p><a href="review-03-question-bank.html">→ 进入去重母题库（32 组）</a></p>
   <p><a href="review-01-summary.html">← 返回期末总复习主站</a></p>
   <p><a href="../index.html">← 返回课程目录</a></p>
 </aside>
@@ -35,7 +36,7 @@
 <section id="proof-intro">
   <div class="eyebrow">Proofs Column · 独立证明题专栏</div>
   <h1>《工程优化方法》核心证明题板书汇编</h1>
-  <p class="lead">老师复习单明确写明<strong>证明题占卷面约 20%</strong>，且 4 套历年真题每套都有 15–25 分的证明/推导题。本专栏按<strong>“第一档：真题已考 &amp; 老师新增点名（8 题）→ 第二档：考纲点名极高性价比候选（6 题）→ 第三档：对偶与基础工具（4 题）”</strong>分层编排。每道题都给出<strong>一眼记牢的证明骨架</strong>与<strong>零跳步板书推导</strong>。</p>
+  <p class="lead">结合 <strong>2012.1—2025.1 共 18 套真题</strong>与老师复习单，证明题每套必考且占卷面约 20%（近五年 6 套 100% 必考无约束算法证明）。本专栏已将 18 套卷中全部实考证明与考纲点名证明去重整理为 <strong>22 道完整板书证明</strong>（含最新 <strong>2025.1 精确步长推导</strong>与 <strong>2019 两次实考的外点法引理 8.1</strong>）。每道题均提供<strong>证明骨架</strong>与<strong>零跳步板书</strong>。</p>
 
   <div class="review-hero">
     <strong>高效刷证明两步法（支持主动回忆自测）</strong>
@@ -43,6 +44,7 @@
     <div class="review-hero-actions">
       <button type="button" class="btn-link primary" id="collapse-all-proofs">折叠全部详细证明（骨架自测模式）</button>
       <button type="button" class="btn-link" id="expand-all-proofs">展开全部板书（通读 / 打印模式）</button>
+      <a class="btn-link" href="review-03-question-bank.html">去重母题库（32 组）→</a>
       <a class="btn-link" href="review-01-summary.html">← 回到期末总复习主站</a>
     </div>
   </div>
@@ -51,7 +53,7 @@
     <div class="progress-head">
       <strong>证明题攻克打卡（自动保存在当前浏览器）</strong>
       <div>
-        <span id="mastery-count">已打卡 0 / 18 项（0%）</span>
+        <span id="mastery-count">已打卡 0 / 22 项（0%）</span>
         <button id="reset-mastery" type="button" style="margin-left:10px;font-size:12.5px;padding:3px 9px">清空本页打卡</button>
       </div>
     </div>
@@ -59,14 +61,14 @@
   </div>
 
   <div class="filter-bar" data-filter-group="proofs">
-    <button type="button" class="chip active" data-tag="all">全部 18 题</button>
-    <button type="button" class="chip" data-tag="exam">真题直接考过</button>
+    <button type="button" class="chip active" data-tag="all">全部 22 题</button>
+    <button type="button" class="chip" data-tag="exam">18 套真题实考过</button>
     <button type="button" class="chip" data-tag="unc">无约束算法</button>
     <button type="button" class="chip" data-tag="lp">线性规划与对偶</button>
     <button type="button" class="chip" data-tag="con">约束 / 罚函数 / 可行方向</button>
     <button type="button" class="chip" data-tag="cvx">凸性与最优性</button>
     <input type="search" placeholder="搜索证明题（如：FR、DFP、外点、顶点、K-T、Zoutendijk）" aria-label="搜索证明题">
-    <span class="caption" id="filter-count-proofs">当前显示 18 / 18 项</span>
+    <span class="caption" id="filter-count-proofs">当前显示 22 / 22 项</span>
   </div>
 </section>
 
@@ -75,7 +77,7 @@
   <p>这 8 道证明覆盖了 2022 上—2023 下全部 4 套试卷里的所有证明原题，外加老师专门提醒常考的“共轭梯度四种 <span class="math">\beta</span> 互推”。考前务必做到脱离讲义独立默写。</p>
 
   <!-- P01 -->
-  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+  <article class="proof-card tier-1" id="p01" data-filter-item="proofs" data-tags="exam unc">
     <div class="card-head">
       <h3>P01 · 正定二次函数唯一极小点与牛顿法一步收敛</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p01">已能默写</label>
@@ -105,7 +107,7 @@
   </article>
 
   <!-- P02 -->
-  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+  <article class="proof-card tier-1" id="p02" data-filter-item="proofs" data-tags="exam unc">
     <div class="card-head">
       <h3>P02 · 共轭梯度法四种组合系数（Daniel → SW/HS → PRP → FR → CD）完整推导与双向互推</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p02">已能默写</label>
@@ -149,7 +151,7 @@
   </article>
 
   <!-- P03 -->
-  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+  <article class="proof-card tier-1" id="p03" data-filter-item="proofs" data-tags="exam unc">
     <div class="card-head">
       <h3>P03 · <span class="math">A</span> 共轭非零向量组线性无关，且可线性表出二次函数极小点</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p03">已能默写</label>
@@ -178,7 +180,7 @@
   </article>
 
   <!-- P04 -->
-  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+  <article class="proof-card tier-1" id="p04" data-filter-item="proofs" data-tags="exam unc">
     <div class="card-head">
       <h3>P04 · 拟牛顿更新公式（秩一 / DFP / BFGS）满足拟牛顿条件（割线方程）</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p04">已能默写</label>
@@ -205,7 +207,7 @@
   </article>
 
   <!-- P05 -->
-  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+  <article class="proof-card tier-1" id="p05" data-filter-item="proofs" data-tags="exam unc">
     <div class="card-head">
       <h3>P05 · DFP 矩阵保正定性与搜索方向 <span class="math">\mathbf{d}_k=-H_k\mathbf{g}_k</span> 的下降性</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p05">已能默写</label>
@@ -235,7 +237,7 @@
   </article>
 
   <!-- P06 -->
-  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam lp">
+  <article class="proof-card tier-1" id="p06" data-filter-item="proofs" data-tags="exam lp">
     <div class="card-head">
       <h3>P06 · 非空有界标准型线性规划的最优解必在可行域顶点取到</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p06">已能默写</label>
@@ -262,7 +264,7 @@
   </article>
 
   <!-- P07 -->
-  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam cvx">
+  <article class="proof-card tier-1" id="p07" data-filter-item="proofs" data-tags="exam cvx">
     <div class="card-head">
       <h3>P07 · 对数函数和的凸性判定与可微凸函数内点驻点即全局极小点</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p07">已能默写</label>
@@ -292,7 +294,7 @@
   </article>
 
   <!-- P08 -->
-  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+  <article class="proof-card tier-1" id="p08" data-filter-item="proofs" data-tags="exam unc">
     <div class="card-head">
       <h3>P08 · 正定二次函数最速下降法的单步函数值下降量公式</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p08">已能默写</label>
@@ -320,6 +322,105 @@
       </ol>
     </details>
   </article>
+
+  <!-- P19 -->
+  <article class="proof-card tier-1" id="p19" data-filter-item="proofs" data-tags="exam unc">
+    <div class="card-head">
+      <h3>P19 · 正定二次函数精确线搜索步长与最速下降步长推导</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p19">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2025.1 第三题（10 分）· 2012.1 第二题</span>
+      <span class="badge src">第 03、04 章</span>
+    </div>
+    <p><strong>命题：</strong>设 <span class="math">f(\mathbf{x})=\tfrac{1}{2}\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}</span>（<span class="math">A\succ 0</span> 对称），<span class="math">\mathbf{d}^{(k)}</span> 为当前点 <span class="math">\mathbf{x}^{(k)}</span> 处的下降方向。求精确线搜索步长 <span class="math">\lambda_k=\arg\min_{\lambda&gt;0}f(\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)})</span>，并由此推出最速下降法步长 <span class="math">\lambda_k=\dfrac{\|\boldsymbol{\nabla}f(\mathbf{x}^{(k)})\|_2^2}{\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}A\boldsymbol{\nabla}f(\mathbf{x}^{(k)})}</span>。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>展开一元二次函数 <span class="math">\varphi(\lambda)=f(\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)})</span> → 令 <span class="math">\varphi'(\lambda)=0</span> 得 <span class="math">\lambda_k=-\dfrac{\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}}{(\mathbf{d}^{(k)})^{\mathsf T}A\mathbf{d}^{(k)}}&gt;0</span> → 代入最速下降方向 <span class="math">\mathbf{d}^{(k)}=-\boldsymbol{\nabla}f(\mathbf{x}^{(k)})</span> 秒出！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li>记 <span class="math">\varphi(\lambda)=f(\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)})</span>。利用 <span class="math">A=A^{\mathsf T}</span> 与 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})=A\mathbf{x}^{(k)}+\mathbf{b}</span> 展开得：
+          <div class="formula">\varphi(\lambda)=f(\mathbf{x}^{(k)})+\lambda\,\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}+\frac{1}{2}\lambda^2(\mathbf{d}^{(k)})^{\mathsf T}A\mathbf{d}^{(k)}.</div>
+        </li>
+        <li>因 <span class="math">A\succ 0</span> 且下降方向必满足 <span class="math">\mathbf{d}^{(k)}\ne\mathbf{0}</span>，故二次项系数 <span class="math">\tfrac{1}{2}(\mathbf{d}^{(k)})^{\mathsf T}A\mathbf{d}^{(k)}&gt;0</span>（开口向上的抛物线）。令 <span class="math">\varphi'(\lambda)=0</span> 得唯一极小点：
+          <div class="formula">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}+\lambda\,(\mathbf{d}^{(k)})^{\mathsf T}A\mathbf{d}^{(k)}=0 \implies \lambda_k=-\frac{\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}}{(\mathbf{d}^{(k)})^{\mathsf T}A\mathbf{d}^{(k)}}.</div>
+          由下降方向定义 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}&lt;0</span>，分子分母均正，故 <span class="math">\lambda_k&gt;0</span> 确为 <span class="math">\lambda&gt;0</span> 上全局极小步长。
+        </li>
+        <li>对最速下降法，取 <span class="math">\mathbf{d}^{(k)}=-\boldsymbol{\nabla}f(\mathbf{x}^{(k)})</span> 代入上式，两个负号相消即得 <span class="math">\lambda_k=\dfrac{\|\boldsymbol{\nabla}f(\mathbf{x}^{(k)})\|_2^2}{\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}A\boldsymbol{\nabla}f(\mathbf{x}^{(k)})}</span>。（证毕）</li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P20 -->
+  <article class="proof-card tier-1" id="p20" data-filter-item="proofs" data-tags="exam unc">
+    <div class="card-head">
+      <h3>P20 · FR 共轭梯度法搜索方向 <span class="math">\mathbf{d}^{(k)}</span> 为下降方向的归纳证明</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p20">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2021.1 第三(1)题 · 2016.1 第二(1)题</span>
+      <span class="badge src">第 04 章 §4.3</span>
+    </div>
+    <p><strong>命题：</strong>设 <span class="math">f(\mathbf{x})</span> 一阶连续可微，用精确一维搜索的 FR 共轭梯度法求解极小点（<span class="math">\mathbf{d}^{(1)}=-\mathbf{g}_1</span>，<span class="math">\mathbf{d}^{(k+1)}=-\mathbf{g}_{k+1}+\beta_k\mathbf{d}^{(k)}</span>）。证明只要 <span class="math">\mathbf{g}_k\ne\mathbf{0}</span>，搜索方向 <span class="math">\mathbf{d}^{(k)}</span> 必为下降方向（且精确满足 <span class="math">\mathbf{g}_k^{\mathsf T}\mathbf{d}^{(k)}=-\|\mathbf{g}_k\|_2^2&lt;0</span>）。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong><span class="math">k=1</span> 直接由 <span class="math">\mathbf{d}^{(1)}=-\mathbf{g}_1</span> 得 <span class="math">-\|\mathbf{g}_1\|^2&lt;0</span>；对 <span class="math">k\ge 1</span>，将 <span class="math">\mathbf{d}^{(k+1)}=-\mathbf{g}_{k+1}+\beta_k\mathbf{d}^{(k)}</span> 左乘 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}</span>，利用精确一维搜索正交性 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}^{(k)}=0</span>，立刻消掉 <span class="math">\beta_k</span> 项得 <span class="math">-\|\mathbf{g}_{k+1}\|^2&lt;0</span>！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong><span class="math">k=1</span>：</strong>由初始化 <span class="math">\mathbf{d}^{(1)}=-\mathbf{g}_1</span>，只要 <span class="math">\mathbf{g}_1\ne\mathbf{0}</span>，有 <span class="math">\mathbf{g}_1^{\mathsf T}\mathbf{d}^{(1)}=-\|\mathbf{g}_1\|_2^2&lt;0</span>，故 <span class="math">\mathbf{d}^{(1)}</span> 为下降方向。</li>
+        <li><strong>一般步（对 <span class="math">k+1</span>）：</strong>假设 <span class="math">\mathbf{d}^{(k)}</span> 为下降方向且 <span class="math">\mathbf{g}_{k+1}\ne\mathbf{0}</span>。因沿 <span class="math">\mathbf{d}^{(k)}</span> 执行精确一维搜索得到 <span class="math">\mathbf{x}^{(k+1)}</span>，由精确搜索一阶正交条件（定理 19）必有 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}^{(k)}=0</span>。于是：
+          <div class="formula">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}^{(k+1)}=\mathbf{g}_{k+1}^{\mathsf T}\bigl(-\mathbf{g}_{k+1}+\beta_k\mathbf{d}^{(k)}\bigr)=-\|\mathbf{g}_{k+1}\|_2^2+\beta_k\underbrace{\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}^{(k)}}_{0}=-\|\mathbf{g}_{k+1}\|_2^2&lt;0.</div>
+          由方向导数判据，<span class="math">\mathbf{d}^{(k+1)}</span> 必为 <span class="math">f</span> 在 <span class="math">\mathbf{x}^{(k+1)}</span> 处的下降方向。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P21 -->
+  <article class="proof-card tier-1" id="p21" data-filter-item="proofs" data-tags="exam unc">
+    <div class="card-head">
+      <h3>P21 · 共轭方向法对正定二次函数至多 <span class="math">n</span> 步到达极小点（定理 4.6）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p21">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2021.1 第六(2)题 · 2013.1 第三题</span>
+      <span class="badge src">第 04 章 定理 4.4–4.6</span>
+    </div>
+    <p><strong>命题：</strong>设 <span class="math">A\in\mathbb{R}^{n\times n}</span> 对称正定，<span class="math">f(\mathbf{x})=\tfrac{1}{2}\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>，<span class="math">\mathbf{p}_1,\dots,\mathbf{p}_n</span> 为非零 <span class="math">A</span> 共轭向量组。证明沿该方向组依次作精确线搜索，从任意 <span class="math">\mathbf{x}^{(1)}</span> 出发至多 <span class="math">n</span> 步必达极小点（即 <span class="math">\mathbf{g}_{n+1}=\mathbf{0}</span>）。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>① 用 <span class="math">\mathbf{g}_{k+1}=\mathbf{g}_{j+1}+\sum_{i=j+1}^{k}\lambda_i A\mathbf{p}_i</span> 与 <span class="math">\mathbf{p}_j</span> 作内积，借助精确搜索 <span class="math">\mathbf{g}_{j+1}^{\mathsf T}\mathbf{p}_j=0</span> 和共轭性 <span class="math">\mathbf{p}_j^{\mathsf T}A\mathbf{p}_i=0</span>，证得 <span class="math">\mathbf{g}_{n+1}</span> 与<strong>全部 <span class="math">n</span> 个方向 <span class="math">\mathbf{p}_1,\dots,\mathbf{p}_n</span> 正交</strong>；② 由 P03 知它们线性无关构成 <span class="math">\mathbb{R}^n</span> 基，与一整组基正交的向量只能是 <span class="math">\mathbf{g}_{n+1}=\mathbf{0}</span>！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证最终梯度 <span class="math">\mathbf{g}_{n+1}</span> 与每个 <span class="math">\mathbf{p}_j\ (j=1,\dots,n)</span> 正交：</strong>由梯度递推 <span class="math">\mathbf{g}_{i+1}-\mathbf{g}_i=A(\mathbf{x}^{(i+1)}-\mathbf{x}^{(i)})=\lambda_i A\mathbf{p}_i</span>，累加从 <span class="math">i=j+1</span> 到 <span class="math">n</span> 得：
+          <div class="formula">\mathbf{g}_{n+1}=\mathbf{g}_{j+1}+\sum_{i=j+1}^{n}\lambda_i A\mathbf{p}_i.</div>
+          两边同与 <span class="math">\mathbf{p}_j</span> 作内积：因第 <span class="math">j</span> 步执行精确线搜索，有 <span class="math">\mathbf{g}_{j+1}^{\mathsf T}\mathbf{p}_j=0</span>；又对所有 <span class="math">i\ge j+1</span> 有 <span class="math">i\ne j</span>，由 <span class="math">A</span> 共轭性 <span class="math">\mathbf{p}_j^{\mathsf T}A\mathbf{p}_i=0</span>，于是：
+          <div class="formula">\mathbf{g}_{n+1}^{\mathsf T}\mathbf{p}_j=\underbrace{\mathbf{g}_{j+1}^{\mathsf T}\mathbf{p}_j}_{0}+\sum_{i=j+1}^{n}\lambda_i\underbrace{\mathbf{p}_j^{\mathsf T}A\mathbf{p}_i}_{0}=0\qquad (\forall j=1,\dots,n).</div>
+        </li>
+        <li><strong>推出 <span class="math">\mathbf{g}_{n+1}=\mathbf{0}</span>：</strong>由 P03 已证非零 <span class="math">A</span> 共轭向量组 <span class="math">\mathbf{p}_1,\dots,\mathbf{p}_n</span> 线性无关，构成 <span class="math">\mathbb{R}^n</span> 一组基，故存在标量 <span class="math">c_1,\dots,c_n</span> 使 <span class="math">\mathbf{g}_{n+1}=\sum_{j=1}^{n}c_j\mathbf{p}_j</span>。计算模平方：<span class="math">\|\mathbf{g}_{n+1}\|_2^2=\mathbf{g}_{n+1}^{\mathsf T}\left(\sum c_j\mathbf{p}_j\right)=\sum c_j(\mathbf{g}_{n+1}^{\mathsf T}\mathbf{p}_j)=0</span>，故 <span class="math">\mathbf{g}_{n+1}=\mathbf{0}</span>，由 <span class="math">A\succ 0</span> 即为唯一全局极小点。（证毕）</li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P22 -->
+  <article class="proof-card tier-1" id="p22" data-filter-item="proofs" data-tags="exam cvx">
+    <div class="card-head">
+      <h3>P22 · 历年高频凸集与凸函数证明四联（3 次原题锥集 / 下水平集 / Jensen / 逐点最大）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p22">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">12–19 年高频母题</span>
+      <span class="badge src">2016.1 八 · 2017.1 六/九 · 2017.7 四(2) · 2018.1 五(1) · 2018.7 五(2) · 2019.1/7 七/九</span>
+    </div>
+    <p><strong>打包四道直接考过的凸性短证明：</strong>(1) 凸锥 <span class="math">S=\{\mathbf{x}\mid \mathbf{x}=A\mathbf{y},\ \mathbf{y}\ge\mathbf{0}\}</span>（3 次原题）与椭圆 <span class="math">x_1^2/a^2+x_2^2/b^2\le 1</span>（2 次原题）为凸集；(2) 凸函数下水平集 <span class="math">D_\alpha=\{\mathbf{x}\in D\mid f(\mathbf{x})\le\alpha\}</span> 为凸集（`2018.1 五(1)`）；(3) 有限个凸函数最大值 <span class="math">h(\mathbf{x})=\max_i f_i(\mathbf{x})</span> 为凸函数（`2017.1 六(2)`）；(4) 凸函数 Jensen 不等式（2 次原题）及正齐次函数凸性充要条件 <span class="math">f(\mathbf{x}+\mathbf{y})\le f(\mathbf{x})+f(\mathbf{y})</span>（`2017.7 四(2)`）。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>统一套路“任取两点 <span class="math">\mathbf{x}_1,\mathbf{x}_2</span> 与 <span class="math">\lambda\in[0,1]</span>，构造 <span class="math">\mathbf{x}_\lambda=(1-\lambda)\mathbf{x}_1+\lambda\mathbf{x}_2</span>，按定义直接验证！”Jensen 不等式对点数 <span class="math">m</span> 做数学归纳（关键技巧：把前 <span class="math">m-1</span> 项权重除以 <span class="math">1-\lambda_m</span> 归一后再套归纳假设）。</div>
+    <details>
+      <summary>展开四条精炼满分板书</summary>
+      <ol class="step-list">
+        <li><strong>(1) <span class="math">S=\{\mathbf{x}=A\mathbf{y}\mid\mathbf{y}\ge\mathbf{0}\}</span> 为凸集：</strong>任取 <span class="math">\mathbf{x}_1=A\mathbf{y}_1,\ \mathbf{x}_2=A\mathbf{y}_2\ (\mathbf{y}_1,\mathbf{y}_2\ge\mathbf{0})</span> 及 <span class="math">\lambda\in[0,1]</span>，令 <span class="math">\mathbf{y}_\lambda=(1-\lambda)\mathbf{y}_1+\lambda\mathbf{y}_2\ge\mathbf{0}</span>，则 <span class="math">(1-\lambda)\mathbf{x}_1+\lambda\mathbf{x}_2=A\mathbf{y}_\lambda\in S</span>。<em>椭圆凸集</em>只需说明二次函数 <span class="math">g(\mathbf{x})=x_1^2/a^2+x_2^2/b^2</span> 的 Hessian <span class="math">\operatorname{diag}(2/a^2,2/b^2)\succ 0</span> 是凸函数，故其下水平集 <span class="math">\{g(\mathbf{x})\le 1\}</span> 由 (2) 立得凸集！</li>
+        <li><strong>(2) 下水平集 <span class="math">D_\alpha</span> 为凸集：</strong>任取 <span class="math">\mathbf{x}_1,\mathbf{x}_2\in D_\alpha</span> 及 <span class="math">\lambda\in[0,1]</span>，由 <span class="math">D</span> 凸得 <span class="math">\mathbf{x}_\lambda\in D</span>；由 <span class="math">f</span> 凸得 <span class="math">f(\mathbf{x}_\lambda)\le (1-\lambda)f(\mathbf{x}_1)+\lambda f(\mathbf{x}_2)\le (1-\lambda)\alpha+\lambda\alpha=\alpha</span>，故 <span class="math">\mathbf{x}_\lambda\in D_\alpha</span>。</li>
+        <li><strong>(3) 逐点最大值 <span class="math">h(\mathbf{x})=\max_{1\le i\le k}f_i(\mathbf{x})</span> 为凸函数：</strong>对每个 <span class="math">i</span> 均有 <span class="math">f_i(\mathbf{x}_\lambda)\le (1-\lambda)f_i(\mathbf{x}_1)+\lambda f_i(\mathbf{x}_2)\le (1-\lambda)h(\mathbf{x}_1)+\lambda h(\mathbf{x}_2)</span>；因上界与 <span class="math">i</span> 无关，对左端取 <span class="math">\max_i</span> 立得 <span class="math">h(\mathbf{x}_\lambda)\le (1-\lambda)h(\mathbf{x}_1)+\lambda h(\mathbf{x}_2)</span>。</li>
+        <li><strong>(4) Jensen 不等式（归纳步）与正齐次次可加性：</strong>设 <span class="math">m-1</span> 成立，对 <span class="math">m</span> 个点若 <span class="math">\lambda_m=1</span> 显然成立；若 <span class="math">\lambda_m&lt;1</span>，令 <span class="math">\mu_i=\dfrac{\lambda_i}{1-\lambda_m}\ge 0\ (\sum_{i=1}^{m-1}\mu_i=1)</span>，则 <span class="math">f\!\left((1-\lambda_m)\sum_{i=1}^{m-1}\mu_i\mathbf{x}_i+\lambda_m\mathbf{x}_m\right)\le (1-\lambda_m)f\!\left(\sum_{i=1}^{m-1}\mu_i\mathbf{x}_i\right)+\lambda_m f(\mathbf{x}_m)\le \sum_{i=1}^{m}\lambda_i f(\mathbf{x}_i)</span>。对正齐次函数（<span class="math">f(\theta\mathbf{x})=\theta f(\mathbf{x})</span>）：若凸，取 <span class="math">\lambda=\tfrac{1}{2}</span> 得 <span class="math">\tfrac{1}{2}f(\mathbf{x}+\mathbf{y})=f\!\left(\tfrac{\mathbf{x}+\mathbf{y}}{2}\right)\le\tfrac{1}{2}(f(\mathbf{x})+f(\mathbf{y}))</span>；反之若次可加，则 <span class="math">f((1-\lambda)\mathbf{x}+\lambda\mathbf{y})\le f((1-\lambda)\mathbf{x})+f(\lambda\mathbf{y})=(1-\lambda)f(\mathbf{x})+\lambda f(\mathbf{y})</span>。（证毕）</li>
+      </ol>
+    </details>
+  </article>
 </section>
 
 <section id="tier2">
@@ -327,13 +428,14 @@
   <p>老师在 <code>exam/复习.pdf</code> 第 7、8、9 项均白纸黑字要求了“证明”或“重要结论证明”。前 4 套旧卷已轮考过无约束与 LP 证明，这 6 道题是新试卷最有可能轮换到的证明大题，且每道证明逻辑高度结构化。</p>
 
   <!-- P09 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+  <article class="proof-card tier-1" id="p09" data-filter-item="proofs" data-tags="exam con">
     <div class="card-head">
       <h3>P09 · 外点罚函数法三条单调性（引理 8.1）与下界夹逼（引理 8.2）</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p09">已能默写</label>
     </div>
     <div class="badge-row">
-      <span class="badge key">复习单第 8 项：重要结论证明（极高性价比）</span>
+      <span class="badge hot">真题原题：2019.1 七/九 · 2019.7 七/九（两次 15 分大题实考！）</span>
+      <span class="badge key">复习单第 8 项：重要结论证明</span>
       <span class="badge src">第 09 章 PDF P24–25</span>
     </div>
     <p><strong>命题：</strong>设 <span class="math">F(\mathbf{x},\sigma)=f(\mathbf{x})+\sigma P(\mathbf{x})</span>（其中 <span class="math">P(\mathbf{x})\ge 0</span> 且 <span class="math">\mathbf{x}\in S\iff P(\mathbf{x})=0</span>），<span class="math">0&lt;\sigma_k&lt;\sigma_{k+1}</span>，<span class="math">\mathbf{x}^{(k)},\mathbf{x}^{(k+1)}</span> 分别为对应无约束极小点，<span class="math">\mathbf{x}^*</span> 为原约束问题最优解。证明：<br>
@@ -361,7 +463,7 @@
   </article>
 
   <!-- P10 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+  <article class="proof-card" id="p10" data-filter-item="proofs" data-tags="con">
     <div class="card-head">
       <h3>P10 · 外点罚函数法全局收敛定理（定理 8.3）</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p10">已能默写</label>
@@ -386,7 +488,7 @@
   </article>
 
   <!-- P11 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+  <article class="proof-card" id="p11" data-filter-item="proofs" data-tags="con">
     <div class="card-head">
       <h3>P11 · 内点障碍函数法三条单调性（引理 8.4）与收敛主线（定理 8.5）</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p11">已能默写</label>
@@ -420,7 +522,7 @@
   </article>
 
   <!-- P12 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+  <article class="proof-card" id="p12" data-filter-item="proofs" data-tags="con">
     <div class="card-head">
       <h3>P12 · 线性约束可行方向充要条件（定理 9.1）与 Zoutendijk 停止判据 <span class="math">\iff</span> K-T 点（定理 9.2）</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p12">已能默写</label>
@@ -454,12 +556,13 @@
   </article>
 
   <!-- P13 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+  <article class="proof-card tier-1" id="p13" data-filter-item="proofs" data-tags="exam con">
     <div class="card-head">
       <h3>P13 · Frank–Wolfe 方法：终止即 K-T 点（定理 9.3）与可行下降性（定理 9.4）</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p13">已能默写</label>
     </div>
     <div class="badge-row">
+      <span class="badge hot">真题原题：2018.1 五(2)（可行下降性实考）</span>
       <span class="badge key">复习单第 9 项：F-W 方向及 K-T 点</span>
       <span class="badge src">第 10 章 PDF P32–34</span>
     </div>
@@ -481,7 +584,7 @@
   </article>
 
   <!-- P14 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="cvx con">
+  <article class="proof-card" id="p14" data-filter-item="proofs" data-tags="cvx con">
     <div class="card-head">
       <h3>P14 · 凸规划下 K-T 点必为全局最优解（定理 7.5 / 7.9）</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p14">已能默写</label>
@@ -516,12 +619,13 @@
   <h2><small>第三档 · 线性规划对偶与基础工具高频证明（P15–P18）</small>随时可能考成 5–10 分证明小题的核心基础</h2>
 
   <!-- P15 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="lp">
+  <article class="proof-card tier-1" id="p15" data-filter-item="proofs" data-tags="exam lp">
     <div class="card-head">
       <h3>P15 · 线性规划弱对偶定理、推论 1/2 与互补松弛定理</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p15">已能默写</label>
     </div>
     <div class="badge-row">
+      <span class="badge hot">真题原题：2021.1 六(1)（推论 1 实考）</span>
       <span class="badge key">复习单第 6 项：部分重要的理论证明</span>
       <span class="badge src">第 07 章 PDF P180–189</span>
     </div>
@@ -541,7 +645,7 @@
   </article>
 
   <!-- P16 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="cvx unc">
+  <article class="proof-card" id="p16" data-filter-item="proofs" data-tags="cvx unc">
     <div class="card-head">
       <h3>P16 · 方向导数验证下降方向与无约束一阶必要 / 二阶充分条件</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p16">已能默写</label>
@@ -565,7 +669,7 @@
   </article>
 
   <!-- P17 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="cvx unc">
+  <article class="proof-card" id="p17" data-filter-item="proofs" data-tags="exam cvx unc">
     <div class="card-head">
       <h3>P17 · 凸规划局部极小即全局极小、最优解集为凸集与牛顿方向下降性</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p17">已能默写</label>
@@ -590,7 +694,7 @@
   </article>
 
   <!-- P18 -->
-  <article class="proof-card" data-filter-item="proofs" data-tags="unc lp">
+  <article class="proof-card" id="p18" data-filter-item="proofs" data-tags="unc lp">
     <div class="card-head">
       <h3>P18 · 精确一维搜索正交性（定理 19）与单纯形法最优判别定理（定理 4.1）</h3>
       <label class="check-label"><input type="checkbox" data-mastery="p18">已能默写</label>
@@ -663,7 +767,7 @@
 
   <div class="bottom-nav">
     <a href="review-01-summary.html">← 返回期末总复习主站</a>
-    <a href="../index.html">返回《工程优化方法》课程目录 →</a>
+    <a href="review-03-question-bank.html"><strong>进入去重母题库（18 套真题分类）→</strong></a>
   </div>
 </section>
 
