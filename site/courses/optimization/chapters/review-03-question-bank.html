@@ -30,9 +30,10 @@
     <a href="#m-modeling">六、实际问题建模</a>
     <a href="#m-oned">七、一维搜索（简答/经典题）</a>
     <a href="#m-proof-map">八、证明题母题索引</a>
+    <a href="#m-homework">九、作业高危待考押题池（Q33–Q39）</a>
   </nav>
   <p><a href="review-01-summary.html">← 返回期末总复习主站</a></p>
-  <p><a href="review-02-proofs.html">→ 进入独立证明题专栏</a></p>
+  <p><a href="review-02-proofs.html">→ 进入独立证明题专栏（24 题）</a></p>
   <p><a href="../index.html">← 返回课程目录</a></p>
 </aside>
 <main>
@@ -40,16 +41,16 @@
 <section id="bank-intro">
   <div class="eyebrow">Deduplicated Question Bank · 2012—2025 十八套真题</div>
   <h1>《工程优化方法》去重母题库</h1>
-  <p class="lead">本页把 2012.1—2025.1 共 <strong>18 套独立真题</strong>（剔除 7 页重复扫描副本）全部拆解、合并同源原题与微调变式，按 <strong>8 大知识点模块</strong>凝练为 <strong>36 道高含金量母题</strong>。2025 年 1 月最新卷中 8 道大题有 6 道直接回流自 2012—2019 老题库——把本页常青母题与近五年新题刷透，考场命中率极高。</p>
+  <p class="lead">本页把 2012.1—2025.1 共 <strong>18 套独立真题</strong>与《作业 1–9》（陈开周课后习题原题源）全部拆解去重，按 <strong>9 大知识点模块</strong>凝练为 <strong>39 组核心母题</strong>。比对证实：绝大多数历年真题直接源自《作业 1–9》，而 2025.1 最新卷更有 6/8 题直接回流自老题库——刷透本页常青母题与新增的 <strong>7 道作业高危待考题</strong>，考场命中率极高。</p>
 
   <div class="review-hero">
-    <strong>刷题使用建议（按“原题重现次数 + 近五年趋势”优先排序）</strong>
-    <p>优先点选下方<strong>“多次原题重现（≥2 次）”</strong>与<strong>“2025.1 最新卷回流”</strong>标签，先把高频母题亲手算一遍，再展开每道题的“变式对照与核对答案”检查数值与踩坑点。</p>
+    <strong>刷题使用建议（按“原题重现次数 + 近五年趋势 + 作业待考池”优先排序）</strong>
+    <p>先点选下方<strong>“多次原题重现（≥2 次）”</strong>与<strong>“2025.1 最新卷”</strong>打牢基本盘，再切到<strong>“作业高危待考”</strong>补齐近五年尚未抽中、但极易回流的 7 道作业原题。</p>
     <div class="review-hero-actions">
       <button type="button" class="btn-link primary" id="collapse-all-proofs">折叠全部参考答案（刷题模式）</button>
       <button type="button" class="btn-link" id="expand-all-proofs">展开全部答案与变式</button>
       <a class="btn-link" href="review-01-summary.html">← 期末总复习主站</a>
-      <a class="btn-link" href="review-02-proofs.html">证明题专栏（22 题）→</a>
+      <a class="btn-link" href="review-02-proofs.html">证明题专栏（24 题）→</a>
     </div>
   </div>
 
@@ -57,7 +58,7 @@
     <div class="progress-head">
       <strong>母题刷题打卡进度（自动保存）</strong>
       <div>
-        <span id="mastery-count">已打卡 0 / 32 项（0%）</span>
+        <span id="mastery-count">已打卡 0 / 39 项（0%）</span>
         <button id="reset-mastery" type="button" style="margin-left:10px;font-size:12.5px;padding:3px 9px">清空本页打卡</button>
       </div>
     </div>
@@ -65,13 +66,14 @@
   </div>
 
   <div class="filter-bar" data-filter-group="bank">
-    <button type="button" class="chip active" data-tag="all">全部母题</button>
+    <button type="button" class="chip active" data-tag="all">全部 39 组</button>
     <button type="button" class="chip" data-tag="repeat">多次原题重现（≥2 次）</button>
     <button type="button" class="chip" data-tag="y2025">2025.1 最新卷</button>
     <button type="button" class="chip" data-tag="recent">近五年（2021–2025）</button>
+    <button type="button" class="chip" data-tag="hw">作业高危待考（7 组）</button>
     <button type="button" class="chip" data-tag="official">含 12–14 官方解</button>
-    <input type="search" placeholder="搜索母题（如：DFP、两阶段、倒数障碍、反推偏导、Zoutendijk）" aria-label="搜索母题">
-    <span class="caption" id="filter-count-bank">当前显示 32 / 32 项</span>
+    <input type="search" placeholder="搜索母题（如：DFP、互补松弛、倒数障碍、作业、Zoutendijk）" aria-label="搜索母题">
+    <span class="caption" id="filter-count-bank">当前显示 39 / 39 项</span>
   </div>
 </section>
 
@@ -680,7 +682,131 @@
   </article>
 
   <div class="bottom-nav">
-    <a href="review-02-proofs.html">← 独立证明题专栏（22 题）</a>
+    <a href="#m-homework">↓ 查看模块九：作业高危待考押题池（Q33–Q39）</a>
+    <a href="review-02-proofs.html">独立证明题专栏（24 题）→</a>
+  </div>
+</section>
+
+<section id="m-homework">
+  <h2><small>模块九 · 题源深挖：作业 1–9 里出现、但近五年尚未抽中的高危待考题</small>陈开周教材课后作业押题池（Q33–Q39）</h2>
+  <p>核对西电课程《作业 1–9》发现：超过半数的历年真题直接来自作业原题（如作业 3 习题 2.21(3) = 2012.1 / 2025.1 原题，作业 6 三 = 2016.1 / 2022.6 原题，作业 8 第 2 题 = 2021.1 原题，作业 9 习题 8.1/8.2/8.9/8.10 几乎全员登卷）。以下 <strong>7 组作业原题在 2021—2025 尚未直接命题</strong>，极具轮换出题或原题回流潜力：</p>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="hw">
+    <div class="card-head">
+      <h3>Q33 · 外点法“恰好可行即全局最优”短证明（作业 9 习题 8.4）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb33">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">作业高危待考 · 3 行满分证明</span>
+      <span class="badge src">作业 9 习题 8.4 · 对应证明专栏 P23</span>
+    </div>
+    <p><strong>题目：</strong>在外点罚函数法 <span class="math">T(\mathbf{x};M_k)=f(\mathbf{x})+M_k P(\mathbf{x})</span>（<span class="math">M_k&gt;0</span>，<span class="math">P(\mathbf{x})=\sum[\min\{0,g_i(\mathbf{x})\}]^2</span>）中，设 <span class="math">\mathbf{x}^{(k)}</span> 是 <span class="math">T(\mathbf{x};M_k)</span> 的无约束全局极小点，且恰好满足 <span class="math">P(\mathbf{x}^{(k)})=0</span>，证明 <span class="math">\mathbf{x}^{(k)}</span> 是原约束规划 (P) 的全局最优解。</p>
+    <details>
+      <summary>展开 3 行标准证明（完整板书见 <a href="review-02-proofs.html#p23">P23</a>）</summary>
+      <p>① 由 <span class="math">P(\mathbf{x}^{(k)})=0</span> 及罚项构造，知所有 <span class="math">g_i(\mathbf{x}^{(k)})\ge 0</span>，故 <span class="math">\mathbf{x}^{(k)}</span> 是原规划可行解；② 任取原规划可行解 <span class="math">\mathbf{x}\in S</span>，则必有 <span class="math">P(\mathbf{x})=0</span>；③ 由 <span class="math">\mathbf{x}^{(k)}</span> 的无约束极小性得 <span class="math">f(\mathbf{x}^{(k)})=f(\mathbf{x}^{(k)})+M_k\cdot 0=T(\mathbf{x}^{(k)};M_k)\le T(\mathbf{x};M_k)=f(\mathbf{x})+M_k\cdot 0=f(\mathbf{x})</span>，故 <span class="math">\mathbf{x}^{(k)}</span> 为全局最优解。</p>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="hw">
+    <div class="card-head">
+      <h3>Q34 · 互补松弛定理双向反求原/对偶最优解（作业 8 第 3、4 题）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb34">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">作业高危待考 · 10 分纯互补松弛计算</span>
+      <span class="badge src">作业 8 第 3、4 题</span>
+    </div>
+    <p><strong>题 A（已知对偶解反求原解）：</strong>LP <span class="math">\min\ x_1-2x_2+x_3</span>，<span class="math">\text{s.t.}\ x_1+x_2-2x_3+x_4=10,\ 2x_1-x_2+4x_3\le 8,\ -x_1+2x_2-4x_3\le 4,\ \mathbf{x}\ge\mathbf{0}</span>，已知对偶最优解 <span class="math">\mathbf{y}^*=\bigl(0,-\tfrac{3}{2},-\tfrac{7}{4}\bigr)^{\mathsf T}</span>，用互补松弛求原最优解。<br>
+    <strong>题 B（已知原解反求对偶解）：</strong>LP <span class="math">\min\ 2x_1+3x_2+5x_3+2x_4+3x_5</span>，<span class="math">\text{s.t.}\ x_1+x_2+2x_3+x_4+3x_5\ge 4,\ 2x_1-x_2+3x_3+x_4+x_5\ge 3,\ \mathbf{x}\ge\mathbf{0}</span>，已知原最优解 <span class="math">\mathbf{x}^*=(1,0,0,0,1)^{\mathsf T}</span>，用互补松弛求对偶最优解。</p>
+    <details>
+      <summary>展开精确求解与强对偶验算</summary>
+      <ul>
+        <li><strong>题 A 解</strong>：先算对偶约束余量 <span class="math">\mathbf{c}-A^{\mathsf T}\mathbf{y}^*=\bigl(\tfrac{9}{4},0,0,0\bigr)^{\mathsf T}</span>，因第 1 条对偶约束严格不等，故 <strong><span class="math">x_1^*=0</span></strong>；又 <span class="math">y_2^*=-\tfrac{3}{2}\ne 0,\ y_3^*=-\tfrac{7}{4}\ne 0</span>，故第 2、3 条原约束必取等号：<span class="math">-x_2+4x_3=8,\ 2x_2-4x_3=4\implies x_2^*=12,\ x_3^*=5</span>；代回第 1 条等式得 <span class="math">x_4^*=8</span>。得 <strong><span class="math">\mathbf{x}^*=(0,12,5,8)^{\mathsf T}</span></strong>，验算 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^*=\mathbf{b}^{\mathsf T}\mathbf{y}^*=-19</span>！</li>
+        <li><strong>题 B 解</strong>：因 <span class="math">x_1^*=1&gt;0,\ x_5^*=1&gt;0</span>，故对偶第 1、5 条约束取等号：<span class="math">y_1+2y_2=2,\ 3y_1+y_2=3\implies \mathbf{y}^*=\bigl(\tfrac{4}{5},\tfrac{3}{5}\bigr)^{\mathsf T}</span>。核验全部 5 条对偶约束与非负性均满足，且 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^*=\mathbf{b}^{\mathsf T}\mathbf{y}^*=5</span>！</li>
+      </ul>
+    </details>
+  </article>
+
+  <article class="proof-card tier-1" data-filter-item="bank" data-tags="hw">
+    <div class="card-head">
+      <h3>Q35 · 非凸规划 K-T 点辨析陷阱（作业 8 第 1 题）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb35">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">作业高危待考 · 专考“K-T 点不一定是极小点”</span>
+      <span class="badge src">作业 8 第 1 题</span>
+    </div>
+    <p><strong>题目：</strong>写出 <span class="math">\min\ -(x-4)^2,\ \text{s.t.}\ 1\le x\le 6</span> 的 K-T 条件并求出全部 K-T 点，指出哪个是全局极小点。</p>
+    <details>
+      <summary>展开全部 3 个 K-T 点核对</summary>
+      <p>改写 <span class="math">g_1=x-1\ge 0,\ g_2=6-x\ge 0</span>，梯度平衡式 <span class="math">-2(x-4)-\lambda_1+\lambda_2=0</span>（<span class="math">\lambda_1,\lambda_2\ge 0</span>）。分 3 种情形均合法：① 内点 <span class="math">\lambda_1=\lambda_2=0\Rightarrow x=4</span>（目标 <span class="math">0</span>，实为<strong>极大点</strong>！）；② <span class="math">x=1\Rightarrow \lambda_1=6&gt;0,\ \lambda_2=0</span>（目标 <span class="math">-9</span>，<strong>全局极小点</strong>！）；③ <span class="math">x=6\Rightarrow \lambda_1=0,\ \lambda_2=4&gt;0</span>（目标 <span class="math">-4</span>，局部极小点）。原因：目标函数非凸（凹函数），K-T 仅为必要条件。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="hw">
+    <div class="card-head">
+      <h3>Q36 · <span class="math">Q</span>-共轭基展开公式与不同特征值特征向量 <span class="math">Q</span>-共轭（作业 6 习题 4.13–4.14）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb36">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">作业原题 · 2023.1 四(2) 的母定理</span>
+      <span class="badge src">作业 6 习题 4.13–4.14 · 对应证明专栏 P23</span>
+    </div>
+    <p><strong>题目：</strong>(1) 设 <span class="math">Q</span> 对称正定，<span class="math">\mathbf{p}_1,\dots,\mathbf{p}_n</span> 为非零 <span class="math">Q</span>-共轭向量组，证明任意 <span class="math">\mathbf{x}\in\mathbb{R}^n</span> 可展开为 <span class="math">\mathbf{x}=\sum_{i=1}^{n}\dfrac{\mathbf{p}_i^{\mathsf T}Q\mathbf{x}}{\mathbf{p}_i^{\mathsf T}Q\mathbf{p}_i}\mathbf{p}_i</span>；(2) 设 <span class="math">Q</span> 为实对称矩阵，证明对应不同特征值 <span class="math">\lambda_1\ne\lambda_2</span> 的两个特征向量必 <span class="math">Q</span>-共轭。</p>
+    <details>
+      <summary>展开关键证明（完整板书见 <a href="review-02-proofs.html#p23">P23</a>）</summary>
+      <p>(1) 设 <span class="math">\mathbf{x}=\sum c_i\mathbf{p}_i</span>，两边左乘 <span class="math">\mathbf{p}_j^{\mathsf T}Q</span> 消去交叉项立解 <span class="math">c_j</span>；(2) <span class="math">\lambda_1\mathbf{u}_1^{\mathsf T}\mathbf{u}_2=(Q\mathbf{u}_1)^{\mathsf T}\mathbf{u}_2=\mathbf{u}_1^{\mathsf T}(Q\mathbf{u}_2)=\lambda_2\mathbf{u}_1^{\mathsf T}\mathbf{u}_2</span>，因 <span class="math">\lambda_1\ne\lambda_2</span> 得 <span class="math">\mathbf{u}_1^{\mathsf T}\mathbf{u}_2=0</span>，进而 <span class="math">\mathbf{u}_1^{\mathsf T}Q\mathbf{u}_2=\lambda_2\mathbf{u}_1^{\mathsf T}\mathbf{u}_2=0</span>。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="hw">
+    <div class="card-head">
+      <h3>Q37 · 验证四种拟牛顿校正公式（McCormick / Pearson / BFGS / Broyden）（作业 6 习题 4.23）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb37">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">2017.7 / 2023.1 真题题源</span>
+      <span class="badge src">作业 6 习题 4.23 · 对应证明专栏 P24</span>
+    </div>
+    <p><strong>题目：</strong>证明 McCormick、Pearson、BFGS 与 Broyden 四种校正公式均满足拟牛顿方程 <span class="math">H_{k+1}\mathbf{y}_k=\mathbf{s}_k</span>（详细公式与统一约分演示见 <a href="review-02-proofs.html#p24">证明专栏 P24</a>）。</p>
+    <details>
+      <summary>展开一句话通杀法</summary>
+      <p>一律在更新式右端直接右乘列向量 <span class="math">\mathbf{y}_k</span>，把外积 <span class="math">(\mathbf{u}\mathbf{v}^{\mathsf T})\mathbf{y}_k=\mathbf{u}(\mathbf{v}^{\mathsf T}\mathbf{y}_k)</span> 拆出标量与分母约去，剩余项精确化简为 <span class="math">\mathbf{s}_k</span>！</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="hw">
+    <div class="card-head">
+      <h3>Q38 · 矩阵与残差平方和梯度证明（作业 2 习题 2.12–2.14）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb38">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge src">作业 2 习题 2.12–2.14 · 对应证明专栏 P24</span>
+    </div>
+    <p><strong>题目：</strong>证明 (1) <span class="math">\boldsymbol{\nabla}\|A\mathbf{x}-\mathbf{b}\|_2^2=2A^{\mathsf T}(A\mathbf{x}-\mathbf{b})</span>；(2) 若 <span class="math">A\in\mathbb{R}^{n\times n}</span> 未必对称，则 <span class="math">\boldsymbol{\nabla}(\mathbf{x}^{\mathsf T}A\mathbf{x})=(A+A^{\mathsf T})\mathbf{x}</span>。</p>
+    <details>
+      <summary>展开防丢分核心步（完整板书见 <a href="review-02-proofs.html#p24">P24</a>）</summary>
+      <p>把 <span class="math">\mathbf{x}^{\mathsf T}A\mathbf{x}=\sum_i\sum_j a_{ij}x_i x_j</span> 对第 <span class="math">k</span> 个分量 <span class="math">x_k</span> 求偏导（分别对 <span class="math">i=k</span> 与 <span class="math">j=k</span> 两个下标位置求导相加），即得 <span class="math">\sum_j a_{kj}x_j+\sum_i a_{ik}x_i=((A+A^{\mathsf T})\mathbf{x})_k</span>；再展开 <span class="math">\|A\mathbf{x}-\mathbf{b}\|_2^2=\mathbf{x}^{\mathsf T}(A^{\mathsf T}A)\mathbf{x}-2\mathbf{b}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{b}</span> 立得 (1)。</p>
+    </details>
+  </article>
+
+  <article class="proof-card" data-filter-item="bank" data-tags="hw">
+    <div class="card-head">
+      <h3>Q39 · 指派问题 0-1 整数规划建模（作业 1 习题 1.1）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="qb39">已刷完</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge src">作业 1 / 作业 3 习题 1.1</span>
+    </div>
+    <p><strong>题目：</strong>将 <span class="math">n</span> 种零件分派到 <span class="math">n</span> 台机床，每种零件恰在一台机床加工，每台机床恰加工一种零件，零件 <span class="math">i</span> 在机床 <span class="math">j</span> 上工时为 <span class="math">d_{ij}</span>，建立总加工时间最少的数学模型。</p>
+    <details>
+      <summary>展开标准 0-1 模型</summary>
+      <div class="formula">\min\ \sum_{i=1}^{n}\sum_{j=1}^{n} d_{ij}x_{ij},\qquad \text{s.t.}\ \sum_{j=1}^{n}x_{ij}=1\ (\forall i),\quad \sum_{i=1}^{n}x_{ij}=1\ (\forall j),\quad x_{ij}\in\{0,1\}.</div>
+    </details>
+  </article>
+
+  <div class="bottom-nav">
+    <a href="review-02-proofs.html">← 独立证明题专栏（24 题）</a>
     <a href="review-01-summary.html">返回期末总复习主站 →</a>
   </div>
 </section>

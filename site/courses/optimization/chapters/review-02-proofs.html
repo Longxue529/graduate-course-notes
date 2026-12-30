@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../../../portal/reader.css"><link rel="stylesheet" href="../../../portal/ai-tutor.css"></head>
 <body class="review-page"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
 <header>
-  <div><strong>工程优化方法</strong><span>独立证明题专栏 · 22 道真题与考纲核心证明</span></div>
+  <div><strong>工程优化方法</strong><span>独立证明题专栏 · 24 道真题与作业核心证明</span></div>
   <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
 </header>
 <div class="layout">
@@ -24,10 +24,10 @@
     <a href="#proof-intro">专栏导读与背诵模式</a>
     <a href="#tier1">第一档 · 真题原题与必背（P01–P08, P19–P22）</a>
     <a href="#tier2">第二档 · 实考与考纲候选（P09–P14）</a>
-    <a href="#tier3">第三档 · 对偶与基础工具（P15–P18）</a>
+    <a href="#tier3">第三档 · 对偶与作业高危证明（P15–P18, P23–P24）</a>
     <a href="#playbook">第四档 · 六大万能证明套路</a>
   </nav>
-  <p><a href="review-03-question-bank.html">→ 进入去重母题库（32 组）</a></p>
+  <p><a href="review-03-question-bank.html">→ 进入去重母题库（39 组）</a></p>
   <p><a href="review-01-summary.html">← 返回期末总复习主站</a></p>
   <p><a href="../index.html">← 返回课程目录</a></p>
 </aside>
@@ -36,7 +36,7 @@
 <section id="proof-intro">
   <div class="eyebrow">Proofs Column · 独立证明题专栏</div>
   <h1>《工程优化方法》核心证明题板书汇编</h1>
-  <p class="lead">结合 <strong>2012.1—2025.1 共 18 套真题</strong>与老师复习单，证明题每套必考且占卷面约 20%（近五年 6 套 100% 必考无约束算法证明）。本专栏已将 18 套卷中全部实考证明与考纲点名证明去重整理为 <strong>22 道完整板书证明</strong>（含最新 <strong>2025.1 精确步长推导</strong>与 <strong>2019 两次实考的外点法引理 8.1</strong>）。每道题均提供<strong>证明骨架</strong>与<strong>零跳步板书</strong>。</p>
+  <p class="lead">结合 <strong>2012.1—2025.1 共 18 套真题</strong>、官方教学大纲与《作业 1–9》，证明题每套必考且占卷面约 20%（近五年 6 套 100% 必考无约束算法证明）。本专栏已将全部实考证明与作业高危待考证明去重整理为 <strong>24 道完整板书证明</strong>（含 <strong>2025.1 精确步长推导</strong>、<strong>2019 两次实考的外点法引理 8.1</strong> 以及 <strong>作业 9 习题 8.4 / 作业 6 习题 4.13–4.14 &amp; 4.23</strong>）。每道题均提供<strong>证明骨架</strong>与<strong>零跳步板书</strong>。</p>
 
   <div class="review-hero">
     <strong>高效刷证明两步法（支持主动回忆自测）</strong>
@@ -44,7 +44,7 @@
     <div class="review-hero-actions">
       <button type="button" class="btn-link primary" id="collapse-all-proofs">折叠全部详细证明（骨架自测模式）</button>
       <button type="button" class="btn-link" id="expand-all-proofs">展开全部板书（通读 / 打印模式）</button>
-      <a class="btn-link" href="review-03-question-bank.html">去重母题库（32 组）→</a>
+      <a class="btn-link" href="review-03-question-bank.html">去重母题库（39 组）→</a>
       <a class="btn-link" href="review-01-summary.html">← 回到期末总复习主站</a>
     </div>
   </div>
@@ -53,7 +53,7 @@
     <div class="progress-head">
       <strong>证明题攻克打卡（自动保存在当前浏览器）</strong>
       <div>
-        <span id="mastery-count">已打卡 0 / 22 项（0%）</span>
+        <span id="mastery-count">已打卡 0 / 24 项（0%）</span>
         <button id="reset-mastery" type="button" style="margin-left:10px;font-size:12.5px;padding:3px 9px">清空本页打卡</button>
       </div>
     </div>
@@ -61,14 +61,14 @@
   </div>
 
   <div class="filter-bar" data-filter-group="proofs">
-    <button type="button" class="chip active" data-tag="all">全部 22 题</button>
+    <button type="button" class="chip active" data-tag="all">全部 24 题</button>
     <button type="button" class="chip" data-tag="exam">18 套真题实考过</button>
     <button type="button" class="chip" data-tag="unc">无约束算法</button>
     <button type="button" class="chip" data-tag="lp">线性规划与对偶</button>
     <button type="button" class="chip" data-tag="con">约束 / 罚函数 / 可行方向</button>
     <button type="button" class="chip" data-tag="cvx">凸性与最优性</button>
     <input type="search" placeholder="搜索证明题（如：FR、DFP、外点、顶点、K-T、Zoutendijk）" aria-label="搜索证明题">
-    <span class="caption" id="filter-count-proofs">当前显示 22 / 22 项</span>
+    <span class="caption" id="filter-count-proofs">当前显示 24 / 24 项</span>
   </div>
 </section>
 
@@ -719,6 +719,58 @@
       </ol>
     </details>
   </article>
+
+  <!-- P23 -->
+  <article class="proof-card" id="p23" data-filter-item="proofs" data-tags="con unc">
+    <div class="card-head">
+      <h3>P23 · 作业高危短证明三联：外点恰好可行即最优 / <span class="math">Q</span>-共轭展开 / 特征向量 <span class="math">Q</span>-共轭</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p23">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">作业原题待考池：作业 9 习题 8.4 · 作业 6 习题 4.13–4.14</span>
+      <span class="badge src">陈开周教材课后习题</span>
+    </div>
+    <p><strong>命题：</strong>(1) 外点法中 <span class="math">T(\mathbf{x};M_k)=f(\mathbf{x})+M_k P(\mathbf{x})</span>（<span class="math">M_k&gt;0</span>），若其无约束极小点 <span class="math">\mathbf{x}^{(k)}</span> 恰好满足 <span class="math">P(\mathbf{x}^{(k)})=0</span>，证 <span class="math">\mathbf{x}^{(k)}</span> 为原规划最优解；(2) 若 <span class="math">Q\succ 0</span> 对称且 <span class="math">\mathbf{p}_1,\dots,\mathbf{p}_n</span> 非零 <span class="math">Q</span>-共轭，证任意 <span class="math">\mathbf{x}=\sum_{i=1}^{n}\dfrac{\mathbf{p}_i^{\mathsf T}Q\mathbf{x}}{\mathbf{p}_i^{\mathsf T}Q\mathbf{p}_i}\mathbf{p}_i</span>；(3) 实对称阵 <span class="math">Q</span> 对应不同特征值的两特征向量必 <span class="math">Q</span>-共轭。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>(1) 由 <span class="math">P(\mathbf{x}^{(k)})=0</span> 得可行，对任意可行 <span class="math">\mathbf{x}</span> 亦有 <span class="math">P(\mathbf{x})=0</span>，直接套无约束极小不等式 <span class="math">T(\mathbf{x}^{(k)})\le T(\mathbf{x})</span>；(2) 写成基展开后左乘 <span class="math">\mathbf{p}_j^{\mathsf T}Q</span> 消交叉项；(3) 先用对称性证正交 <span class="math">\mathbf{u}_1^{\mathsf T}\mathbf{u}_2=0</span>，再乘 <span class="math">\lambda_2</span> 得 <span class="math">\mathbf{u}_1^{\mathsf T}Q\mathbf{u}_2=0</span>。</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证 (1)（作业 9 习题 8.4）：</strong>由 <span class="math">P(\mathbf{x}^{(k)})=0</span> 知 <span class="math">\mathbf{x}^{(k)}</span> 满足原约束即 <span class="math">\mathbf{x}^{(k)}\in S</span>。任取可行点 <span class="math">\mathbf{x}\in S</span>，同样有 <span class="math">P(\mathbf{x})=0</span>。因 <span class="math">\mathbf{x}^{(k)}</span> 是 <span class="math">T(\cdot;M_k)</span> 的无约束极小点，故 <span class="math">f(\mathbf{x}^{(k)})=f(\mathbf{x}^{(k)})+M_k P(\mathbf{x}^{(k)})=T(\mathbf{x}^{(k)};M_k)\le T(\mathbf{x};M_k)=f(\mathbf{x})+M_k P(\mathbf{x})=f(\mathbf{x})</span>，从而 <span class="math">\mathbf{x}^{(k)}</span> 必为原规划全局最优解。</li>
+        <li><strong>证 (2)（作业 6 习题 4.13）：</strong>由 P03 知 <span class="math">\mathbf{p}_1,\dots,\mathbf{p}_n</span> 线性无关构成 <span class="math">\mathbb{R}^n</span> 基，故任一 <span class="math">\mathbf{x}\in\mathbb{R}^n</span> 可唯一表为 <span class="math">\mathbf{x}=\sum_{i=1}^{n}c_i\mathbf{p}_i</span>。对固定 <span class="math">j</span> 两边左乘 <span class="math">\mathbf{p}_j^{\mathsf T}Q</span> 得 <span class="math">\mathbf{p}_j^{\mathsf T}Q\mathbf{x}=\sum_{i=1}^{n}c_i(\mathbf{p}_j^{\mathsf T}Q\mathbf{p}_i)=c_j(\mathbf{p}_j^{\mathsf T}Q\mathbf{p}_j)</span>，因 <span class="math">Q\succ 0,\ \mathbf{p}_j\ne\mathbf{0}</span>，分母大于 0，立得 <span class="math">c_j=\dfrac{\mathbf{p}_j^{\mathsf T}Q\mathbf{x}}{\mathbf{p}_j^{\mathsf T}Q\mathbf{p}_j}</span>。</li>
+        <li><strong>证 (3)（作业 6 习题 4.14）：</strong>设 <span class="math">Q\mathbf{u}_1=\lambda_1\mathbf{u}_1,\ Q\mathbf{u}_2=\lambda_2\mathbf{u}_2\ (\lambda_1\ne\lambda_2)</span>。由 <span class="math">Q=Q^{\mathsf T}</span> 有 <span class="math">\lambda_1\mathbf{u}_1^{\mathsf T}\mathbf{u}_2=(Q\mathbf{u}_1)^{\mathsf T}\mathbf{u}_2=\mathbf{u}_1^{\mathsf T}Q\mathbf{u}_2=\lambda_2\mathbf{u}_1^{\mathsf T}\mathbf{u}_2</span>，移项得 <span class="math">(\lambda_1-\lambda_2)\mathbf{u}_1^{\mathsf T}\mathbf{u}_2=0\Rightarrow \mathbf{u}_1^{\mathsf T}\mathbf{u}_2=0</span>，于是 <span class="math">\mathbf{u}_1^{\mathsf T}Q\mathbf{u}_2=\lambda_2(\mathbf{u}_1^{\mathsf T}\mathbf{u}_2)=0</span>，即 <span class="math">\mathbf{u}_1,\mathbf{u}_2</span> 关于 <span class="math">Q</span> 共轭。（证毕）</li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P24 -->
+  <article class="proof-card" id="p24" data-filter-item="proofs" data-tags="unc cvx">
+    <div class="card-head">
+      <h3>P24 · 作业高危验证二联：四种拟牛顿校正方程 &amp; 矩阵/残差梯度公式</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p24">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">作业原题待考池：作业 6 习题 4.23 · 作业 2 习题 2.12–2.14</span>
+      <span class="badge src">陈开周教材课后习题</span>
+    </div>
+    <p><strong>命题：</strong>(1) 记 <span class="math">\mathbf{s}=\mathbf{s}_k,\ \mathbf{y}=\mathbf{y}_k</span>，证明 McCormick（<span class="math">H_{k+1}=H_k+\dfrac{(\mathbf{s}-H_k\mathbf{y})\mathbf{s}^{\mathsf T}}{\mathbf{s}^{\mathsf T}\mathbf{y}}</span>）、Pearson（<span class="math">H_{k+1}=H_k+\dfrac{(\mathbf{s}-H_k\mathbf{y})\mathbf{y}^{\mathsf T}H_k}{\mathbf{y}^{\mathsf T}H_k\mathbf{y}}</span>）与 BFGS（<span class="math">H_{k+1}=\bigl(\mathrm{I}-\rho\mathbf{s}\mathbf{y}^{\mathsf T}\bigr)H_k\bigl(\mathrm{I}-\rho\mathbf{y}\mathbf{s}^{\mathsf T}\bigr)+\rho\mathbf{s}\mathbf{s}^{\mathsf T},\ \rho=\tfrac{1}{\mathbf{s}^{\mathsf T}\mathbf{y}}</span>）均满足 <span class="math">H_{k+1}\mathbf{y}=\mathbf{s}</span>；(2) 证一般矩阵 <span class="math">\boldsymbol{\nabla}(\mathbf{x}^{\mathsf T}A\mathbf{x})=(A+A^{\mathsf T})\mathbf{x}</span> 及 <span class="math">\boldsymbol{\nabla}\|A\mathbf{x}-\mathbf{b}\|_2^2=2A^{\mathsf T}(A\mathbf{x}-\mathbf{b})</span>。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>(1) 统一把 <span class="math">\mathbf{y}</span> 乘到右边，BFGS 注意括号里 <span class="math">(\mathrm{I}-\rho\mathbf{y}\mathbf{s}^{\mathsf T})\mathbf{y}=\mathbf{y}-\mathbf{y}=\mathbf{0}</span> 瞬间整个第一大项归零！只剩 <span class="math">\rho\mathbf{s}(\mathbf{s}^{\mathsf T}\mathbf{y})=\mathbf{s}</span>！(2) 展开双重求和按坐标 <span class="math">x_k</span> 求偏导即可。</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证 (1) 三种校正公式：</strong>
+          <ul>
+            <li><em>McCormick</em>（正是 2023.1 四(1) 真题！）：<span class="math">H_{k+1}\mathbf{y}=H_k\mathbf{y}+\dfrac{(\mathbf{s}-H_k\mathbf{y})(\mathbf{s}^{\mathsf T}\mathbf{y})}{\mathbf{s}^{\mathsf T}\mathbf{y}}=H_k\mathbf{y}+\mathbf{s}-H_k\mathbf{y}=\mathbf{s}</span>。</li>
+            <li><em>Pearson</em>（正是 2017.7 四(1) 真题！）：<span class="math">H_{k+1}\mathbf{y}=H_k\mathbf{y}+\dfrac{(\mathbf{s}-H_k\mathbf{y})(\mathbf{y}^{\mathsf T}H_k\mathbf{y})}{\mathbf{y}^{\mathsf T}H_k\mathbf{y}}=\mathbf{s}</span>。</li>
+            <li><em>BFGS 逆矩阵形式</em>：因 <span class="math">\rho(\mathbf{s}^{\mathsf T}\mathbf{y})=1</span>，先算内层 <span class="math">(\mathrm{I}-\rho\mathbf{y}\mathbf{s}^{\mathsf T})\mathbf{y}=\mathbf{y}-\rho\mathbf{y}(\mathbf{s}^{\mathsf T}\mathbf{y})=\mathbf{y}-\mathbf{y}=\mathbf{0}</span>，故第一项整块消失，立得 <span class="math">H_{k+1}\mathbf{y}=\mathbf{0}+\rho\mathbf{s}(\mathbf{s}^{\mathsf T}\mathbf{y})=\mathbf{s}</span>！</li>
+          </ul>
+        </li>
+        <li><strong>证 (2) 矩阵与残差梯度：</strong>写 <span class="math">q(\mathbf{x})=\mathbf{x}^{\mathsf T}A\mathbf{x}=\sum_{i=1}^{n}\sum_{j=1}^{n}a_{ij}x_i x_j</span>，对第 <span class="math">k</span> 个分量求偏导（把含 <span class="math">x_k</span> 的项分成 <span class="math">i=k,j\ne k</span>、<span class="math">j=k,i\ne k</span> 及 <span class="math">i=j=k</span> 三部分求导合并）：
+          <div class="formula">\frac{\partial q}{\partial x_k}=\sum_{j=1}^{n}a_{kj}x_j+\sum_{i=1}^{n}a_{ik}x_i=(A\mathbf{x})_k+(A^{\mathsf T}\mathbf{x})_k \implies \boldsymbol{\nabla}(\mathbf{x}^{\mathsf T}A\mathbf{x})=(A+A^{\mathsf T})\mathbf{x}.</div>
+          对残差平方和，展开 <span class="math">\|A\mathbf{x}-\mathbf{b}\|_2^2=\mathbf{x}^{\mathsf T}(A^{\mathsf T}A)\mathbf{x}-2\mathbf{b}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{b}</span>。因 <span class="math">A^{\mathsf T}A</span> 对称且 <span class="math">\boldsymbol{\nabla}(\mathbf{b}^{\mathsf T}A\mathbf{x})=A^{\mathsf T}\mathbf{b}</span>，立得 <span class="math">\boldsymbol{\nabla}\|A\mathbf{x}-\mathbf{b}\|_2^2=2A^{\mathsf T}A\mathbf{x}-2A^{\mathsf T}\mathbf{b}=2A^{\mathsf T}(A\mathbf{x}-\mathbf{b})</span>。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
 </section>
 
 <section id="playbook">
@@ -767,7 +819,7 @@
 
   <div class="bottom-nav">
     <a href="review-01-summary.html">← 返回期末总复习主站</a>
-    <a href="review-03-question-bank.html"><strong>进入去重母题库（18 套真题分类）→</strong></a>
+    <a href="review-03-question-bank.html"><strong>进入去重母题库（39 组含作业押题池）→</strong></a>
   </div>
 </section>
 
