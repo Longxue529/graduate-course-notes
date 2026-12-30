@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>期末总复习 · 全课程知识点、考点频率与高频算法 | 工程优化方法</title>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/textbook.css">
+  <link rel="stylesheet" href="../assets/css/chapter-methods.css">
+  <link rel="stylesheet" href="../assets/css/review-suite.css">
+  <script defer src="../assets/vendor/katex.min.js"></script>
+  <script defer src="../assets/js/textbook.js"></script>
+  <script defer src="../assets/js/review-suite.js"></script>
+<link rel="stylesheet" href="../../../portal/reader.css"><link rel="stylesheet" href="../../../portal/ai-tutor.css"></head>
+<body class="review-page"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header>
+  <div><strong>工程优化方法</strong><span>期末总复习主站 · 考点频次 / 知识点 / 高频算法</span></div>
+  <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
+</header>
+<div class="layout">
+<aside>
+  <div class="label">期末总复习主站</div>
+  <nav aria-label="复习目录">
+    <a href="#overview">试卷结构与冲刺导航</a>
+    <a href="#freq">§1 考点频率与历年真题矩阵</a>
+    <a href="#syllabus">§2 全十章核心知识点精编</a>
+    <a href="#algos">§3 七大必考算法标准手算模板</a>
+    <a href="#short-qa">§4 高频简答题速背清单</a>
+    <a href="#sprint-quiz">§5 冲刺路线与综合自测</a>
+  </nav>
+  <p><a href="review-02-proofs.html">→ 进入独立证明题专栏</a></p>
+  <p><a href="chapter10.html">← 第 10 章：可行方向法</a></p>
+  <p><a href="../index.html">← 返回课程目录</a></p>
+</aside>
+<main>
+
+<section id="overview">
+  <div class="eyebrow">Final Review Hub · 全课程总览</div>
+  <h1>《工程优化方法》期末总复习站</h1>
+  <p class="lead">本页把全套 10 章交互式讲义、老师给出的复习范围（<code>exam/复习.pdf</code>）以及 2022 上—2023 下共 4 套闭卷真题整合为一张复习地图：先看清哪些板块 4/4 必考、每题怎么分值，再按模块背公式、照模板练算法，最后转入独立证明题专栏攻克 20% 证明大题。</p>
+
+  <div class="review-hero">
+    <strong>闭卷考试基本盘（依据 2022—2023 四套西电研究生真题与复习单）</strong>
+    <p>考试时长 <strong>150 分钟</strong>，满分为 <strong>100 分</strong>。每套试卷 <strong>第 1—6 题为共同必做（70 分）</strong>；<strong>专业型研究生做第 7、8 题（30 分）</strong>，<strong>学术型研究生做第 9、10 题（30 分）</strong>。题型参考比例：简答题约 10 分、计算题约 70%、证明题约 20%（含计算与证明混合大题）。</p>
+    <div class="review-hero-actions">
+      <a class="btn-link primary" href="review-02-proofs.html">进入独立证明题专栏（18 道完整板书证明）→</a>
+      <a class="btn-link" href="#algos">直达 7 大高频算法手算模板</a>
+      <a class="btn-link" href="#freq">查看 4 套真题逐题矩阵</a>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card"><span>课程覆盖</span><strong>10 章</strong><small>对应复习单全部 9 大模块</small></div>
+    <div class="kpi-card"><span>样本真题</span><strong>4 套</strong><small>2022 上 / 22 下 / 23 上 / 23 下</small></div>
+    <div class="kpi-card"><span>100% 必考板块</span><strong>6 大项</strong><small>四卷均直接命制大题</small></div>
+    <div class="kpi-card"><span>证明题专栏</span><strong>18 题</strong><small>8 道真题级 + 10 道考纲级</small></div>
+  </div>
+
+  <div class="progress-panel">
+    <div class="progress-head">
+      <strong>本页复习打卡进度（自动保存在当前浏览器）</strong>
+      <div>
+        <span id="mastery-count">已打卡 0 / 16 项（0%）</span>
+        <button id="reset-mastery" type="button" style="margin-left:10px;font-size:12.5px;padding:3px 9px">清空本页打卡</button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="mastery-fill"></div></div>
+  </div>
+</section>
+
+<section id="freq">
+  <h2><small>§1 · 考点频次与命题规律</small>八大模块命中率与历年真题逐题矩阵</h2>
+  <p>下表以 4 套完整试卷为分母统计“直接命制大题的卷数”（同卷多题或专业/学术两分支不重复计数）。<strong>说明：</strong>历史频次只反映样本规律，不等于未来必然概率；凡列入老师复习单但 4 卷未直接单出的考点（如等值面读图、外点法收敛引理证明、Zoutendijk 停止判据证明），均单独标出，绝不遗漏。</p>
+
+  <div class="chart-box">
+    <strong style="display:block;margin-bottom:8px;font-size:15.5px">八大核心板块在 4 套历年真题中的直接命中率与常见单卷分值</strong>
+    <svg viewBox="0 0 720 290" role="img" aria-label="八大核心板块历年真题命中率柱状图">
+      <g font-family="Cambria, Georgia, Microsoft YaHei, sans-serif" font-size="13" fill="currentColor">
+        <text x="10" y="28">无约束算法手算（牛顿/FR/DFP）</text>
+        <rect x="235" y="14" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
+        <text x="575" y="28" font-weight="700">4/4 卷（15–20 分）</text>
+
+        <text x="10" y="62">线性规划（大M/两阶段 + 对偶）</text>
+        <rect x="235" y="48" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
+        <text x="575" y="62" font-weight="700">4/4 卷（20 分，分支）</text>
+
+        <text x="10" y="96">Zoutendijk 可行方向法</text>
+        <rect x="235" y="82" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
+        <text x="575" y="96" font-weight="700">4/4 卷（10–18 分）</text>
+
+        <text x="10" y="130">约束最优性条件（F-J / K-T）</text>
+        <rect x="235" y="116" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
+        <text x="575" y="130" font-weight="700">4/4 卷（10–12 分）</text>
+
+        <text x="10" y="164">内外点罚函数法（解析计算）</text>
+        <rect x="235" y="150" width="330" height="18" rx="4" fill="var(--warm)" opacity="0.88"></rect>
+        <text x="575" y="164" font-weight="700">4/4 卷（10 分，分支）</text>
+
+        <text x="10" y="198">理论推导与证明大题（综合）</text>
+        <rect x="235" y="184" width="330" height="18" rx="4" fill="var(--accent)" opacity="0.9"></rect>
+        <text x="575" y="198" font-weight="700">4/4 卷（15–25 分）</text>
+
+        <text x="10" y="232">实际问题数学建模（运输/选址）</text>
+        <rect x="235" y="218" width="248" height="18" rx="4" fill="var(--accent)" opacity="0.72"></rect>
+        <text x="575" y="232" font-weight="700">3/4 卷（5–10 分）</text>
+
+        <text x="10" y="266">一维搜索方法简答与比较</text>
+        <rect x="235" y="252" width="248" height="18" rx="4" fill="var(--accent)" opacity="0.72"></rect>
+        <text x="575" y="266" font-weight="700">3/4 卷（10 分）</text>
+      </g>
+    </svg>
+  </div>
+
+  <h3>1.1 考点频率汇总表（含专业型 vs 学术型分支规律）</h3>
+  <div class="table-wrap"><table class="rev-table">
+    <thead>
+      <tr>
+        <th>考查模块</th>
+        <th>对应章节</th>
+        <th>命中率</th>
+        <th>常见分值与题型</th>
+        <th>复习必达标准</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>无约束优化算法</strong></td>
+        <td><a href="chapter04.html">第 04 章</a></td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
+        <td>15–20 分（计算 + 证明）</td>
+        <td>同一二次目标下，手算阻尼牛顿、FR、DFP 不出错；会推 FR/PRP/CD/SW 四种 <span class="math">\beta</span> 互推及 DFP 下降性。</td>
+      </tr>
+      <tr>
+        <td><strong>线性规划与对偶</strong></td>
+        <td><a href="chapter05.html">05</a>–<a href="chapter07.html">07 章</a></td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
+        <td>20 分（第 7/8 或 9/10 题）+ 10 分（LP 建模/顶点证明）</td>
+        <td>必会写任意 LP 的对偶问题；熟练大 M 法、两阶段法单纯形表；会用最优基或互补松弛反求对偶最优解；会图解与顶点最优性证明。</td>
+      </tr>
+      <tr>
+        <td><strong>Zoutendijk &amp; F-W</strong></td>
+        <td><a href="chapter10.html">第 10 章</a></td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
+        <td>10–15 分计算 + 5 分简答</td>
+        <td>熟练拆分起作用约束、列解方向 LP1、算 <span class="math">\lambda_{\max}</span>、做受限精确搜索；能对比 Zoutendijk 与 F-W 异同并证定理 9.1—9.4。</td>
+      </tr>
+      <tr>
+        <td><strong>K-T 与 F-J 条件</strong></td>
+        <td><a href="chapter08.html">第 08 章</a></td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
+        <td>10–12 分（求点 / 验点）</td>
+        <td>能写不等式与混合约束 K-T/F-J 条件；会按积极约束组合分类求解；会检验可行性、乘子非负性与凸规划全局最优充分性。</td>
+      </tr>
+      <tr>
+        <td><strong>内外点罚函数法</strong></td>
+        <td><a href="chapter09.html">第 09 章</a></td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar high"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
+        <td>10 分（专业多外点，学术多内点，但 22 下专业也考了对数内点）</td>
+        <td><strong>三类手算必须全会</strong>：平方外点法、对数障碍法、倒数障碍法；会证外点法单调性引理 8.1/8.2 及收敛主线。</td>
+      </tr>
+      <tr>
+        <td><strong>理论证明与推导</strong></td>
+        <td><a href="review-02-proofs.html">证明专栏</a></td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar"><i style="width:100%"></i></div><strong>4/4</strong></div></td>
+        <td>约 15–25 分（占卷面 ~20%）</td>
+        <td>覆盖无约束（牛顿/CG/DFP/最速下降）、LP（顶点/对偶）、凸规划（驻点/K-T）、罚函数与可行方向法核心定理。</td>
+      </tr>
+      <tr>
+        <td><strong>实际问题建模</strong></td>
+        <td><a href="chapter01.html">01</a>、<a href="chapter05.html">05 章</a></td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar"><i style="width:75%"></i></div><strong>3/4</strong></div></td>
+        <td>5–10 分（只建模不求解）</td>
+        <td>清晰定义决策变量、写出目标函数（欧氏距离和、吨千米数、极小化 <span class="math">\|\mathbf{x}\|_\infty</span> 转 LP）及完整供需/非负约束。</td>
+      </tr>
+      <tr>
+        <td><strong>一维搜索简答</strong></td>
+        <td><a href="chapter03.html">第 03 章</a></td>
+        <td><div class="freq-bar-wrap"><div class="freq-bar"><i style="width:75%"></i></div><strong>3/4</strong></div></td>
+        <td>10 分简答</td>
+        <td>能用准确语言简述并对比：二次插值 vs 三次插值、三点二次插值 vs 0.618 法、精确搜索 vs 非精确搜索。</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h3>1.2 四套历年真题逐题对照表</h3>
+  <div class="table-wrap"><table class="rev-table">
+    <thead>
+      <tr>
+        <th>题号</th>
+        <th>2022 上（2022.6）</th>
+        <th>2022 下（2023.1）</th>
+        <th>2023 上（2023.6）</th>
+        <th>2023 下（2024.1）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>一</strong></td>
+        <td>料场运输计划建模（10）</td>
+        <td>三点二次插值与 0.618 思想（10）</td>
+        <td>精确与非精确一维搜索思想与异同（10）</td>
+        <td>Zoutendijk 与 F-W 异同（5）</td>
+      </tr>
+      <tr>
+        <td><strong>二</strong></td>
+        <td>二次 vs 三次插值思想与优势（10）</td>
+        <td>阻尼牛顿、FR、DFP 同题手算（15）</td>
+        <td>新料场选址 + 运输联合建模（10）</td>
+        <td>超市选址距离和最小建模（5）</td>
+      </tr>
+      <tr>
+        <td><strong>三</strong></td>
+        <td>正定二次最优解 + 牛顿一步收敛证（10）</td>
+        <td>验证给定点是否 K-T 点及最优性（10）</td>
+        <td>有界标准型 LP 顶点最优性证明（10）</td>
+        <td>阻尼牛顿、FR、DFP 同题手算（20）</td>
+      </tr>
+      <tr>
+        <td><strong>四</strong></td>
+        <td>FR 共轭梯度系数推导（15）</td>
+        <td>证拟牛顿方程 + A 共轭表示极小点（15）</td>
+        <td>DFP 下降性证明 + 求下步方向（15）</td>
+        <td>写 K-T 条件并求最优解与最优值（12）</td>
+      </tr>
+      <tr>
+        <td><strong>五</strong></td>
+        <td>求约束问题 K-T 点（10）</td>
+        <td>Zoutendijk 可行方向法计算（10）</td>
+        <td>求可行点，判 F-J 与 K-T 及原因（10）</td>
+        <td>Zoutendijk 可行方向法求解（13）</td>
+      </tr>
+      <tr>
+        <td><strong>六</strong></td>
+        <td>Zoutendijk 求最优解与值（15）</td>
+        <td><span class="math">\min\|\mathbf{x}\|_\infty</span> 转 LP 并写对偶（10）</td>
+        <td>Zoutendijk 求下一迭代点（15）</td>
+        <td>证对数和凸性与驻点最优 + 最速下降量（15）</td>
+      </tr>
+      <tr>
+        <td><strong>专业 7–8</strong></td>
+        <td>七：两阶段 + 对偶（20）<br>八：外点罚函数（10）</td>
+        <td>七：对数障碍内点（10）<br>八：大 M + 对偶解（20）</td>
+        <td>七：大 M + 对偶 + 最优基（20）<br>八：外点罚函数（10）</td>
+        <td>七：外点罚函数（10）<br>八：两阶段 + 对偶 + 图解（20）</td>
+      </tr>
+      <tr>
+        <td><strong>学术 9–10</strong></td>
+        <td>九：大 M + 对偶（20）<br>十：对数障碍内点（10）</td>
+        <td>九：倒数障碍内点（10）<br>十：大 M + 对偶解（20）</td>
+        <td>九：两阶段 + 对偶 + 最优基（20）<br>十：对数内点罚函数（10）</td>
+        <td>九：内点罚函数（10）<br>十：大 M + 对偶 + 图解（20）</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <div class="trap-box">
+    <strong>刷旧真题避坑备忘（原卷视觉核对过的 3 处题面疑点，做题时切勿被卡死）</strong>
+    <p>① <strong>2022 上 第九题</strong>：题面称线性规划，但第二条约束印作乘积 <span class="math">x_1 x_2\ge 1</span>（疑漏运算符）；② <strong>2023 下 第八/十题</strong>：非负变量下同时要求 <span class="math">x_1+x_2\le 4</span> 与 <span class="math">2x_1+3x_2\ge 18</span>，可行域实际为空，练单纯形与图解时需识破矛盾；③ <strong>2023 下 第六(1)题</strong>：<span class="math">f(\mathbf{x})=-\sum\log(\alpha_i+x_i)</span> 必须先补写定义域 <span class="math">\alpha_i+x_i&gt;0</span>，且其真实梯度分量恒负，第 (2) 问应按严格条件命题“<em>若存在内点驻点，则必为全局极小点</em>”证明。</p>
+  </div>
+</section>
+
+<section id="syllabus">
+  <h2><small>§2 · 覆盖全部 10 章讲义与复习单 9 大项</small>全课程核心知识点精编</h2>
+  <p>点击下方标签可按考频筛选章节卡片，也可输入关键词快速定位公式或定理。每张卡片均提供直达原章完整讲义的入口与个人掌握打卡。</p>
+
+  <div class="filter-bar" data-filter-group="chapters">
+    <button type="button" class="chip active" data-tag="all">全部 10 章</button>
+    <button type="button" class="chip" data-tag="must">4/4 必考章节</button>
+    <button type="button" class="chip" data-tag="high">3/4 高频章节</button>
+    <button type="button" class="chip" data-tag="base">基础与工具</button>
+    <input type="search" placeholder="筛选知识点（如：K-T、对偶、牛顿、凸函数、外点）" aria-label="筛选章节知识点">
+    <span class="caption" id="filter-count-chapters">当前显示 9 / 9 项</span>
+  </div>
+
+  <article class="chapter-card" data-filter-item="chapters" data-tags="high base">
+    <div class="card-head">
+      <h3>第 01 章 · 最优化概念、分类与数学建模</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="ch01">已掌握</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">真题 3/4 卷（建模 5–10 分）</span>
+      <span class="badge src">复习单第 1 项</span>
+      <a class="badge" href="chapter01.html">进入第 01 章 →</a>
+    </div>
+    <ul>
+      <li><strong>建模三要素</strong>：决策变量 <span class="math">\mathbf{x}=(x_1,\dots,x_n)^{\mathsf T}</span>、目标函数 <span class="math">f(\mathbf{x})</span>、约束条件（<span class="math">g_i(\mathbf{x})\ge 0</span>，<span class="math">h_j(\mathbf{x})=0</span>）。</li>
+      <li><strong>高频建模两类套路</strong>：① <em>固定料场/选址运输</em>（22 上一、23 上二、23 下二）：设料场坐标 <span class="math">(x_A,y_A),(x_B,y_B)</span> 与运量 <span class="math">c_{ij}\ge 0</span>，目标为总吨千米数 <span class="math">\sum_i\sum_j c_{ij}\sqrt{(x_i-a_j)^2+(y_i-b_j)^2}</span>，约束为工地需求等于 <span class="math">d_j</span>、料场发出不超过日储量；② <em>极小化无穷范数转 LP</em>（22 下六）：<span class="math">\min\|\mathbf{x}\|_\infty,\ A\mathbf{x}=\mathbf{b}</span> 引入辅助标量 <span class="math">t</span>，化为 <span class="math">\min t,\ \text{s.t.}\ -t\mathbf{e}\le\mathbf{x}\le t\mathbf{e},\ A\mathbf{x}=\mathbf{b}</span>。</li>
+      <li><strong>基本概念</strong>：可行解、可行集 <span class="math">S</span>、局部最优解（存在 <span class="math">\delta&gt;0</span> 邻域内最优）、全局最优解、最优集 <span class="math">X^*</span>；连续约束下 <span class="math">S</span> 与 <span class="math">X^*</span> 均为闭集。</li>
+    </ul>
+  </article>
+
+  <article class="chapter-card" data-filter-item="chapters" data-tags="must base">
+    <div class="card-head">
+      <h3>第 02 章 · 基础知识：方向导数、梯度、二次型、最优性与凸规划</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="ch02">已掌握</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">贯穿全卷基础 + 23 下六直接证明（15 分）</span>
+      <span class="badge src">复习单第 2 项</span>
+      <a class="badge" href="chapter02.html">进入第 02 章 →</a>
+    </div>
+    <ul>
+      <li><strong>范数与方向导数</strong>：<span class="math">\|\mathbf{x}\|_1=\sum|x_i|</span>，<span class="math">\|\mathbf{x}\|_2=\sqrt{\mathbf{x}^{\mathsf T}\mathbf{x}}</span>，<span class="math">\|\mathbf{x}\|_\infty=\max_i|x_i|</span>。可微函数沿方向 <span class="math">\mathbf{d}</span> 的方向导数：<span class="math">\dfrac{\partial f(\mathbf{x})}{\partial \mathbf{d}}=\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}</span>（单位方向时 <span class="math">\|\mathbf{d}\|_2=1</span>）。<strong>下降方向判定</strong>：<span class="math">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}&lt;0</span>；最速下降方向为负梯度 <span class="math">-\boldsymbol{\nabla}f(\mathbf{x})</span>。</li>
+      <li><strong>多元 Taylor 展开与二次函数</strong>：<span class="math">f(\mathbf{x}+\Delta\mathbf{x})=f(\mathbf{x})+\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\Delta\mathbf{x}+\tfrac{1}{2}\Delta\mathbf{x}^{\mathsf T}\nabla^2 f(\mathbf{x})\Delta\mathbf{x}+o(\|\Delta\mathbf{x}\|^2)</span>。二次函数 <span class="math">f(\mathbf{x})=\tfrac{1}{2}\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>（<span class="math">A</span> 对称）的梯度 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})=A\mathbf{x}+\mathbf{b}</span>，Hessian 为 <span class="math">A</span>；当 <span class="math">A\succ 0</span> 时等值面为同心椭球，唯一全局极小点为 <span class="math">\mathbf{x}^*=-A^{-1}\mathbf{b}</span>。</li>
+      <li><strong>无约束最优性条件</strong>：一阶必要条件 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span>；二阶必要条件 <span class="math">\nabla^2 f(\mathbf{x}^*)\succeq 0</span>；二阶充分条件 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span> 且 <span class="math">\nabla^2 f(\mathbf{x}^*)\succ 0</span>（严格局部极小）。</li>
+      <li><strong>凸集、凸函数与凸规划</strong>：一阶充要条件 <span class="math">f(\mathbf{y})\ge f(\mathbf{x})+\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}(\mathbf{y}-\mathbf{x})</span>；二阶充要条件 <span class="math">\nabla^2 f(\mathbf{x})\succeq 0</span>（<span class="math">\succ 0</span> 为严格凸充分条件）。<strong>凸规划两大回报</strong>：局部最优即全局最优；最优解集为凸集；可微凸函数内点驻点（<span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span>）必为全局极小点。</li>
+    </ul>
+  </article>
+
+  <article class="chapter-card" data-filter-item="chapters" data-tags="high">
+    <div class="card-head">
+      <h3>第 03 章 · 下降迭代框架、收敛速度与一维搜索</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="ch03">已掌握</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">真题 3/4 卷简答（10 分）+ 全卷算步长基础</span>
+      <span class="badge src">复习单第 3、4 项</span>
+      <a class="badge" href="chapter03.html">进入第 03 章 →</a>
+    </div>
+    <ul>
+      <li><strong>下降迭代四要素</strong>：初始点 <span class="math">\mathbf{x}^{(0)}</span>、下降方向 <span class="math">\mathbf{d}^{(k)}</span>、步长 <span class="math">\alpha_k&gt;0</span>（更新 <span class="math">\mathbf{x}^{(k+1)}=\mathbf{x}^{(k)}+\alpha_k\mathbf{d}^{(k)}</span>）、终止条件（如 <span class="math">\|\boldsymbol{\nabla}f(\mathbf{x}^{(k)})\|_2\le\varepsilon</span> 或 <span class="math">\|\mathbf{x}^{(k+1)}-\mathbf{x}^{(k)}\|_2\le\varepsilon</span>）。</li>
+      <li><strong>收敛速度</strong>：设 <span class="math">\mathbf{x}^{(k)}\to\mathbf{x}^*</span>，看极限 <span class="math">\lim\dfrac{\|\mathbf{x}^{(k+1)}-\mathbf{x}^*\|}{\|\mathbf{x}^{(k)}-\mathbf{x}^*\|^p}=\beta</span>。<span class="math">p=1,\ 0&lt;\beta&lt;1</span> 为线性收敛；<span class="math">p=1,\ \beta=0</span> 为超线性收敛；<span class="math">p=2</span> 为二阶（平方）收敛。二次终止性：对 <span class="math">n</span> 维正定二次函数至多 <span class="math">n</span> 步到达精确极小点。</li>
+      <li><strong>精确一维搜索正交性（定理 19）</strong>：若 <span class="math">\alpha_k=\arg\min_{\alpha\ge 0}f(\mathbf{x}^{(k)}+\alpha\mathbf{d}^{(k)})</span>，则 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k+1)})^{\mathsf T}\mathbf{d}^{(k)}=0</span>。二次目标精确步长公式：<span class="math">\alpha_k=-\dfrac{\mathbf{g}_k^{\mathsf T}\mathbf{d}_k}{\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k}</span>。</li>
+      <li><strong>一维搜索分类</strong>：试探法（成功-失败定区间、0.618 黄金分割、二分法）vs 逼近法（一维牛顿法、三点二次插值、两点三次插值）；非精确搜索（Armijo / Goldstein / Wolfe 准则，省去精确极小化开销）。</li>
+    </ul>
+  </article>
+
+  <article class="chapter-card" data-filter-item="chapters" data-tags="must">
+    <div class="card-head">
+      <h3>第 04 章 · 无约束优化：最速下降、牛顿、共轭梯度与拟牛顿</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="ch04">已掌握</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题 4/4 必考（15–20 分计算 + 10–15 分证明）</span>
+      <span class="badge src">复习单第 5 项 + 老师重点提醒</span>
+      <a class="badge" href="chapter04.html">进入第 04 章 →</a>
+    </div>
+    <ul>
+      <li><strong>最速下降法</strong>：<span class="math">\mathbf{d}_k=-\mathbf{g}_k</span>，相邻方向正交导致狭长椭球出现<strong>锯齿现象</strong>，线性收敛，速率受条件数 <span class="math">\kappa=M/m</span> 制约。</li>
+      <li><strong>牛顿法与阻尼牛顿法</strong>：<span class="math">\mathbf{d}_k=-[\nabla^2 f(\mathbf{x}_k)]^{-1}\mathbf{g}_k</span>，Hessian 正定时必为下降方向，局部二阶收敛、对正定二次函数<strong>一步到达</strong>；阻尼牛顿加一维搜索 <span class="math">\mathbf{x}_{k+1}=\mathbf{x}_k+\alpha_k\mathbf{d}_k</span> 保证全局下降。</li>
+      <li><strong>共轭梯度法（CG）</strong>：<span class="math">\mathbf{d}_0=-\mathbf{g}_0</span>，<span class="math">\mathbf{d}_{k+1}=-\mathbf{g}_{k+1}+\beta_k\mathbf{d}_k</span>。<strong>老师明确常考四种 <span class="math">\beta_k</span> 互推</strong>：
+        <div class="formula">\beta_k^{\text{Daniel}}=\frac{\mathbf{g}_{k+1}^{\mathsf T}A\mathbf{d}_k}{\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k},\quad \beta_k^{\text{FR}}=\frac{\|\mathbf{g}_{k+1}\|^2}{\|\mathbf{g}_k\|^2},\quad \beta_k^{\text{PRP}}=\frac{\mathbf{g}_{k+1}^{\mathsf T}\mathbf{y}_k}{\|\mathbf{g}_k\|^2},\quad \beta_k^{\text{CD}}=-\frac{\|\mathbf{g}_{k+1}\|^2}{\mathbf{g}_k^{\mathsf T}\mathbf{d}_k},\quad \beta_k^{\text{SW/HS}}=\frac{\mathbf{g}_{k+1}^{\mathsf T}\mathbf{y}_k}{\mathbf{d}_k^{\mathsf T}\mathbf{y}_k}.</div>
+      </li>
+      <li><strong>拟牛顿法（DFP / BFGS）</strong>：记 <span class="math">\mathbf{s}_k=\mathbf{x}_{k+1}-\mathbf{x}_k</span>，<span class="math">\mathbf{y}_k=\mathbf{g}_{k+1}-\mathbf{g}_k</span>，拟牛顿条件（割线方程）为 <span class="math">H_{k+1}\mathbf{y}_k=\mathbf{s}_k</span>（或 <span class="math">B_{k+1}\mathbf{s}_k=\mathbf{y}_k</span>）。DFP 校正：
+        <div class="formula">H_{k+1}=H_k+\frac{\mathbf{s}_k\mathbf{s}_k^{\mathsf T}}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}-\frac{H_k\mathbf{y}_k\mathbf{y}_k^{\mathsf T}H_k}{\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k},\qquad \mathbf{d}_k=-H_k\mathbf{g}_k.</div>
+        只要 <span class="math">H_k\succ 0</span> 且曲率条件 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k&gt;0</span>，则 <span class="math">H_{k+1}\succ 0</span>，保证 <span class="math">\mathbf{d}_{k+1}</span> 为下降方向。
+      </li>
+    </ul>
+  </article>
+
+  <article class="chapter-card" data-filter-item="chapters" data-tags="must">
+    <div class="card-head">
+      <h3>第 05–06 章 · 线性规划标准型、基本定理、单纯形法、大 M 法与两阶段法</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="ch0506">已掌握</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题 4/4 必考（20 分主干大题 + 10 分顶点证明）</span>
+      <span class="badge src">复习单第 6 项</span>
+      <a class="badge" href="chapter05.html">第 05 章 →</a>
+      <a class="badge" href="chapter06.html">第 06 章 →</a>
+    </div>
+    <ul>
+      <li><strong>标准型</strong>：<span class="math">\min \mathbf{c}^{\mathsf T}\mathbf{x},\ \text{s.t.}\ A\mathbf{x}=\mathbf{b},\ \mathbf{x}\ge\mathbf{0}</span>（<span class="math">\mathbf{b}\ge\mathbf{0}</span>，满行秩 <span class="math">m</span>）。转化技巧：<span class="math">\max f \leftrightarrow \min(-f)</span>；<span class="math">\le</span> 加松弛变量、<span class="math">\ge</span> 减剩余变量；自由变量 <span class="math">x_j=x_j'-x_j''</span>（均非负）。</li>
+      <li><strong>几何与代数等价</strong>：可行域顶点（极点）<span class="math">\iff</span> 基本可行解（BFS）；非空有界可行域的 LP 最优解必在某个顶点取到（23 上第三题原题证明）。</li>
+      <li><strong>单纯形法判别（以最小化 <span class="math">\min</span> 为准）</strong>：检验数 <span class="math">\sigma_j=c_j-\mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{p}_j</span>（或 <span class="math">z_j-c_j=\mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{p}_j-c_j</span>，<strong>务必先统一自己表的符号约定！</strong>）。按 <span class="math">\sigma_j=c_j-z_j</span> 约定：所有 <span class="math">\sigma_j\ge 0</span> 即最优；存在 <span class="math">\sigma_k&lt;0</span> 且该列全 <span class="math">\le 0</span> 则无界；否则按最小正比值 <span class="math">\theta=\min\{\bar{b}_i/\bar{a}_{ik}\mid \bar{a}_{ik}&gt;0\}</span> 确定出基变量并做高斯消元。</li>
+      <li><strong>无单位基时求初始 BFS</strong>：大 M 法给人工变量赋目标系数 <span class="math">+M</span>（最小化）；两阶段法第一阶段先 <span class="math">\min\sum x_{\text{人工}}</span>，最优值为 0 且人工变量出基后转第二阶段恢复原目标。</li>
+    </ul>
+  </article>
+
+  <article class="chapter-card" data-filter-item="chapters" data-tags="must">
+    <div class="card-head">
+      <h3>第 07 章 · 线性规划对偶理论、互补松弛与对偶单纯形法</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="ch07">已掌握</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题 4/4 必考（每套 LP 大题均含写对偶与求对偶解）</span>
+      <span class="badge src">复习单第 6 项</span>
+      <a class="badge" href="chapter07.html">进入第 07 章 →</a>
+    </div>
+    <ul>
+      <li><strong>写对偶速查口诀（<span class="math">\min \mathbf{c}^{\mathsf T}\mathbf{x}</span> 对 <span class="math">\max \mathbf{b}^{\mathsf T}\mathbf{y}</span>）</strong>：
+        约束与变量一一对应——最小化问题的“<span class="math">\ge</span> 约束 <span class="math">\leftrightarrow y_i\ge 0</span>”，“<span class="math">\le</span> 约束 <span class="math">\leftrightarrow y_i\le 0</span>”，“<span class="math">=</span> 约束 <span class="math">\leftrightarrow y_i</span> 无约束”；最小化变量的“<span class="math">x_j\ge 0\leftrightarrow</span> 对偶 <span class="math">\le</span> 约束”，“<span class="math">x_j\le 0\leftrightarrow</span> 对偶 <span class="math">\ge</span> 约束”，“<span class="math">x_j</span> 自由 <span class="math">\leftrightarrow</span> 对偶 <span class="math">=</span> 约束”。</li>
+      <li><strong>四大定理</strong>：弱对偶（<span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}\ge\mathbf{b}^{\mathsf T}\mathbf{y}</span>）→ 强对偶（一方有最优解则另一方也有且目标相等）→ <strong>最优基公式 <span class="math">\mathbf{y}^{*\mathsf T}=\mathbf{c}_B^{\mathsf T}B^{-1}</span></strong> → 互补松弛（<span class="math">\mathbf{y}^{\mathsf T}(A\mathbf{x}-\mathbf{b})=0</span> 且 <span class="math">(\mathbf{c}^{\mathsf T}-\mathbf{y}^{\mathsf T}A)\mathbf{x}=0</span>）。</li>
+      <li><strong>对偶单纯形法</strong>：适用场景为“初始检验数已全部满足最优性（对偶可行），但右端 <span class="math">\bar{\mathbf{b}}</span> 有负分量（原不可行）”。先选最负的 <span class="math">\bar{b}_r&lt;0</span> 定出基行，再在负元素 <span class="math">\bar{a}_{rj}&lt;0</span> 中取最小比值 <span class="math">\min\{|\sigma_j|/|\bar{a}_{rj}|\}</span> 定入基列。</li>
+    </ul>
+  </article>
+
+  <article class="chapter-card" data-filter-item="chapters" data-tags="must">
+    <div class="card-head">
+      <h3>第 08 章 · 约束优化的最优性条件：F-J 条件与 K-T 条件</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="ch08">已掌握</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题 4/4 必考（10–12 分大题）</span>
+      <span class="badge src">复习单第 7 项</span>
+      <a class="badge" href="chapter08.html">进入第 08 章 →</a>
+    </div>
+    <ul>
+      <li><strong>一般混合约束 K-T 条件</strong>（针对 <span class="math">\min f(\mathbf{x}),\ g_i(\mathbf{x})\ge 0,\ h_j(\mathbf{x})=0</span>，构造广义 Lagrange 函数 <span class="math">L(\mathbf{x},\boldsymbol{\lambda},\boldsymbol{\mu})=f(\mathbf{x})-\sum\lambda_i g_i(\mathbf{x})-\sum\mu_j h_j(\mathbf{x})</span>）：
+        <div class="formula">\boldsymbol{\nabla}f(\mathbf{x}^*)-\sum_{i=1}^{m}\lambda_i\boldsymbol{\nabla}g_i(\mathbf{x}^*)-\sum_{j=1}^{\ell}\mu_j\boldsymbol{\nabla}h_j(\mathbf{x}^*)=\mathbf{0},\quad \lambda_i g_i(\mathbf{x}^*)=0,\quad \lambda_i\ge 0,\quad g_i(\mathbf{x}^*)\ge 0,\quad h_j(\mathbf{x}^*)=0.</div>
+      </li>
+      <li><strong>F-J 条件 vs K-T 条件</strong>：F-J 在 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)</span> 前多乘了非负标量 <span class="math">\lambda_0\ge 0</span>（且 <span class="math">(\lambda_0,\boldsymbol{\lambda},\boldsymbol{\mu})\ne\mathbf{0}</span>），不需要约束规范条件；若积极约束梯度线性无关（LICQ），则必有 <span class="math">\lambda_0&gt;0</span>，可归一为 <span class="math">\lambda_0=1</span> 得到 K-T 条件。<strong>（23 上第五题尖点反例：可行点是 F-J 点，因约束梯度退化/线性相关而非 K-T 点！）</strong></li>
+      <li><strong>充分性（什么时候 K-T 点 = 全局最优？）</strong>：若 <span class="math">f</span> 凸、<span class="math">g_i</span> 凹（即 <span class="math">-g_i</span> 凸，记清符号！）、<span class="math">h_j</span> 线性，则任何 K-T 点必为全局最优解（22 下三(2)必考）。</li>
+    </ul>
+  </article>
+
+  <article class="chapter-card" data-filter-item="chapters" data-tags="must">
+    <div class="card-head">
+      <h3>第 09 章 · 罚函数法：外点法、内点障碍法与乘子法</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="ch09">已掌握</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题 4/4 必考（10 分计算，专业/学术轮考内外点）</span>
+      <span class="badge src">复习单第 8 项</span>
+      <a class="badge" href="chapter09.html">进入第 09 章 →</a>
+    </div>
+    <ul>
+      <li><strong>外点罚函数</strong>（可处理等式 + 不等式，初点任意，从外部逼近）：
+        <div class="formula">F(\mathbf{x},\sigma)=f(\mathbf{x})+\sigma\left(\sum_{i=1}^{m}\bigl[\max\{0,-g_i(\mathbf{x})\}\bigr]^2+\sum_{j=1}^{\ell}h_j^2(\mathbf{x})\right),\qquad \sigma\to+\infty.</div>
+      </li>
+      <li><strong>内点障碍函数</strong>（仅限不等式约束且 <span class="math">\operatorname{int} S\ne\varnothing</span>，初点严格可行，从内部逼近）：
+        <div class="formula">G(\mathbf{x},r)=f(\mathbf{x})+r B(\mathbf{x}),\qquad B_{\text{倒数}}=\sum_{i=1}^{m}\frac{1}{g_i(\mathbf{x})},\quad B_{\text{对数}}=-\sum_{i=1}^{m}\ln g_i(\mathbf{x}),\qquad r\to 0^+.</div>
+      </li>
+      <li><strong>核心收敛结论与病态</strong>：外点法单调性（引理 8.1：<span class="math">F\uparrow,P\downarrow,f\uparrow</span>；引理 8.2：<span class="math">f(\mathbf{x}^*)\ge F\ge f</span>）；内点法完美对偶（引理 8.4：<span class="math">G\downarrow,B\uparrow,f\downarrow</span>）。罚因子极端化导致 Hessian 条件数爆炸（病态），增广 Lagrange 乘子法通过 <span class="math">v_j^{(k+1)}=v_j^{(k)}-\sigma h_j(\mathbf{x}^{(k)})</span> 在有限 <span class="math">\sigma</span> 下克服病态。</li>
+    </ul>
+  </article>
+
+  <article class="chapter-card" data-filter-item="chapters" data-tags="must">
+    <div class="card-head">
+      <h3>第 10 章 · 可行方向法：Zoutendijk 方法与 Frank–Wolfe 方法</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="ch10">已掌握</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题 4/4 必考（10–15 分大题 + 5 分简答）</span>
+      <span class="badge src">复习单第 9 项</span>
+      <a class="badge" href="chapter10.html">进入第 10 章 →</a>
+    </div>
+    <ul>
+      <li><strong>线性约束可行方向充要条件（定理 9.1）</strong>：将 <span class="math">A\mathbf{x}\ge\mathbf{b}</span> 按当前点拆为起作用 <span class="math">A_1\mathbf{x}=\mathbf{b}_1</span> 与不起作用 <span class="math">A_2\mathbf{x}&gt;\mathbf{b}_2</span>，则 <span class="math">\mathbf{d}\ne\mathbf{0}</span> 为可行方向 <span class="math">\iff A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0}</span>。</li>
+      <li><strong>Zoutendijk 方向子问题 (LP1) 与步长上限</strong>：
+        <div class="formula">\min\ \boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d},\quad \text{s.t.}\ A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0},\ |d_j|\le 1;\qquad \lambda_{\max}=\min\left\{\frac{\bar{b}_i}{\bar{d}_i}\,\middle|\,\bar{d}_i&lt;0\right\}\ (\bar{\mathbf{b}}=\mathbf{b}_2-A_2\mathbf{x}^{(k)},\ \bar{\mathbf{d}}=A_2\mathbf{d}^{(k)}).</div>
+        定理 9.2：LP1 最优值 <span class="math">=0 \iff \mathbf{x}^{(k)}</span> 为 K-T 点。
+      </li>
+      <li><strong>Frank–Wolfe 方法（条件梯度法）</strong>：直接用原可行域解线性化子问题 <span class="math">\min_{\mathbf{y}\in S}\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{y}</span>，取方向 <span class="math">\mathbf{d}^{(k)}=\mathbf{y}^{(k)}-\mathbf{x}^{(k)}</span>，步长直接在 <span class="math">[0,1]</span> 上一维搜索（无需另算 <span class="math">\lambda_{\max}</span>）；<span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}=0\iff</span> K-T 点（定理 9.3）。</li>
+    </ul>
+  </article>
+</section>
+
+<section id="algos">
+  <h2><small>§3 · 占卷面约 70% 的核心得分机器</small>七大必考高频算法标准手算模板</h2>
+  <p>点击标签切换算法，或点击“展开全部 7 个算法”用于考前通览/打印。每个模板都按考场答题纸书写顺序整理，标明每步验算点与高频丢分坑。</p>
+
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+    <div class="algo-tabs" role="tablist" aria-label="高频算法切换">
+      <button type="button" class="algo-tab active" data-algo="newton">1. 阻尼牛顿法</button>
+      <button type="button" class="algo-tab" data-algo="fr">2. FR 共轭梯度法</button>
+      <button type="button" class="algo-tab" data-algo="dfp">3. DFP 拟牛顿法</button>
+      <button type="button" class="algo-tab" data-algo="lp">4. 大M/两阶段 + 对偶</button>
+      <button type="button" class="algo-tab" data-algo="kt">5. K-T / F-J 求解验点</button>
+      <button type="button" class="algo-tab" data-algo="pen">6. 外点 / 内点罚函数</button>
+      <button type="button" class="algo-tab" data-algo="zout">7. Zoutendijk 可行方向</button>
+    </div>
+    <button type="button" id="toggle-all-algos" style="font-size:13px">展开全部 7 个算法</button>
+  </div>
+
+  <div class="algo-panel">
+    <!-- Algo 1 -->
+    <div class="algo-pane active" data-algo="newton">
+      <div class="card-head">
+        <h3>模板 1 · 阻尼牛顿法（22 下二、23 下三，与 FR/DFP 同题 15–20 分）</h3>
+        <label class="check-label"><input type="checkbox" data-mastery="algo-newton">流程熟练</label>
+      </div>
+      <ol class="step-list">
+        <li><strong>写出梯度与 Hessian</strong>：对二次函数 <span class="math">f(\mathbf{x})=\tfrac{1}{2}\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>，先核对 <span class="math">A</span> 是否对称（交叉项 <span class="math">a_{12}x_1x_2</span> 均分到对称位置各占一半！），算出 <span class="math">\mathbf{g}(\mathbf{x})=A\mathbf{x}+\mathbf{b}</span> 与 <span class="math">G(\mathbf{x})=A</span>。</li>
+        <li><strong>检验终止</strong>：在当前点 <span class="math">\mathbf{x}_k</span> 算 <span class="math">\mathbf{g}_k=\boldsymbol{\nabla}f(\mathbf{x}_k)</span>，若 <span class="math">\|\mathbf{g}_k\|_2\le\varepsilon</span> 停止，输出 <span class="math">\mathbf{x}_k</span>。</li>
+        <li><strong>解牛顿方向</strong>：解线性方程组 <span class="math">G(\mathbf{x}_k)\mathbf{d}_k=-\mathbf{g}_k</span>（二元直接用伴随矩阵求逆 <span class="math">A^{-1}=\tfrac{1}{\det A}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}</span>）。</li>
+        <li><strong>精确一维搜索求步长</strong>：<span class="math">\alpha_k=\arg\min_{\alpha\ge 0}f(\mathbf{x}_k+\alpha\mathbf{d}_k)</span>。对正定二次函数，必有 <span class="math">\alpha_k=-\dfrac{\mathbf{g}_k^{\mathsf T}\mathbf{d}_k}{\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k}=1</span>！</li>
+        <li><strong>更新并复核</strong>：<span class="math">\mathbf{x}_{k+1}=\mathbf{x}_k+\alpha_k\mathbf{d}_k</span>，重算 <span class="math">\mathbf{g}_{k+1}</span>；正定二次目标必满足 <span class="math">\mathbf{g}_1=\mathbf{0}</span>（一步到达，若不为零立刻回查矩阵求逆！）。</li>
+      </ol>
+      <div class="trap-box"><strong>易错坑：</strong>题目写“阻尼牛顿法”时，<strong>必须显式写出求步长 <span class="math">\alpha_k</span> 的一维搜索步骤</strong>（算出 <span class="math">\alpha_0=1</span>），不要直接跳过步长当成经典牛顿法！</div>
+    </div>
+
+    <!-- Algo 2 -->
+    <div class="algo-pane" data-algo="fr">
+      <div class="card-head">
+        <h3>模板 2 · FR 共轭梯度法（22 下二、23 下三，与牛顿/DFP 同题必考）</h3>
+        <label class="check-label"><input type="checkbox" data-mastery="algo-fr">流程熟练</label>
+      </div>
+      <ol class="step-list">
+        <li><strong>初始化</strong>：给 <span class="math">\mathbf{x}_0</span>，算 <span class="math">\mathbf{g}_0=\boldsymbol{\nabla}f(\mathbf{x}_0)</span>；若 <span class="math">\|\mathbf{g}_0\|_2\le\varepsilon</span> 停；否则取初始负梯度方向 <span class="math">\mathbf{d}_0=-\mathbf{g}_0</span>。</li>
+        <li><strong>精确线搜索（第 <span class="math">k</span> 步）</strong>：对正定二次函数直接用闭式公式
+          <div class="formula">\alpha_k=-\frac{\mathbf{g}_k^{\mathsf T}\mathbf{d}_k}{\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k},\qquad \mathbf{x}_{k+1}=\mathbf{x}_k+\alpha_k\mathbf{d}_k,\qquad \mathbf{g}_{k+1}=A\mathbf{x}_{k+1}+\mathbf{b}.</div>
+        </li>
+        <li><strong>检验终止</strong>：若 <span class="math">\|\mathbf{g}_{k+1}\|_2\le\varepsilon</span>，停（二元正定二次函数至多 <span class="math">k=1</span> 即两步精确归零！）。</li>
+        <li><strong>计算 FR 组合系数并更新共轭方向</strong>（若 <span class="math">k+1=n</span> 对一般非二次函数重启 <span class="math">\mathbf{d}_{k+1}=-\mathbf{g}_{k+1}</span>）：
+          <div class="formula">\beta_k^{\text{FR}}=\frac{\|\mathbf{g}_{k+1}\|_2^2}{\|\mathbf{g}_k\|_2^2},\qquad \mathbf{d}_{k+1}=-\mathbf{g}_{k+1}+\beta_k^{\text{FR}}\mathbf{d}_k.</div>
+        </li>
+      </ol>
+      <div class="trap-box"><strong>三大自检神技（考场零失误）：</strong>① 每次更新后必有 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_k=0</span>；② 二次函数必有 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{g}_k=0</span> 且 <span class="math">\mathbf{d}_{k+1}^{\mathsf T}A\mathbf{d}_k=0</span>；③ 二元题若算完两步 <span class="math">\mathbf{g}_2\ne\mathbf{0}</span>，100% 是前面算错了分数！</div>
+    </div>
+
+    <!-- Algo 3 -->
+    <div class="algo-pane" data-algo="dfp">
+      <div class="card-head">
+        <h3>模板 3 · DFP 拟牛顿法（22 下二、23 上四(2)、23 下三）</h3>
+        <label class="check-label"><input type="checkbox" data-mastery="algo-dfp">流程熟练</label>
+      </div>
+      <ol class="step-list">
+        <li><strong>初始化</strong>：给 <span class="math">\mathbf{x}_0</span>，取 <span class="math">H_0=\mathrm{I}_n</span>（单位矩阵），算 <span class="math">\mathbf{g}_0</span>；令 <span class="math">\mathbf{d}_0=-H_0\mathbf{g}_0=-\mathbf{g}_0</span>。</li>
+        <li><strong>精确搜索与增量</strong>：求 <span class="math">\alpha_k=-\dfrac{\mathbf{g}_k^{\mathsf T}\mathbf{d}_k}{\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k}</span>，得 <span class="math">\mathbf{x}_{k+1}=\mathbf{x}_k+\alpha_k\mathbf{d}_k</span> 和 <span class="math">\mathbf{g}_{k+1}</span>。若 <span class="math">\|\mathbf{g}_{k+1}\|_2\le\varepsilon</span> 停；否则记录两个列向量：
+          <div class="formula">\mathbf{s}_k=\mathbf{x}_{k+1}-\mathbf{x}_k=\alpha_k\mathbf{d}_k,\qquad \mathbf{y}_k=\mathbf{g}_{k+1}-\mathbf{g}_k.</div>
+        </li>
+        <li><strong>逐项计算 DFP 矩阵校正</strong>（先算标量分母，再算对称外积矩阵）：
+          <div class="formula">H_{k+1}=H_k+\frac{\mathbf{s}_k\mathbf{s}_k^{\mathsf T}}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}-\frac{H_k\mathbf{y}_k\mathbf{y}_k^{\mathsf T}H_k}{\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k}.</div>
+        </li>
+        <li><strong>生成新方向</strong>：<span class="math">\mathbf{d}_{k+1}=-H_{k+1}\mathbf{g}_{k+1}</span>，返回第 2 步。</li>
+      </ol>
+      <div class="trap-box"><strong>考场秒验公式：</strong>算完 <span class="math">H_{k+1}</span> 后，立刻口算乘积 <span class="math">H_{k+1}\mathbf{y}_k</span>，必须精确等于 <span class="math">\mathbf{s}_k</span>（拟牛顿割线条件）！另外注意 23 上四(2) 只给 <span class="math">\partial f(\mathbf{x}_1)/\partial x_1=-1</span>，要靠精确搜索条件 <span class="math">\mathbf{g}_1^{\mathsf T}\mathbf{d}_0=0</span> 反推出 <span class="math">\partial f(\mathbf{x}_1)/\partial x_2</span>！</div>
+    </div>
+
+    <!-- Algo 4 -->
+    <div class="algo-pane" data-algo="lp">
+      <div class="card-head">
+        <h3>模板 4 · 线性规划：大 M 法 / 两阶段法 + 写对偶与求对偶解（4/4 必考 20 分）</h3>
+        <label class="check-label"><input type="checkbox" data-mastery="algo-lp">流程熟练</label>
+      </div>
+      <ol class="step-list">
+        <li><strong>规范写对偶（第 1 问，先用原题不等式写，不必先标准化！）</strong>：设原题为 <span class="math">\min\ \mathbf{c}^{\mathsf T}\mathbf{x}</span>，按“<span class="math">\ge\leftrightarrow y_i\ge 0</span>，<span class="math">\le\leftrightarrow y_i\le 0</span>，<span class="math">=\leftrightarrow y_i</span> 自由”及“<span class="math">x_j\ge 0\leftrightarrow \le</span> 约束”直接转置写出 <span class="math">\max\ \mathbf{b}^{\mathsf T}\mathbf{y}</span>。</li>
+        <li><strong>化标准型并添人工变量</strong>：保证右端 <span class="math">\mathbf{b}\ge\mathbf{0}</span>；<span class="math">\le</span> 加松弛 <span class="math">s_i</span>（可直接当单位基），<span class="math">\ge</span> 减剩余 <span class="math">s_i</span> 并加人工变量 <span class="math">a_i</span>，<span class="math">=</span> 直接加人工变量 <span class="math">a_i</span>。</li>
+        <li><strong>按要求选大 M 或两阶段</strong>：
+          <ul>
+            <li><em>大 M 法</em>：最小化目标加 <span class="math">+M\sum a_i</span>，初始表先把含 <span class="math">M</span> 的基行消元使人工列检验数为 0；按 <span class="math">\sigma_j=c_j-z_j&lt;0</span> 选最负入基、最小正比值出基，直至全部 <span class="math">\sigma_j\ge 0</span>。</li>
+            <li><em>两阶段法</em>：第一阶段以 <span class="math">\min w=\sum a_i</span> 为目标消元迭代；若终值 <span class="math">w^*&gt;0</span> 则原题无可行解；若 <span class="math">w^*=0</span> 删去人工列、换回原目标系数、重新将基列检验数归零后继续迭代至全部 <span class="math">\sigma_j\ge 0</span>。</li>
+          </ul>
+        </li>
+        <li><strong>三招稳拿对偶最优解（任选两招互验！）</strong>：
+          <div class="formula">\text{招式 A（最稳）：}\mathbf{y}^{*\mathsf T}=\mathbf{c}_B^{\mathsf T}B^{-1};\qquad \text{招式 B（互补松弛）：解线性方程组};\qquad \text{招式 C（终表读数）：从初始单位基列对应的检验数直接读出。}</div>
+        </li>
+      </ol>
+      <div class="trap-box"><strong>最致命坑：</strong>使用 <span class="math">\mathbf{y}^{*\mathsf T}=\mathbf{c}_B^{\mathsf T}B^{-1}</span> 时，<span class="math">B</span> 是<strong>标准化之后</strong>的最终最优基矩阵；若原题某条约束乘过 <span class="math">-1</span> 才让 <span class="math">b_i\ge 0</span>，记得把对应 <span class="math">y_i^*</span> 的符号还原回原题对偶变量！最终务必核验 <strong><span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^*=\mathbf{b}^{\mathsf T}\mathbf{y}^*</span> 且 <span class="math">\mathbf{y}^*</span> 满足全部对偶约束</strong>。</div>
+    </div>
+
+    <!-- Algo 5 -->
+    <div class="algo-pane" data-algo="kt">
+      <div class="card-head">
+        <h3>模板 5 · K-T 条件与 F-J 条件求解 / 验证（4/4 必考 10–12 分）</h3>
+        <label class="check-label"><input type="checkbox" data-mastery="algo-kt">流程熟练</label>
+      </div>
+      <ol class="step-list">
+        <li><strong>统一约束方向！</strong>一律先将所有不等式改写为课件标准型 <span class="math">g_i(\mathbf{x})\ge 0</span>（例如 <span class="math">x_1^2+x_2^2\le 9</span> 改写为 <span class="math">g_1(\mathbf{x})=9-x_1^2-x_2^2\ge 0</span>），等式写为 <span class="math">h_j(\mathbf{x})=0</span>。</li>
+        <li><strong>写出完整 K-T 系统（4 条缺一不可）</strong>：
+          <div class="formula">\boldsymbol{\nabla}f(\mathbf{x})-\sum_{i=1}^{m}\lambda_i\boldsymbol{\nabla}g_i(\mathbf{x})-\sum_{j=1}^{\ell}\mu_j\boldsymbol{\nabla}h_j(\mathbf{x})=\mathbf{0},\quad \lambda_i g_i(\mathbf{x})=0,\quad \lambda_i\ge 0,\quad g_i(\mathbf{x})\ge 0,\ h_j(\mathbf{x})=0.</div>
+        </li>
+        <li><strong>分两类考法执行</strong>：
+          <ul>
+            <li><em>验点题（如 22 下三、23 上五）</em>：先验点是否可行 → 找出所有起作用约束 <span class="math">I(\bar{\mathbf{x}})=\{i\mid g_i(\bar{\mathbf{x}})=0\}</span>（非积极约束直接令 <span class="math">\lambda_i=0</span>）→ 解线性方程组求 <span class="math">\lambda_i,\mu_j</span> → 检查是否全有 <span class="math">\lambda_i\ge 0</span>。若无解但加 <span class="math">\lambda_0=0</span> 有非零解，则是 F-J 点而非 K-T 点！</li>
+            <li><em>求点题（如 22 上五、23 下四）</em>：按互补松弛 <span class="math">\lambda_i g_i=0</span> 穷举积极约束组合（无积极约束 / 仅 <span class="math">g_1=0</span> / 仅 <span class="math">g_2=0</span> / <span class="math">g_1=g_2=0</span>），每支解完后逐一核验原可行性与 <span class="math">\lambda_i\ge 0</span>，舍弃不合条件分支。</li>
+          </ul>
+        </li>
+        <li><strong>判断是否为全局最优解</strong>：检查 <span class="math">f(\mathbf{x})</span> 是否凸（<span class="math">\nabla^2 f\succeq 0</span>）、所有 <span class="math">g_i(\mathbf{x})</span> 是否凹（<span class="math">\nabla^2 g_i\preceq 0</span>，即 <span class="math">-g_i</span> 凸）、<span class="math">h_j(\mathbf{x})</span> 是否线性。全部满足则为凸规划，K-T 点必为全局最优解！</li>
+      </ol>
+      <div class="trap-box"><strong>符号警报：</strong>若写的是 <span class="math">g_i(\mathbf{x})\le 0</span>，则梯度平衡式必须改为 <span class="math">\boldsymbol{\nabla}f+\sum\lambda_i\boldsymbol{\nabla}g_i=\mathbf{0}</span>（加号！）。强烈建议考场全程统一化成课件的 <span class="math">g_i(\mathbf{x})\ge 0</span> 用减号，彻底杜绝正负号翻车。</div>
+    </div>
+
+    <!-- Algo 6 -->
+    <div class="algo-pane" data-algo="pen">
+      <div class="card-head">
+        <h3>模板 6 · 外点罚函数法与内点障碍法解析求解（4/4 必考 10 分）</h3>
+        <label class="check-label"><input type="checkbox" data-mastery="algo-pen">流程熟练</label>
+      </div>
+      <ol class="step-list">
+        <li><strong>先改约束方向</strong>：全部不等式统一写成 <span class="math">g_i(\mathbf{x})\ge 0</span>（例：23 上八/十的 <span class="math">x_1^2+2x_2^2-1\le 0</span> 必须先写成 <span class="math">g(\mathbf{x})=1-x_1^2-2x_2^2\ge 0</span>！）。</li>
+        <li><strong>按指定方法构造辅助函数</strong>：
+          <ul>
+            <li><em>外点法</em>：<span class="math">F(\mathbf{x},\sigma)=f(\mathbf{x})+\sigma\sum[\max\{0,-g_i(\mathbf{x})\}]^2+\sigma\sum h_j^2(\mathbf{x})</span>，先检验原无约束极小点是否已可行；若不可行，则在违背区 <span class="math">g_i(\mathbf{x})&lt;0</span> 去掉 <span class="math">\max</span> 得显式多项式。</li>
+            <li><em>对数内点法</em>：<span class="math">G(\mathbf{x},r)=f(\mathbf{x})-r\sum\ln g_i(\mathbf{x})</span>，限定在严格内点域 <span class="math">g_i(\mathbf{x})&gt;0</span> 内求极小。</li>
+            <li><em>倒数内点法</em>：<span class="math">G(\mathbf{x},r)=f(\mathbf{x})+r\sum\dfrac{1}{g_i(\mathbf{x})}</span>，同样限定在 <span class="math">g_i(\mathbf{x})&gt;0</span> 内。</li>
+          </ul>
+        </li>
+        <li><strong>令梯度为零解参数化极小点</strong>：解 <span class="math">\boldsymbol{\nabla}F=\mathbf{0}</span> 得 <span class="math">\mathbf{x}(\sigma)</span>（核验落在不可行区 <span class="math">g_i&lt;0</span>），或解 <span class="math">\boldsymbol{\nabla}G=\mathbf{0}</span> 得 <span class="math">\mathbf{x}(r)</span>（<strong>遇到二次方程两根时，必须凭 <span class="math">g_i(\mathbf{x}(r))&gt;0</span> 舍去落在可行域外的伪根！</strong>）。</li>
+        <li><strong>取极限得最优解与最优值</strong>：外点法令 <span class="math">\sigma\to+\infty</span>，内点法令 <span class="math">r\to 0^+</span>，算出 <span class="math">\mathbf{x}^*</span> 与 <span class="math">f(\mathbf{x}^*)</span>。</li>
+      </ol>
+      <div class="trap-box"><strong>考场偷跑验算：</strong>算完 <span class="math">\mathbf{x}^*</span> 后，花 20 秒用 K-T 条件验一下答案；两者必须完全一致！</div>
+    </div>
+
+    <!-- Algo 7 -->
+    <div class="algo-pane" data-algo="zout">
+      <div class="card-head">
+        <h3>模板 7 · Zoutendijk 可行方向法完整迭代（4/4 必考 10–15 分）</h3>
+        <label class="check-label"><input type="checkbox" data-mastery="algo-zout">流程熟练</label>
+      </div>
+      <ol class="step-list">
+        <li><strong>计算梯度并拆分起作用约束</strong>：把全部不等式（<strong>别忘非负约束 <span class="math">x_j\ge 0</span>！</strong>）改写为 <span class="math">A\mathbf{x}\ge\mathbf{b}</span>。将当前点 <span class="math">\mathbf{x}^{(k)}</span> 代入，等号成立的行归入 <span class="math">A_1,\mathbf{b}_1</span>，严格大于的行归入 <span class="math">A_2,\mathbf{b}_2</span>；计算 <span class="math">\mathbf{g}_k=\boldsymbol{\nabla}f(\mathbf{x}^{(k)})</span>。</li>
+        <li><strong>构造并求解方向线性规划 (LP1)</strong>：
+          <div class="formula">\min\ \mathbf{g}_k^{\mathsf T}\mathbf{d},\qquad \text{s.t.}\quad A_1\mathbf{d}\ge\mathbf{0},\quad E\mathbf{d}=\mathbf{0},\quad -1\le d_j\le 1\ (j=1,\dots,n).</div>
+          记最优解为 <span class="math">\mathbf{d}^{(k)}</span>，最优值为 <span class="math">z_k=\mathbf{g}_k^{\mathsf T}\mathbf{d}^{(k)}</span>。若 <span class="math">z_k=0</span>，则 <span class="math">\mathbf{x}^{(k)}</span> 已为 K-T 点，停止！
+        </li>
+        <li><strong>计算最大可行步长 <span class="math">\lambda_{\max}</span></strong>：算余量 <span class="math">\bar{\mathbf{b}}=\mathbf{b}_2-A_2\mathbf{x}^{(k)}&lt;\mathbf{0}</span> 和方向投影 <span class="math">\bar{\mathbf{d}}=A_2\mathbf{d}^{(k)}</span>：
+          <div class="formula">\lambda_{\max}=\begin{cases}\min\left\{\dfrac{\bar{b}_i}{\bar{d}_i}\,\middle|\,\bar{d}_i&lt;0\right\}, & \text{存在 }\bar{d}_i&lt;0,\\ +\infty, & \text{所有 }\bar{d}_i\ge 0.\end{cases}</div>
+          （直觉写法更防错：直接把 <span class="math">\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)}</span> 代入每条不起作用约束，求满足所有不等式的最大 <span class="math">\lambda</span>！）
+        </li>
+        <li><strong>受限精确一维搜索并更新</strong>：求 <span class="math">\varphi(\lambda)=f(\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)})</span> 在 <span class="math">[0,\lambda_{\max}]</span> 上的极小点 <span class="math">\lambda_k</span>（先令 <span class="math">\varphi'(\lambda)=0</span> 得无约束极小 <span class="math">\lambda_{\text{un}}</span>，再取 <span class="math">\lambda_k=\min\{\lambda_{\text{un}},\lambda_{\max}\}</span>；若 <span class="math">\lambda_{\text{un}}&lt;0</span> 核查方向是否下降）。令 <span class="math">\mathbf{x}^{(k+1)}=\mathbf{x}^{(k)}+\lambda_k\mathbf{d}^{(k)}</span>，进入下一轮。</li>
+      </ol>
+      <div class="trap-box"><strong>最常漏项：</strong>① 拆分 <span class="math">A_1,A_2</span> 时忘把 <span class="math">x_1\ge 0, x_2\ge 0</span> 算进去（在初始点 <span class="math">(0,0)</span> 或 <span class="math">(0,2)</span> 处它们正是起作用约束！）；② 算步长时忘了与 <span class="math">\lambda_{\max}</span> 取较小值导致新点穿出可行域！</div>
+    </div>
+  </div>
+</section>
+
+<section id="short-qa">
+  <h2><small>§4 · 历年 3/4 卷稳拿 5–10 分</small>高频简答题速背清单</h2>
+  <p>简答题集中在“一维搜索对比”“可行方向法对比”“内外点罚函数对比”三处，考场分条写清<strong>基本思想 + 异同/优劣</strong>即可拿满。</p>
+
+  <details open>
+    <summary>简答 1：精确一维搜索 vs 非精确一维搜索（2023 上第一题，10 分）</summary>
+    <p><strong>基本思想：</strong>在给定迭代点 <span class="math">\mathbf{x}_k</span> 与下降方向 <span class="math">\mathbf{d}_k</span> 后，<strong>精确一维搜索</strong>求步长 <span class="math">\alpha_k</span> 使一元函数 <span class="math">\varphi(\alpha)=f(\mathbf{x}_k+\alpha\mathbf{d}_k)</span> 达到极小值（必要条件 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}_{k+1})^{\mathsf T}\mathbf{d}_k=0</span>）；<strong>非精确一维搜索</strong>不追求精确极小点，只要求步长满足既保证目标函数充分下降、又不至于步长过小的准则（如 Armijo、Goldstein、Wolfe 准则）。</p>
+    <p><strong>相同点：</strong>二者都以确定合理正步长 <span class="math">\alpha_k&gt;0</span>、实现目标函数下降并支撑外层算法收敛为目的。<br>
+    <strong>不同点：</strong>精确搜索单步精度高、理论分析简洁（便于二次终止与正交性），但在一般非线性问题中每步需多次计算函数值/导数、计算代价高；非精确搜索每步计算量小、效率高，更适合大规模实际优化，但需配合合适的步长准则才能保证收敛。</p>
+  </details>
+
+  <details>
+    <summary>简答 2：三点二次插值法 vs 两点三次插值法 vs 0.618 法（2022 上二、2022 下一，各 10 分）</summary>
+    <ul>
+      <li><strong>0.618 法（黄金分割法，试探法）</strong>：仅用函数值比较，在单峰区间 <span class="math">[a,b]</span> 内按黄金比例 <span class="math">0.618</span> 对称布两个试探点，利用单峰性质丢弃不含极小点的子区间，每次仅需新增 1 次函数值计算，区间按固定比例 <span class="math">0.618</span> 线性缩小；无需导数、稳健性好，但收敛较慢。</li>
+      <li><strong>三点二次插值法（逼近法）</strong>：在包含极小点的区间取“高—低—高”三点，用唯一二次抛物线拟合 <span class="math">\varphi(\alpha)</span>，以其极小点作为近似极小点并迭代缩窄三点；仅需函数值，在极小点附近具有超线性收敛速度（约 1.324 阶）。</li>
+      <li><strong>两点三次插值法及其相比二次插值的优势</strong>：利用区间两端点的函数值与一阶导数值（4 个条件）构造三次多项式逼近 <span class="math">\varphi(\alpha)</span> 并取其极小点。<strong>相比二次插值的优势</strong>：① 额外利用了一阶导数信息，拟合精度更高；② 收敛速度更快（可达二阶收敛，所需迭代次数更少）；③ 不要求一开始就凑齐“高—低—高”三点，仅凭两端点的导数变号即可构造插值。</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>简答 3：Zoutendijk 可行方向法 vs Frank–Wolfe 方法（2023 下第一题，5 分）</summary>
+    <div class="table-wrap"><table class="rev-table">
+      <thead><tr><th>比较维度</th><th>Zoutendijk 可行方向法</th><th>Frank–Wolfe 方法（条件梯度法）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>相同点</strong></td><td colspan="2">均用于线性约束非线性规划；每步先解一个线性规划子问题产生可行下降方向，再沿方向做受限一维搜索；迭代点始终保持可行，且停止条件均等价于当前点为 K-T 点。</td></tr>
+        <tr><td><strong>方向子问题</strong></td><td>只含起作用约束 <span class="math">A_1\mathbf{d}\ge\mathbf{0}</span>，必须额外加界约束 <span class="math">|d_j|\le 1</span> 防无界。</td><td>直接保留原全部约束 <span class="math">\mathbf{y}\in S</span>（要求 <span class="math">S</span> 有界），取 <span class="math">\mathbf{d}^{(k)}=\mathbf{y}^{(k)}-\mathbf{x}^{(k)}</span>。</td></tr>
+        <tr><td><strong>步长上限</strong></td><td>需对不起作用约束 <span class="math">A_2</span> 专门计算 <span class="math">\lambda_{\max}</span>。</td><td>由可行域凸性自动保证 <span class="math">\lambda_{\max}=1</span>，直接在 <span class="math">[0,1]</span> 搜索。</td></tr>
+        <tr><td><strong>收敛特点</strong></td><td>原始版因方向映射不闭可能产生锯齿（需 Topkis–Veinott 修正）。</td><td>无映射不闭问题，全局收敛性较好，但在接近边界极小点时后期易出现锯齿、收敛偏慢。</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+
+  <details>
+    <summary>简答 4：外点罚函数法 vs 内点障碍函数法（复习单第 8 项重点）</summary>
+    <div class="table-wrap"><table class="rev-table">
+      <thead><tr><th>比较维度</th><th>外点罚函数法</th><th>内点障碍函数法（倒数 / 对数）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>适用约束</strong></td><td>等式约束、不等式约束及混合约束均可。</td><td><strong>仅适用于不等式约束</strong>，且要求可行域内部非空 <span class="math">\operatorname{int} S\ne\varnothing</span>。</td></tr>
+        <tr><td><strong>初始点与轨迹</strong></td><td>初始点任意，迭代点通常在可行域<strong>外部</strong>逼近边界。</td><td>初始点必须严格可行（内点），迭代点全程留在可行域<strong>严格内部</strong>。</td></tr>
+        <tr><td><strong>参数趋势与目标单调</strong></td><td>罚因子 <span class="math">\sigma_k\to+\infty</span>，目标值 <span class="math">f(\mathbf{x}^{(k)})</span> 从<strong>下方</strong>单调递增逼近 <span class="math">f(\mathbf{x}^*)</span>。</td><td>障碍因子 <span class="math">r_k\to 0^+</span>，目标值 <span class="math">f(\mathbf{x}^{(k)})</span> 从<strong>上方</strong>单调递减逼近 <span class="math">f(\mathbf{x}^*)</span>。</td></tr>
+        <tr><td><strong>提前停机可用性</strong></td><td>提前停机得到的点往往不可行。</td><td>任意时刻停机均可获得严格可行的近似工程解。</td></tr>
+        <tr><td><strong>共同缺点</strong></td><td colspan="2">随参数趋于极端（<span class="math">\sigma\to+\infty</span> 或 <span class="math">r\to 0^+</span>），辅助函数 Hessian 条件数急剧增大（病态），导致无约束子问题求解困难（可用乘子法缓解）。</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+</section>
+
+<section id="sprint-quiz">
+  <h2><small>§5 · 考前冲刺与综合自测</small>三步冲刺路线与考场盲测</h2>
+  <div class="priority">
+    <p><strong>第一轮（稳拿 70 分基本盘）：</strong>把 §3 的 7 个高频算法各亲手完整算 1 道真题，做到 <strong>阻尼牛顿/FR/DFP（15–20 分）、大 M 与两阶段 + 对偶（20 分）、Zoutendijk（13–15 分）、K-T（10–12 分）、内外点罚函数（10 分）</strong> 流程条件反射化。</p>
+    <p><strong>第二轮（冲刺 85–95 分，专攻 20% 证明题）：</strong>转到 <a href="review-02-proofs.html">独立证明题专栏</a>，按“第一档真题 8 题 → 第二档考纲 6 题 → 第三档基础 4 题”的顺序，先用折叠的“骨架模式”口述，再展开板书对照细节。</p>
+    <p><strong>第三轮（补齐分支与简答）：</strong>确认自己属于专业型还是学术型，但<strong>大 M 法、两阶段法、外点法、对数内点法、倒数内点法</strong>五项均须全会（四套卷显示分支题型存在轮换）。</p>
+  </div>
+
+  <div class="quiz">
+    <p><strong>自测 1：</strong>使用对数障碍内点法求解 <span class="math">\min\ x_1+2x_2,\ \text{s.t.}\ x_1^2+2x_2^2-1\le 0</span> 时，障碍函数应构造为？</p>
+    <button type="button" data-feedback="错误！可行域内 x₁²+2x₂²−1 ≤ 0 为负数，不能直接放进 ln(·) 中。必须先改写成 g(x)=1−x₁²−2x₂² ≥ 0。">A. <span class="math">x_1+2x_2-r\ln(x_1^2+2x_2^2-1)</span></button>
+    <button type="button" data-feedback="正确！先化为标准形式 g(x)=1−x₁²−2x₂² ≥ 0，在严格内部 g(x)>0，故对数障碍函数为 G(x,r)=x₁+2x₂−r ln(1−x₁²−2x₂²)。">B. <span class="math">x_1+2x_2-r\ln(1-x_1^2-2x_2^2)</span></button>
+    <button type="button" data-feedback="错误！对数障碍项前是负号（因为当 g→0⁺ 时 ln g→−∞，加负号才形成 +∞ 的边界围墙）。">C. <span class="math">x_1+2x_2+r\ln(1-x_1^2-2x_2^2)</span></button>
+    <div class="feedback" aria-live="polite"></div>
+  </div>
+
+  <div class="quiz">
+    <p><strong>自测 2：</strong>对线性规划原问题 <span class="math">\min \mathbf{c}^{\mathsf T}\mathbf{x},\ A\mathbf{x}\ge\mathbf{b},\ \mathbf{x}\ge\mathbf{0}</span> 写对偶问题，其对偶约束与对偶变量符号分别是？</p>
+    <button type="button" data-feedback="正确！min 问题的 ≥ 约束对应对偶变量 y ≥ 0；原变量 x ≥ 0 对应对偶的 ≤ 约束，即 max bᵀy, s.t. Aᵀy ≤ c, y ≥ 0。">A. <span class="math">\max \mathbf{b}^{\mathsf T}\mathbf{y},\ A^{\mathsf T}\mathbf{y}\le\mathbf{c},\ \mathbf{y}\ge\mathbf{0}</span></button>
+    <button type="button" data-feedback="错误！原问题是非负变量 x ≥ 0，最小化对应的对偶约束方向是 ≤，不是 ≥。">B. <span class="math">\max \mathbf{b}^{\mathsf T}\mathbf{y},\ A^{\mathsf T}\mathbf{y}\ge\mathbf{c},\ \mathbf{y}\ge\mathbf{0}</span></button>
+    <button type="button" data-feedback="错误！只有原问题约束为等式 Ax=b 时，对偶变量 y 才无约束；这里是 ≥ 约束，对应 y ≥ 0。">C. <span class="math">\max \mathbf{b}^{\mathsf T}\mathbf{y},\ A^{\mathsf T}\mathbf{y}\le\mathbf{c},\ \mathbf{y}</span> 无约束</button>
+    <div class="feedback" aria-live="polite"></div>
+  </div>
+
+  <div class="quiz">
+    <p><strong>自测 3：</strong>某可行点 <span class="math">\bar{\mathbf{x}}</span> 满足 Fritz John 条件，但解不出满足 K-T 条件的非负乘子，最可能的原因是？</p>
+    <button type="button" data-feedback="错误！目标非凸只影响“K-T 点是否一定全局最优”（充分性），不影响局部最优点的 K-T 必要性。">A. 目标函数不是凸函数</button>
+    <button type="button" data-feedback="正确！这就是 2023 上第五题的核心考点：在该可行点处，起作用约束的梯度线性相关（不满足约束规范 LICQ，如尖点退化），导致 F-J 条件中只能取 λ₀=0，无法归一为 K-T 条件。">B. 该点处起作用约束梯度线性相关（不满足约束规范）</button>
+    <button type="button" data-feedback="错误！存在非积极约束时只需令其对应乘子 λᵢ=0，完全不破坏 K-T 条件。">C. 存在未起作用的不等式约束</button>
+    <div class="feedback" aria-live="polite"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="chapter10.html">← 第 10 章：可行方向法</a>
+    <a href="review-02-proofs.html"><strong>进入独立证明题专栏（18 题板书汇编）→</strong></a>
+  </div>
+</section>
+
+<footer>
+  <p>本复习页基于《工程优化方法》第 01—10 章交互式讲义、老师复习范围及 2022—2023 四套历年试题整理。公式由本地 KaTeX 离线渲染。</p>
+</footer>
+</main>
+</div>
+<script defer src="../../../portal/ai-tutor.js"></script></body>
+</html>

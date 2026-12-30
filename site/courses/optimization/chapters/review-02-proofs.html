@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>证明题专栏 · 历年真题与考纲核心证明板书汇编 | 工程优化方法</title>
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/textbook.css">
+  <link rel="stylesheet" href="../assets/css/chapter-methods.css">
+  <link rel="stylesheet" href="../assets/css/review-suite.css">
+  <script defer src="../assets/vendor/katex.min.js"></script>
+  <script defer src="../assets/js/textbook.js"></script>
+  <script defer src="../assets/js/review-suite.js"></script>
+<link rel="stylesheet" href="../../../portal/reader.css"><link rel="stylesheet" href="../../../portal/ai-tutor.css"></head>
+<body class="review-page"><div class="course-hub-nav" aria-label="课程导航"><a href="../../../index.html">课程书架</a><span aria-hidden="true">/</span><a href="../index.html">工程优化方法</a><span aria-hidden="true">/</span><span>章节阅读</span></div><a class="course-hub-back" href="../index.html" aria-label="返回工程优化方法章节目录">← 课程目录</a>
+<header>
+  <div><strong>工程优化方法</strong><span>独立证明题专栏 · 18 道真题与考纲核心证明</span></div>
+  <button id="theme" type="button" aria-label="切换浅色或深色模式">浅色 / 深色</button>
+</header>
+<div class="layout">
+<aside>
+  <div class="label">证明题专栏目录</div>
+  <nav aria-label="证明题专栏目录">
+    <a href="#proof-intro">专栏导读与背诵模式</a>
+    <a href="#tier1">第一档 · 真题原题与必背（P01–P08）</a>
+    <a href="#tier2">第二档 · 考纲点名候选（P09–P14）</a>
+    <a href="#tier3">第三档 · 对偶与基础工具（P15–P18）</a>
+    <a href="#playbook">第四档 · 六大万能证明套路</a>
+  </nav>
+  <p><a href="review-01-summary.html">← 返回期末总复习主站</a></p>
+  <p><a href="../index.html">← 返回课程目录</a></p>
+</aside>
+<main>
+
+<section id="proof-intro">
+  <div class="eyebrow">Proofs Column · 独立证明题专栏</div>
+  <h1>《工程优化方法》核心证明题板书汇编</h1>
+  <p class="lead">老师复习单明确写明<strong>证明题占卷面约 20%</strong>，且 4 套历年真题每套都有 15–25 分的证明/推导题。本专栏按<strong>“第一档：真题已考 &amp; 老师新增点名（8 题）→ 第二档：考纲点名极高性价比候选（6 题）→ 第三档：对偶与基础工具（4 题）”</strong>分层编排。每道题都给出<strong>一眼记牢的证明骨架</strong>与<strong>零跳步板书推导</strong>。</p>
+
+  <div class="review-hero">
+    <strong>高效刷证明两步法（支持主动回忆自测）</strong>
+    <p>先点击下方<strong>“折叠全部详细证明（骨架自测模式）”</strong>，只看题目与绿色“证明骨架”，在草稿纸上把关键等号/不等号默推出来；卡壳时再单独点开对应板书核对依据。</p>
+    <div class="review-hero-actions">
+      <button type="button" class="btn-link primary" id="collapse-all-proofs">折叠全部详细证明（骨架自测模式）</button>
+      <button type="button" class="btn-link" id="expand-all-proofs">展开全部板书（通读 / 打印模式）</button>
+      <a class="btn-link" href="review-01-summary.html">← 回到期末总复习主站</a>
+    </div>
+  </div>
+
+  <div class="progress-panel">
+    <div class="progress-head">
+      <strong>证明题攻克打卡（自动保存在当前浏览器）</strong>
+      <div>
+        <span id="mastery-count">已打卡 0 / 18 项（0%）</span>
+        <button id="reset-mastery" type="button" style="margin-left:10px;font-size:12.5px;padding:3px 9px">清空本页打卡</button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="mastery-fill"></div></div>
+  </div>
+
+  <div class="filter-bar" data-filter-group="proofs">
+    <button type="button" class="chip active" data-tag="all">全部 18 题</button>
+    <button type="button" class="chip" data-tag="exam">真题直接考过</button>
+    <button type="button" class="chip" data-tag="unc">无约束算法</button>
+    <button type="button" class="chip" data-tag="lp">线性规划与对偶</button>
+    <button type="button" class="chip" data-tag="con">约束 / 罚函数 / 可行方向</button>
+    <button type="button" class="chip" data-tag="cvx">凸性与最优性</button>
+    <input type="search" placeholder="搜索证明题（如：FR、DFP、外点、顶点、K-T、Zoutendijk）" aria-label="搜索证明题">
+    <span class="caption" id="filter-count-proofs">当前显示 18 / 18 项</span>
+  </div>
+</section>
+
+<section id="tier1">
+  <h2><small>第一档 · 最高优先级（P01–P08）</small>历年真题直接考查 &amp; 老师明确点名必背</h2>
+  <p>这 8 道证明覆盖了 2022 上—2023 下全部 4 套试卷里的所有证明原题，外加老师专门提醒常考的“共轭梯度四种 <span class="math">\beta</span> 互推”。考前务必做到脱离讲义独立默写。</p>
+
+  <!-- P01 -->
+  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+    <div class="card-head">
+      <h3>P01 · 正定二次函数唯一极小点与牛顿法一步收敛</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p01">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2022 上 第三题（10 分）</span>
+      <span class="badge src">第 02、04 章</span>
+    </div>
+    <p><strong>命题：</strong>设 <span class="math">f(\mathbf{x})=\tfrac{1}{2}\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>，其中 <span class="math">A\in\mathbb{R}^{n\times n}</span> 对称正定，<span class="math">\mathbf{b}\in\mathbb{R}^n</span>，<span class="math">c\in\mathbb{R}</span>。(1) 用最优性条件求 <span class="math">f(\mathbf{x})</span> 的唯一全局极小点；(2) 证明牛顿法从任意初始点 <span class="math">\mathbf{x}_0\in\mathbb{R}^n</span> 出发，一步即可到达最优解。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>算梯度 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})=A\mathbf{x}+\mathbf{b}</span> 与 Hessian <span class="math">\nabla^2 f(\mathbf{x})=A\succ 0</span> → 由正定可逆解出驻点 <span class="math">\mathbf{x}^*=-A^{-1}\mathbf{b}</span>，再用精确二阶展开验证全局极小 → 将 <span class="math">\mathbf{g}_0,\nabla^2 f(\mathbf{x}_0)</span> 直接代入牛顿迭代式化简即得 <span class="math">\mathbf{x}_1=-A^{-1}\mathbf{b}=\mathbf{x}^*</span>。</div>
+    <details open>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>(1) 求唯一全局极小点：</strong>由 <span class="math">A=A^{\mathsf T}</span>，求一阶梯度与二阶 Hessian 矩阵得：
+          <div class="formula">\boldsymbol{\nabla}f(\mathbf{x})=A\mathbf{x}+\mathbf{b},\qquad \nabla^2 f(\mathbf{x})=A.</div>
+          由无约束一阶必要条件 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span>，即 <span class="math">A\mathbf{x}^*+\mathbf{b}=\mathbf{0}</span>。因为 <span class="math">A</span> 对称正定，其特征值全为正，故 <span class="math">\det(A)&gt;0</span>，<span class="math">A^{-1}</span> 存在，唯一驻点为 <span class="math">\mathbf{x}^*=-A^{-1}\mathbf{b}</span>。<br>
+          <strong>证全局最优（不能只说二阶充分条件局部最优！）：</strong>任取 <span class="math">\mathbf{x}\in\mathbb{R}^n</span> 且 <span class="math">\mathbf{x}\ne\mathbf{x}^*</span>，因为 <span class="math">f</span> 是二次函数，其二阶 Taylor 展开在 <span class="math">\mathbf{x}^*</span> 处是<strong>精确恒等式</strong>（无余项）：
+          <div class="formula">f(\mathbf{x})=f(\mathbf{x}^*)+\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)+\frac{1}{2}(\mathbf{x}-\mathbf{x}^*)^{\mathsf T}A(\mathbf{x}-\mathbf{x}^*)=f(\mathbf{x}^*)+\frac{1}{2}(\mathbf{x}-\mathbf{x}^*)^{\mathsf T}A(\mathbf{x}-\mathbf{x}^*).</div>
+          因 <span class="math">A\succ 0</span> 且 <span class="math">\mathbf{x}-\mathbf{x}^*\ne\mathbf{0}</span>，末项严格大于 0，故 <span class="math">f(\mathbf{x})&gt;f(\mathbf{x}^*)</span>，即 <span class="math">\mathbf{x}^*=-A^{-1}\mathbf{b}</span> 是唯一全局极小点。
+        </li>
+        <li><strong>(2) 证牛顿法一步到达：</strong>从任意 <span class="math">\mathbf{x}_0\in\mathbb{R}^n</span> 出发，牛顿迭代公式为 <span class="math">\mathbf{x}_1=\mathbf{x}_0-[\nabla^2 f(\mathbf{x}_0)]^{-1}\boldsymbol{\nabla}f(\mathbf{x}_0)</span>。将 <span class="math">\nabla^2 f(\mathbf{x}_0)=A</span> 和 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}_0)=A\mathbf{x}_0+\mathbf{b}</span> 代入：
+          <div class="formula">\mathbf{x}_1=\mathbf{x}_0-A^{-1}(A\mathbf{x}_0+\mathbf{b})=\mathbf{x}_0-\mathbf{x}_0-A^{-1}\mathbf{b}=-A^{-1}\mathbf{b}=\mathbf{x}^*.</div>
+          因此一步迭代即精确到达最优解。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P02 -->
+  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+    <div class="card-head">
+      <h3>P02 · 共轭梯度法四种组合系数（Daniel → SW/HS → PRP → FR → CD）完整推导与双向互推</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p02">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2022 上 第四题（15 分）</span>
+      <span class="badge hot">老师新增明确提醒常考</span>
+      <span class="badge src">第 04 章 P70</span>
+    </div>
+    <p><strong>命题：</strong>对对称正定二次函数 <span class="math">f(\mathbf{x})=\tfrac{1}{2}\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>，用精确一维搜索的共轭梯度法从 <span class="math">\mathbf{d}_0=-\mathbf{g}_0</span> 出发，按 <span class="math">\mathbf{d}_{k+1}=-\mathbf{g}_{k+1}+\beta_k\mathbf{d}_k</span> 构造共轭方向。请由共轭条件推导 Daniel 公式，并完整证明其与 SW(HS)、PRP、FR、CD 四种公式等价且可互相转换。</p>
+    <div class="skeleton-box"><strong>证明骨架（四条关键桥梁恒等式）：</strong>先立 4 条预备式：① <span class="math">\mathbf{y}_k=\mathbf{g}_{k+1}-\mathbf{g}_k=\alpha_k A\mathbf{d}_k</span>；② 精确搜索正交 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_k=0</span>；③ <span class="math">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=-\|\mathbf{g}_k\|^2</span>；④ 正定二次 CG 梯度正交 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{g}_k=0</span>。再按链条 <strong>Daniel → 消 <span class="math">A</span> 得 SW → 化分母得 PRP → 化分子得 FR → 换分母得 CD</strong>，每步均恒等可逆！</div>
+    <details open>
+      <summary>展开完整板书证明（每步写清分子与分母依据）</summary>
+      <ol class="step-list">
+        <li><strong>起点（推导 Daniel 公式）：</strong>要求新旧方向关于 <span class="math">A</span> 共轭，即 <span class="math">\mathbf{d}_{k+1}^{\mathsf T}A\mathbf{d}_k=0</span>。将 <span class="math">\mathbf{d}_{k+1}=-\mathbf{g}_{k+1}+\beta_k\mathbf{d}_k</span> 代入：
+          <div class="formula">(-\mathbf{g}_{k+1}+\beta_k\mathbf{d}_k)^{\mathsf T}A\mathbf{d}_k=0 \implies \beta_k^{\text{Daniel}}=\frac{\mathbf{g}_{k+1}^{\mathsf T}A\mathbf{d}_k}{\mathbf{d}_k^{\mathsf T}A\mathbf{d}_k}.</div>
+        </li>
+        <li><strong>先证四条预备恒等式（不可跳过！）：</strong>
+          <ul>
+            <li><strong>(E1) 梯度差与 <span class="math">A</span> 的关系：</strong><span class="math">\mathbf{y}_k:=\mathbf{g}_{k+1}-\mathbf{g}_k=(A\mathbf{x}_{k+1}+\mathbf{b})-(A\mathbf{x}_k+\mathbf{b})=A(\mathbf{x}_{k+1}-\mathbf{x}_k)=\alpha_k A\mathbf{d}_k</span>（其中 <span class="math">\alpha_k&gt;0</span>）。</li>
+            <li><strong>(E2) 精确线搜索正交性：</strong>因为 <span class="math">\alpha_k</span> 使 <span class="math">f(\mathbf{x}_k+\alpha\mathbf{d}_k)</span> 极小，故 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_k=0</span>。</li>
+            <li><strong>(E3) 当前梯度与方向内积：</strong>当 <span class="math">k=0</span> 时，<span class="math">\mathbf{d}_0=-\mathbf{g}_0\Rightarrow \mathbf{g}_0^{\mathsf T}\mathbf{d}_0=-\|\mathbf{g}_0\|^2</span>；当 <span class="math">k\ge 1</span> 时，<span class="math">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=\mathbf{g}_k^{\mathsf T}(-\mathbf{g}_k+\beta_{k-1}\mathbf{d}_{k-1})=-\|\mathbf{g}_k\|^2+\beta_{k-1}\underbrace{\mathbf{g}_k^{\mathsf T}\mathbf{d}_{k-1}}_{0\text{（由 E2）}}=-\|\mathbf{g}_k\|^2</span>。</li>
+            <li><strong>(E4) 相邻梯度正交：</strong>由共轭梯度扩展子空间性质（<span class="math">\mathbf{g}_{k+1}</span> 与 <span class="math">\mathbf{d}_0,\dots,\mathbf{d}_k</span> 均正交），对 <span class="math">k=0</span> 已有 <span class="math">\mathbf{g}_1^{\mathsf T}\mathbf{g}_0=-\mathbf{g}_1^{\mathsf T}\mathbf{d}_0=0</span>；对 <span class="math">k\ge 1</span>，因 <span class="math">\mathbf{g}_k=-\mathbf{d}_k+\beta_{k-1}\mathbf{d}_{k-1}</span>，故 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{g}_k=-\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_k+\beta_{k-1}\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_{k-1}=0+0=0</span>。</li>
+          </ul>
+        </li>
+        <li><strong>第一步：Daniel <span class="math">\iff</span> SW（即 Hestenes–Stiefel, HS）：</strong>把 Daniel 分子分母同乘 <span class="math">\alpha_k&gt;0</span>，并用 (E1) 将 <span class="math">\alpha_k A\mathbf{d}_k</span> 替换为 <span class="math">\mathbf{y}_k=\mathbf{g}_{k+1}-\mathbf{g}_k</span>：
+          <div class="formula">\beta_k^{\text{Daniel}}=\frac{\mathbf{g}_{k+1}^{\mathsf T}(\alpha_k A\mathbf{d}_k)}{\mathbf{d}_k^{\mathsf T}(\alpha_k A\mathbf{d}_k)}=\frac{\mathbf{g}_{k+1}^{\mathsf T}(\mathbf{g}_{k+1}-\mathbf{g}_k)}{\mathbf{d}_k^{\mathsf T}(\mathbf{g}_{k+1}-\mathbf{g}_k)}=\beta_k^{\text{SW/HS}}.</div>
+        </li>
+        <li><strong>第二步：SW <span class="math">\iff</span> PRP（Polak–Ribière–Polyak）：</strong>保持分子不变，单独化简 SW 的分母——由 (E2) <span class="math">\mathbf{d}_k^{\mathsf T}\mathbf{g}_{k+1}=0</span> 和 (E3) <span class="math">-\mathbf{d}_k^{\mathsf T}\mathbf{g}_k=\|\mathbf{g}_k\|^2</span>：
+          <div class="formula">\mathbf{d}_k^{\mathsf T}(\mathbf{g}_{k+1}-\mathbf{g}_k)=\underbrace{\mathbf{d}_k^{\mathsf T}\mathbf{g}_{k+1}}_{0}-\underbrace{\mathbf{d}_k^{\mathsf T}\mathbf{g}_k}_{-\|\mathbf{g}_k\|^2}=\|\mathbf{g}_k\|^2 \implies \beta_k^{\text{SW}}=\frac{\mathbf{g}_{k+1}^{\mathsf T}(\mathbf{g}_{k+1}-\mathbf{g}_k)}{\|\mathbf{g}_k\|^2}=\beta_k^{\text{PRP}}.</div>
+        </li>
+        <li><strong>第三步：PRP <span class="math">\iff</span> FR（Fletcher–Reeves）：</strong>保持分母 <span class="math">\|\mathbf{g}_k\|^2</span> 不变，化简 PRP 的分子——展开并用 (E4) <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{g}_k=0</span>：
+          <div class="formula">\mathbf{g}_{k+1}^{\mathsf T}(\mathbf{g}_{k+1}-\mathbf{g}_k)=\|\mathbf{g}_{k+1}\|^2-\underbrace{\mathbf{g}_{k+1}^{\mathsf T}\mathbf{g}_k}_{0}=\|\mathbf{g}_{k+1}\|^2 \implies \beta_k^{\text{PRP}}=\frac{\|\mathbf{g}_{k+1}\|^2}{\|\mathbf{g}_k\|^2}=\beta_k^{\text{FR}}.</div>
+        </li>
+        <li><strong>第四步：FR <span class="math">\iff</span> CD（Conjugate Descent）：</strong>保持分子 <span class="math">\|\mathbf{g}_{k+1}\|^2</span> 不变，将分母 <span class="math">\|\mathbf{g}_k\|^2</span> 用 (E3) 换回 <span class="math">-\mathbf{g}_k^{\mathsf T}\mathbf{d}_k</span>：
+          <div class="formula">\beta_k^{\text{FR}}=\frac{\|\mathbf{g}_{k+1}\|^2}{\|\mathbf{g}_k\|^2}=-\frac{\|\mathbf{g}_{k+1}\|^2}{\mathbf{g}_k^{\mathsf T}\mathbf{d}_k}=\beta_k^{\text{CD}}.</div>
+        </li>
+      </ol>
+      <p><strong>前提提醒（防答错）：</strong>上述完全等价依赖<strong>对称正定二次目标 + 精确线搜索 + <span class="math">\mathbf{d}_0=-\mathbf{g}_0</span></strong>；对一般非线性函数，四式互不等价。</p>
+    </details>
+  </article>
+
+  <!-- P03 -->
+  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+    <div class="card-head">
+      <h3>P03 · <span class="math">A</span> 共轭非零向量组线性无关，且可线性表出二次函数极小点</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p03">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2022 下 第四(2)题</span>
+      <span class="badge src">第 04 章 定理 4.5</span>
+    </div>
+    <p><strong>命题：</strong>设 <span class="math">f(\mathbf{x})=\tfrac{1}{2}\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>，<span class="math">A\in\mathbb{R}^{n\times n}</span> 对称正定，<span class="math">\mathbf{p}_1,\dots,\mathbf{p}_n</span> 为一组非零 <span class="math">A</span> 共轭向量（即 <span class="math">i\ne j</span> 时 <span class="math">\mathbf{p}_i^{\mathsf T}A\mathbf{p}_j=0</span>）。证明 <span class="math">f(\mathbf{x})</span> 的最小值点为 <span class="math">\mathbf{x}^*=-\sum_{i=1}^{n}\dfrac{\mathbf{p}_i^{\mathsf T}\mathbf{b}}{\mathbf{p}_i^{\mathsf T}A\mathbf{p}_i}\mathbf{p}_i</span>。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>① 先证 <span class="math">\mathbf{p}_1,\dots,\mathbf{p}_n</span> 线性无关（左乘 <span class="math">\mathbf{p}_j^{\mathsf T}A</span> 消去交叉项）；② 从而它们构成 <span class="math">\mathbb{R}^n</span> 的一组基，将极小点写为 <span class="math">\mathbf{x}^*=\sum_{i=1}^n \gamma_i\mathbf{p}_i</span>；③ 代入一阶条件 <span class="math">A\mathbf{x}^*+\mathbf{b}=\mathbf{0}</span>，两边左乘 <span class="math">\mathbf{p}_j^{\mathsf T}</span> 立刻解出每个系数 <span class="math">\gamma_j</span>！</div>
+    <details open>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>先证线性无关：</strong>设存在标量 <span class="math">k_1,\dots,k_n</span> 使 <span class="math">\sum_{i=1}^{n}k_i\mathbf{p}_i=\mathbf{0}</span>。对任一固定 <span class="math">j\in\{1,\dots,n\}</span>，两边同时左乘 <span class="math">\mathbf{p}_j^{\mathsf T}A</span>：
+          <div class="formula">\sum_{i=1}^{n}k_i(\mathbf{p}_j^{\mathsf T}A\mathbf{p}_i)=0.</div>
+          由 <span class="math">A</span> 共轭性，所有 <span class="math">i\ne j</span> 项均为 0，仅剩 <span class="math">k_j(\mathbf{p}_j^{\mathsf T}A\mathbf{p}_j)=0</span>。又因 <span class="math">A</span> 正定且 <span class="math">\mathbf{p}_j\ne\mathbf{0}</span>，有 <span class="math">\mathbf{p}_j^{\mathsf T}A\mathbf{p}_j&gt;0</span>，故必有 <span class="math">k_j=0</span>。由此 <span class="math">\mathbf{p}_1,\dots,\mathbf{p}_n</span> 线性无关，构成 <span class="math">\mathbb{R}^n</span> 的一组基。
+        </li>
+        <li><strong>用基展开极小点并解系数：</strong>因 <span class="math">A</span> 对称正定，<span class="math">f(\mathbf{x})</span> 存在唯一极小点 <span class="math">\mathbf{x}^*</span> 满足 <span class="math">A\mathbf{x}^*+\mathbf{b}=\mathbf{0}</span>。将其用上述基唯一表出为 <span class="math">\mathbf{x}^*=\sum_{i=1}^{n}\gamma_i\mathbf{p}_i</span>，代入 <span class="math">A\mathbf{x}^*+\mathbf{b}=\mathbf{0}</span> 得：
+          <div class="formula">\sum_{i=1}^{n}\gamma_i A\mathbf{p}_i+\mathbf{b}=\mathbf{0}.</div>
+          对任一 <span class="math">j\in\{1,\dots,n\}</span>，两边左乘 <span class="math">\mathbf{p}_j^{\mathsf T}</span> 并利用共轭性 <span class="math">\mathbf{p}_j^{\mathsf T}A\mathbf{p}_i=0\ (i\ne j)</span>：
+          <div class="formula">\gamma_j(\mathbf{p}_j^{\mathsf T}A\mathbf{p}_j)+\mathbf{p}_j^{\mathsf T}\mathbf{b}=0 \implies \gamma_j=-\frac{\mathbf{p}_j^{\mathsf T}\mathbf{b}}{\mathbf{p}_j^{\mathsf T}A\mathbf{p}_j}.</div>
+          回代展开式即得 <span class="math">\mathbf{x}^*=-\sum_{i=1}^{n}\dfrac{\mathbf{p}_i^{\mathsf T}\mathbf{b}}{\mathbf{p}_i^{\mathsf T}A\mathbf{p}_i}\mathbf{p}_i</span>。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P04 -->
+  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+    <div class="card-head">
+      <h3>P04 · 拟牛顿更新公式（秩一 / DFP / BFGS）满足拟牛顿条件（割线方程）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p04">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2022 下 第四(1)题</span>
+      <span class="badge src">第 04 章 §4.4</span>
+    </div>
+    <p><strong>命题：</strong>记 <span class="math">\mathbf{s}_k=\Delta\mathbf{x}_k=\mathbf{x}_{k+1}-\mathbf{x}_k</span>，<span class="math">\mathbf{y}_k=\Delta\mathbf{g}_k=\mathbf{g}_{k+1}-\mathbf{g}_k</span>。证明对称秩一公式 <span class="math">H_{k+1}=H_k+\dfrac{(\mathbf{s}_k-H_k\mathbf{y}_k)(\mathbf{s}_k-H_k\mathbf{y}_k)^{\mathsf T}}{(\mathbf{s}_k-H_k\mathbf{y}_k)^{\mathsf T}\mathbf{y}_k}</span> 及 DFP 公式均满足拟牛顿条件 <span class="math">H_{k+1}\mathbf{y}_k=\mathbf{s}_k</span>（前提：相应分母非零）。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>直接在更新公式右边整体右乘列向量 <span class="math">\mathbf{y}_k</span>，利用结合律把 <span class="math">(\mathbf{u}\mathbf{v}^{\mathsf T})\mathbf{y}_k=\mathbf{u}(\mathbf{v}^{\mathsf T}\mathbf{y}_k)</span> 拆出标量分子并与分母精准约分！</div>
+    <details open>
+      <summary>展开完整板书证明（同时演示真题秩一公式与 DFP 公式）</summary>
+      <ol class="step-list">
+        <li><strong>证对称秩一（SR1）公式（22 下四(1)原题同型）：</strong>记 <span class="math">\mathbf{u}_k=\mathbf{s}_k-H_k\mathbf{y}_k</span>，设分母 <span class="math">\mathbf{u}_k^{\mathsf T}\mathbf{y}_k\ne 0</span>。两边右乘 <span class="math">\mathbf{y}_k</span>：
+          <div class="formula">H_{k+1}\mathbf{y}_k=H_k\mathbf{y}_k+\frac{\mathbf{u}_k(\mathbf{u}_k^{\mathsf T}\mathbf{y}_k)}{\mathbf{u}_k^{\mathsf T}\mathbf{y}_k}=H_k\mathbf{y}_k+\mathbf{u}_k=H_k\mathbf{y}_k+(\mathbf{s}_k-H_k\mathbf{y}_k)=\mathbf{s}_k.</div>
+          <em>注：</em>若真题给的是非对称版本 <span class="math">H_{k+1}=H_k+\dfrac{(\mathbf{s}_k-H_k\mathbf{y}_k)\mathbf{s}_k^{\mathsf T}}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}</span>，同样右乘 <span class="math">\mathbf{y}_k</span>，标量 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k</span> 约掉后立得 <span class="math">H_k\mathbf{y}_k+(\mathbf{s}_k-H_k\mathbf{y}_k)=\mathbf{s}_k</span>。
+        </li>
+        <li><strong>证 DFP 公式：</strong>设分母 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k\ne 0</span> 且 <span class="math">\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k\ne 0</span>，对 DFP 更新式右乘 <span class="math">\mathbf{y}_k</span>：
+          <div class="formula">H_{k+1}\mathbf{y}_k=H_k\mathbf{y}_k+\frac{\mathbf{s}_k(\mathbf{s}_k^{\mathsf T}\mathbf{y}_k)}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}-\frac{H_k\mathbf{y}_k(\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k)}{\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k}=H_k\mathbf{y}_k+\mathbf{s}_k-H_k\mathbf{y}_k=\mathbf{s}_k.</div>
+          两处标量分子分母恰好约去，割线方程严格成立。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P05 -->
+  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+    <div class="card-head">
+      <h3>P05 · DFP 矩阵保正定性与搜索方向 <span class="math">\mathbf{d}_k=-H_k\mathbf{g}_k</span> 的下降性</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p05">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2023 上 第四(1)题</span>
+      <span class="badge src">第 04 章 定理 4.9</span>
+    </div>
+    <p><strong>命题：</strong>设 <span class="math">f(\mathbf{x})</span> 一阶连续可微，采用精确一维搜索（或满足曲率条件 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k&gt;0</span>）的 DFP 法，初取 <span class="math">H_0=\mathrm{I}_n</span>。证明对任意 <span class="math">k\ge 0</span>（若 <span class="math">\mathbf{g}_k\ne\mathbf{0}</span>），<span class="math">H_k</span> 对称正定，且搜索方向 <span class="math">\mathbf{d}_k=-H_k\mathbf{g}_k</span> 是 <span class="math">f</span> 在 <span class="math">\mathbf{x}_k</span> 处的下降方向。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>用数学归纳法证 <span class="math">H_k\succ 0</span>：① <span class="math">H_0=\mathrm{I}_n\succ 0</span> 成立；② 归纳步：先由精确搜索证 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k=-\alpha_k\mathbf{g}_k^{\mathsf T}\mathbf{d}_k&gt;0</span>；③ 对任一 <span class="math">\mathbf{z}\ne\mathbf{0}</span> 计算二次型 <span class="math">\mathbf{z}^{\mathsf T}H_{k+1}\mathbf{z}</span>，对前两项用 <span class="math">H_k</span> 内积 Cauchy–Schwarz 不等式得非负，再证等号与第三项 <span class="math">(\mathbf{z}^{\mathsf T}\mathbf{s}_k)^2/(\mathbf{s}_k^{\mathsf T}\mathbf{y}_k)=0</span> 不能同时发生；④ 最后算方向导数 <span class="math">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=-\mathbf{g}_k^{\mathsf T}H_k\mathbf{g}_k&lt;0</span>！</div>
+    <details open>
+      <summary>展开完整板书证明（归纳保正定 + Cauchy–Schwarz）</summary>
+      <ol class="step-list">
+        <li><strong>归纳奠基：</strong>当 <span class="math">k=0</span> 时，<span class="math">H_0=\mathrm{I}_n</span> 显然对称正定。此时只要 <span class="math">\mathbf{g}_0\ne\mathbf{0}</span>，就有 <span class="math">\mathbf{g}_0^{\mathsf T}\mathbf{d}_0=-\mathbf{g}_0^{\mathsf T}H_0\mathbf{g}_0=-\|\mathbf{g}_0\|_2^2&lt;0</span>，故 <span class="math">\mathbf{d}_0</span> 是下降方向。</li>
+        <li><strong>归纳假设与曲率条件 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k&gt;0</span>：</strong>设 <span class="math">H_k</span> 对称正定，且 <span class="math">\mathbf{g}_k\ne\mathbf{0}</span>，从而 <span class="math">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=-\mathbf{g}_k^{\mathsf T}H_k\mathbf{g}_k&lt;0</span>，故沿 <span class="math">\mathbf{d}_k</span> 作精确一维搜索必得正步长 <span class="math">\alpha_k&gt;0</span> 及正交条件 <span class="math">\mathbf{g}_{k+1}^{\mathsf T}\mathbf{d}_k=0</span>。由此计算：
+          <div class="formula">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k=(\alpha_k\mathbf{d}_k)^{\mathsf T}(\mathbf{g}_{k+1}-\mathbf{g}_k)=\alpha_k(\underbrace{\mathbf{d}_k^{\mathsf T}\mathbf{g}_{k+1}}_{0}-\mathbf{d}_k^{\mathsf T}\mathbf{g}_k)=-\alpha_k\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=\alpha_k\mathbf{g}_k^{\mathsf T}H_k\mathbf{g}_k&gt;0.</div>
+          同时由 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k&gt;0</span> 可知 <span class="math">\mathbf{y}_k\ne\mathbf{0}</span>，故分母 <span class="math">\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k&gt;0</span>。
+        </li>
+        <li><strong>证 <span class="math">H_{k+1}</span> 对称正定：</strong>由 DFP 公式结构显然对称。任取非零向量 <span class="math">\mathbf{z}\in\mathbb{R}^n</span>，计算二次型：
+          <div class="formula">\mathbf{z}^{\mathsf T}H_{k+1}\mathbf{z}=\underbrace{\mathbf{z}^{\mathsf T}H_k\mathbf{z}-\frac{(\mathbf{z}^{\mathsf T}H_k\mathbf{y}_k)^2}{\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k}}_{\text{第一部分 }T_1}+\underbrace{\frac{(\mathbf{z}^{\mathsf T}\mathbf{s}_k)^2}{\mathbf{s}_k^{\mathsf T}\mathbf{y}_k}}_{\text{第二部分 }T_2}.</div>
+          因为 <span class="math">H_k\succ 0</span>，可作对称正定平方根分解 <span class="math">H_k=H_k^{1/2}H_k^{1/2}</span>，令 <span class="math">\mathbf{u}=H_k^{1/2}\mathbf{z},\ \mathbf{v}=H_k^{1/2}\mathbf{y}_k</span>。由 Cauchy–Schwarz 不等式 <span class="math">(\mathbf{u}^{\mathsf T}\mathbf{v})^2\le \|\mathbf{u}\|_2^2\|\mathbf{v}\|_2^2</span>，即 <span class="math">(\mathbf{z}^{\mathsf T}H_k\mathbf{y}_k)^2\le (\mathbf{z}^{\mathsf T}H_k\mathbf{z})(\mathbf{y}_k^{\mathsf T}H_k\mathbf{y}_k)</span>，得 <span class="math">T_1\ge 0</span>；又 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k&gt;0</span>，故 <span class="math">T_2\ge 0</span>，从而 <span class="math">\mathbf{z}^{\mathsf T}H_{k+1}\mathbf{z}\ge 0</span>。<br>
+          <strong>排零（证严格大于 0）：</strong>假设 <span class="math">\mathbf{z}^{\mathsf T}H_{k+1}\mathbf{z}=0</span>，则必有 <span class="math">T_1=0</span> 且 <span class="math">T_2=0</span>。由 <span class="math">T_1=0</span>（Cauchy–Schwarz 取等），<span class="math">\mathbf{u}</span> 与 <span class="math">\mathbf{v}</span> 共线，即存在非零常数 <span class="math">\gamma</span> 使 <span class="math">H_k^{1/2}\mathbf{z}=\gamma H_k^{1/2}\mathbf{y}_k \Rightarrow \mathbf{z}=\gamma\mathbf{y}_k</span>（因为 <span class="math">\mathbf{z}\ne\mathbf{0}</span>，故 <span class="math">\gamma\ne 0</span>）。将 <span class="math">\mathbf{z}=\gamma\mathbf{y}_k</span> 代入 <span class="math">T_2=0</span> 得 <span class="math">\gamma(\mathbf{y}_k^{\mathsf T}\mathbf{s}_k)=0</span>，与 <span class="math">\gamma\ne 0</span> 且 <span class="math">\mathbf{s}_k^{\mathsf T}\mathbf{y}_k&gt;0</span> 矛盾！故对一切 <span class="math">\mathbf{z}\ne\mathbf{0}</span> 恒有 <span class="math">\mathbf{z}^{\mathsf T}H_{k+1}\mathbf{z}&gt;0</span>，<span class="math">H_{k+1}\succ 0</span>。
+        </li>
+        <li><strong>得下降性：</strong>对任意 <span class="math">k</span>，只要 <span class="math">\mathbf{g}_k\ne\mathbf{0}</span>，由 <span class="math">H_k\succ 0</span> 得 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}_k)^{\mathsf T}\mathbf{d}_k=-\mathbf{g}_k^{\mathsf T}H_k\mathbf{g}_k&lt;0</span>，故 <span class="math">\mathbf{d}_k</span> 必为下降方向。（证毕）</li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P06 -->
+  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam lp">
+    <div class="card-head">
+      <h3>P06 · 非空有界标准型线性规划的最优解必在可行域顶点取到</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p06">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2023 上 第三题（10 分）</span>
+      <span class="badge src">第 05 章 定理 3.4</span>
+    </div>
+    <p><strong>命题：</strong>给定标准型线性规划 <span class="math">\min\ \mathbf{c}^{\mathsf T}\mathbf{x},\ \text{s.t.}\ A\mathbf{x}=\mathbf{b},\ \mathbf{x}\ge\mathbf{0}</span>，其可行域 <span class="math">S=\{\mathbf{x}\mid A\mathbf{x}=\mathbf{b},\ \mathbf{x}\ge\mathbf{0}\}</span> 非空有界。证明：该线性规划存在最优解，且最优解一定在 <span class="math">S</span> 的某个顶点上取到。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>① 说明 <span class="math">S</span> 是非空有界闭集（紧集），连续函数 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}</span> 必在 <span class="math">S</span> 上达到全局最小值 <span class="math">\mathbf{x}^*</span>；② 由多面体表示定理，<span class="math">S</span> 有有限个顶点 <span class="math">\mathbf{v}_1,\dots,\mathbf{v}_k</span>，且任意点（特别是 <span class="math">\mathbf{x}^*</span>）可表为顶点的凸组合 <span class="math">\mathbf{x}^*=\sum\lambda_i\mathbf{v}_i</span>；③ 挑目标最小的顶点 <span class="math">\mathbf{v}_p</span>，用加权平均不小于最小项得 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^*\ge\mathbf{c}^{\mathsf T}\mathbf{v}_p</span>，结合最优性夹逼得等号！</div>
+    <details open>
+      <summary>展开完整板书证明（紧集存在性 + 凸组合夹逼）</summary>
+      <ol class="step-list">
+        <li><strong>最优解存在性：</strong>约束 <span class="math">A\mathbf{x}=\mathbf{b}</span> 与 <span class="math">\mathbf{x}\ge\mathbf{0}</span> 定义的是有限个闭半空间与超平面的交集，故 <span class="math">S</span> 是闭集；又已知 <span class="math">S</span> 非空有界，因此 <span class="math">S</span> 是非空紧集（有界闭集）。线性目标函数 <span class="math">f(\mathbf{x})=\mathbf{c}^{\mathsf T}\mathbf{x}</span> 在 <span class="math">S</span> 上连续，由 Weierstrass 定理（紧集上连续函数必取到最值），存在全局最优解 <span class="math">\mathbf{x}^*\in S</span>。</li>
+        <li><strong>顶点的凸组合表示：</strong>标准型可行域 <span class="math">S</span> 是非空有界多面体，它只有有限个顶点（极点），记为 <span class="math">\mathbf{v}_1,\mathbf{v}_2,\dots,\mathbf{v}_k\in S</span>（因为每组基至多对应一个基本可行解，基的个数不超过 <span class="math">\binom{n}{m}</span>）。由有界多面体表示定理（定理 3.2），<span class="math">S</span> 中任意一点都可写成这些顶点的凸组合；特别对最优解 <span class="math">\mathbf{x}^*</span>，存在实数 <span class="math">\lambda_1,\dots,\lambda_k</span> 满足：
+          <div class="formula">\mathbf{x}^*=\sum_{i=1}^{k}\lambda_i\mathbf{v}_i,\qquad \sum_{i=1}^{k}\lambda_i=1,\qquad \lambda_i\ge 0\ (i=1,\dots,k).</div>
+        </li>
+        <li><strong>挑最小目标顶点并夹逼：</strong>在有限个实数 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{v}_1,\dots,\mathbf{c}^{\mathsf T}\mathbf{v}_k</span> 中必存在最小者，记对应的顶点为 <span class="math">\mathbf{v}_p</span>，即满足 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{v}_p=\min_{1\le i\le k}\mathbf{c}^{\mathsf T}\mathbf{v}_i</span>。于是：
+          <div class="formula">\mathbf{c}^{\mathsf T}\mathbf{x}^*=\mathbf{c}^{\mathsf T}\left(\sum_{i=1}^{k}\lambda_i\mathbf{v}_i\right)=\sum_{i=1}^{k}\lambda_i(\mathbf{c}^{\mathsf T}\mathbf{v}_i)\ge \sum_{i=1}^{k}\lambda_i(\mathbf{c}^{\mathsf T}\mathbf{v}_p)=\left(\sum_{i=1}^{k}\lambda_i\right)\mathbf{c}^{\mathsf T}\mathbf{v}_p=\mathbf{c}^{\mathsf T}\mathbf{v}_p.</div>
+          另一方面，因为 <span class="math">\mathbf{v}_p\in S</span> 是可行解，而 <span class="math">\mathbf{x}^*</span> 是全局最优解，必有 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^*\le \mathbf{c}^{\mathsf T}\mathbf{v}_p</span>。两式合并立得 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{v}_p=\mathbf{c}^{\mathsf T}\mathbf{x}^*</span>，因此顶点 <span class="math">\mathbf{v}_p</span> 就是该线性规划的最优解。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P07 -->
+  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam cvx">
+    <div class="card-head">
+      <h3>P07 · 对数函数和的凸性判定与可微凸函数内点驻点即全局极小点</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p07">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2023 下 第六(1)题</span>
+      <span class="badge src">第 02 章 定理 2.12、2.13、2.16</span>
+    </div>
+    <p><strong>命题：</strong>已知 <span class="math">f(\mathbf{x})=-\sum_{i=1}^{n}\ln(\alpha_i+x_i)</span>，<span class="math">D\subseteq\{\mathbf{x}\in\mathbb{R}^n\mid \alpha_i+x_i&gt;0,\ \forall i\}</span> 为非空凸集。(1) 证明 <span class="math">f(\mathbf{x})</span> 是 <span class="math">D</span> 上的可微凸函数；(2) 若 <span class="math">\mathbf{x}^*</span> 是 <span class="math">D</span> 的一个内点且 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span>，证明 <span class="math">\mathbf{x}^*</span> 是 <span class="math">f(\mathbf{x})</span> 在 <span class="math">D</span> 上的全局极小点。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>(1) 先标明实数定义域 <span class="math">\alpha_i+x_i&gt;0</span>，直接算一阶偏导与二阶 Hessian 矩阵，发现它是一个<strong>对角元全为正的对角阵</strong> <span class="math">\operatorname{diag}((\alpha_i+x_i)^{-2})\succ 0</span>，由二阶判别定理即证（严格）凸；(2) 直接调用凸函数一阶充要条件 <span class="math">f(\mathbf{x})\ge f(\mathbf{x}^*)+\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)</span>，代入 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span> 秒出！</div>
+    <details open>
+      <summary>展开完整板书证明（含一阶条件自身如何由凸定义推出）</summary>
+      <ol class="step-list">
+        <li><strong>(1) 证 <span class="math">f(\mathbf{x})</span> 在 <span class="math">D</span> 上可微且凸：</strong>在实数定义域 <span class="math">\alpha_i+x_i&gt;0</span> 内，每一项 <span class="math">-\ln(\alpha_i+x_i)</span> 均无穷次可微，故 <span class="math">f(\mathbf{x})</span> 在 <span class="math">D</span> 上二阶连续可微。逐坐标求一阶偏导与二阶偏导：
+          <div class="formula">\frac{\partial f(\mathbf{x})}{\partial x_i}=-\frac{1}{\alpha_i+x_i},\qquad \frac{\partial^2 f(\mathbf{x})}{\partial x_i^2}=\frac{1}{(\alpha_i+x_i)^2}&gt;0,\qquad \frac{\partial^2 f(\mathbf{x})}{\partial x_i\partial x_j}=0\ (i\ne j).</div>
+          于是 Hessian 矩阵为对角阵 <span class="math">\nabla^2 f(\mathbf{x})=\operatorname{diag}\!\left(\dfrac{1}{(\alpha_1+x_1)^2},\dots,\dfrac{1}{(\alpha_n+x_n)^2}\right)</span>。对任意非零向量 <span class="math">\mathbf{z}\in\mathbb{R}^n</span>，有 <span class="math">\mathbf{z}^{\mathsf T}\nabla^2 f(\mathbf{x})\mathbf{z}=\sum_{i=1}^{n}\dfrac{z_i^2}{(\alpha_i+x_i)^2}&gt;0</span>，故 <span class="math">\nabla^2 f(\mathbf{x})\succ 0</span>（正定，当然半正定）。又 <span class="math">D</span> 为非空凸集，由凸函数二阶判别定理（定理 2.13），<span class="math">f(\mathbf{x})</span> 是 <span class="math">D</span> 上的（严格）凸函数。
+        </li>
+        <li><strong>(2) 证内点驻点为全局极小点（条件命题，兼证凸函数一阶切平面不等式更稳妥）：</strong>任取 <span class="math">\mathbf{x}\in D</span>。因 <span class="math">D</span> 为凸集，对任意 <span class="math">\lambda\in(0,1]</span>，点 <span class="math">\mathbf{x}^*+\lambda(\mathbf{x}-\mathbf{x}^*)=(1-\lambda)\mathbf{x}^*+\lambda\mathbf{x}\in D</span>。由凸函数定义：
+          <div class="formula">f(\mathbf{x}^*+\lambda(\mathbf{x}-\mathbf{x}^*))\le (1-\lambda)f(\mathbf{x}^*)+\lambda f(\mathbf{x}) \implies f(\mathbf{x})-f(\mathbf{x}^*)\ge \frac{f(\mathbf{x}^*+\lambda(\mathbf{x}-\mathbf{x}^*))-f(\mathbf{x}^*)}{\lambda}.</div>
+          令 <span class="math">\lambda\to 0^+</span>，因为 <span class="math">\mathbf{x}^*</span> 是 <span class="math">D</span> 的内点且 <span class="math">f</span> 在 <span class="math">\mathbf{x}^*</span> 可微，右端极限恰为方向导数 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)</span>，于是得到一阶不等式：
+          <div class="formula">f(\mathbf{x})\ge f(\mathbf{x}^*)+\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*).</div>
+          将已知条件 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span> 代入，立得 <span class="math">f(\mathbf{x})\ge f(\mathbf{x}^*)\ (\forall\mathbf{x}\in D)</span>，即 <span class="math">\mathbf{x}^*</span> 是 <span class="math">f(\mathbf{x})</span> 在 <span class="math">D</span> 上的全局极小点。（证毕）
+        </li>
+      </ol>
+      <p><em>严谨提醒：</em>对本题具体的 <span class="math">f(\mathbf{x})=-\sum\ln(\alpha_i+x_i)</span>，其梯度各分量恒为负，实际上不存在普通零梯度点；但第 (2) 问“<em>若</em>存在内点驻点则全局最优”作为条件命题逻辑完全正确，考试按上述标准证明作答即可拿满分。</p>
+    </details>
+  </article>
+
+  <!-- P08 -->
+  <article class="proof-card tier-1" data-filter-item="proofs" data-tags="exam unc">
+    <div class="card-head">
+      <h3>P08 · 正定二次函数最速下降法的单步函数值下降量公式</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p08">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge hot">真题原题：2023 下 第六(2)题</span>
+      <span class="badge src">第 04 章 §4.1</span>
+    </div>
+    <p><strong>命题：</strong>考虑 <span class="math">\min\ f(\mathbf{x})=\tfrac{1}{2}\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span>（<span class="math">A</span> 对称正定）。从点 <span class="math">\mathbf{x}^{(k)}</span>（<span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})\ne\mathbf{0}</span>）出发，用最速下降法（精确一维搜索）求后继点 <span class="math">\mathbf{x}^{(k+1)}</span>，证明：
+    <div class="formula">f(\mathbf{x}^{(k)})-f(\mathbf{x}^{(k+1)})=\frac{\bigl[\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\boldsymbol{\nabla}f(\mathbf{x}^{(k)})\bigr]^2}{2\,\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}A\,\boldsymbol{\nabla}f(\mathbf{x}^{(k)})}.</div></p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>记 <span class="math">\mathbf{g}_k=\boldsymbol{\nabla}f(\mathbf{x}^{(k)})</span>，最速下降方向 <span class="math">\mathbf{d}_k=-\mathbf{g}_k</span> → 先把 <span class="math">f(\mathbf{x}^{(k)}-\alpha\mathbf{g}_k)</span> 精确展开为关于 <span class="math">\alpha</span> 的二次函数 → 对 <span class="math">\alpha</span> 求导得精确步长 <span class="math">\alpha_k=\dfrac{\mathbf{g}_k^{\mathsf T}\mathbf{g}_k}{\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k}</span> → 把 <span class="math">\alpha_k</span> 回代展开式化简相减即得！</div>
+    <details open>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>写出迭代式与目标沿搜索线的精确展开：</strong>记 <span class="math">\mathbf{g}_k=\boldsymbol{\nabla}f(\mathbf{x}^{(k)})=A\mathbf{x}^{(k)}+\mathbf{b}\ne\mathbf{0}</span>。最速下降法的搜索方向为 <span class="math">\mathbf{d}_k=-\mathbf{g}_k</span>，后继点为 <span class="math">\mathbf{x}^{(k+1)}=\mathbf{x}^{(k)}-\alpha_k\mathbf{g}_k</span>。对任意步长 <span class="math">\alpha</span>，利用 <span class="math">A=A^{\mathsf T}</span> 展开 <span class="math">\varphi(\alpha):=f(\mathbf{x}^{(k)}-\alpha\mathbf{g}_k)</span>：
+          <div class="formula">\begin{aligned}\varphi(\alpha)&=\frac{1}{2}(\mathbf{x}^{(k)}-\alpha\mathbf{g}_k)^{\mathsf T}A(\mathbf{x}^{(k)}-\alpha\mathbf{g}_k)+\mathbf{b}^{\mathsf T}(\mathbf{x}^{(k)}-\alpha\mathbf{g}_k)+c\\ &=f(\mathbf{x}^{(k)})-\alpha(A\mathbf{x}^{(k)}+\mathbf{b})^{\mathsf T}\mathbf{g}_k+\frac{1}{2}\alpha^2\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k\\ &=f(\mathbf{x}^{(k)})-\alpha(\mathbf{g}_k^{\mathsf T}\mathbf{g}_k)+\frac{1}{2}\alpha^2(\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k).\end{aligned}</div>
+        </li>
+        <li><strong>求精确步长 <span class="math">\alpha_k</span>：</strong>因 <span class="math">A\succ 0</span> 且 <span class="math">\mathbf{g}_k\ne\mathbf{0}</span>，二次项系数 <span class="math">\tfrac{1}{2}\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k&gt;0</span>，令导数为零得唯一全局极小步长：
+          <div class="formula">\varphi'(\alpha)=-\mathbf{g}_k^{\mathsf T}\mathbf{g}_k+\alpha(\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k)=0 \implies \alpha_k=\frac{\mathbf{g}_k^{\mathsf T}\mathbf{g}_k}{\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k}&gt;0.</div>
+        </li>
+        <li><strong>回代算单步下降量：</strong>将 <span class="math">\alpha_k</span> 代入 <span class="math">f(\mathbf{x}^{(k+1)})=\varphi(\alpha_k)</span>：
+          <div class="formula">f(\mathbf{x}^{(k)})-f(\mathbf{x}^{(k+1)})=\alpha_k(\mathbf{g}_k^{\mathsf T}\mathbf{g}_k)-\frac{1}{2}\alpha_k^2(\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k)=\frac{(\mathbf{g}_k^{\mathsf T}\mathbf{g}_k)^2}{\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k}-\frac{1}{2}\frac{(\mathbf{g}_k^{\mathsf T}\mathbf{g}_k)^2}{\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k}=\frac{(\mathbf{g}_k^{\mathsf T}\mathbf{g}_k)^2}{2\,\mathbf{g}_k^{\mathsf T}A\mathbf{g}_k}.</div>
+          把 <span class="math">\mathbf{g}_k=\boldsymbol{\nabla}f(\mathbf{x}^{(k)})</span> 写回原记号，结论完全得证。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+</section>
+
+<section id="tier2">
+  <h2><small>第二档 · 考纲明确点名的高性价比候选（P09–P14）</small>罚函数法、可行方向法与凸规划 K-T 充分性核心证明</h2>
+  <p>老师在 <code>exam/复习.pdf</code> 第 7、8、9 项均白纸黑字要求了“证明”或“重要结论证明”。前 4 套旧卷已轮考过无约束与 LP 证明，这 6 道题是新试卷最有可能轮换到的证明大题，且每道证明逻辑高度结构化。</p>
+
+  <!-- P09 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+    <div class="card-head">
+      <h3>P09 · 外点罚函数法三条单调性（引理 8.1）与下界夹逼（引理 8.2）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p09">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 8 项：重要结论证明（极高性价比）</span>
+      <span class="badge src">第 09 章 PDF P24–25</span>
+    </div>
+    <p><strong>命题：</strong>设 <span class="math">F(\mathbf{x},\sigma)=f(\mathbf{x})+\sigma P(\mathbf{x})</span>（其中 <span class="math">P(\mathbf{x})\ge 0</span> 且 <span class="math">\mathbf{x}\in S\iff P(\mathbf{x})=0</span>），<span class="math">0&lt;\sigma_k&lt;\sigma_{k+1}</span>，<span class="math">\mathbf{x}^{(k)},\mathbf{x}^{(k+1)}</span> 分别为对应无约束极小点，<span class="math">\mathbf{x}^*</span> 为原约束问题最优解。证明：<br>
+    (1) <span class="math">F(\mathbf{x}^{(k)},\sigma_k)\le F(\mathbf{x}^{(k+1)},\sigma_{k+1})</span>；(2) <span class="math">P(\mathbf{x}^{(k)})\ge P(\mathbf{x}^{(k+1)})</span>；(3) <span class="math">f(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k+1)})</span>；(4) <span class="math">f(\mathbf{x}^*)\ge F(\mathbf{x}^{(k)},\sigma_k)\ge f(\mathbf{x}^{(k)})</span>。</p>
+    <div class="skeleton-box"><strong>证明骨架（全局极小点“互代两式相加”万能术）：</strong>写下两条极小点定义不等式：① <span class="math">F(\mathbf{x}^{(k)},\sigma_k)\le F(\mathbf{x}^{(k+1)},\sigma_k)</span>，② <span class="math">F(\mathbf{x}^{(k+1)},\sigma_{k+1})\le F(\mathbf{x}^{(k)},\sigma_{k+1})</span>。① 放大 <span class="math">\sigma_k\to\sigma_{k+1}</span> 秒出 (1)；①+② 消掉 <span class="math">f</span> 秒出 (2)；(2) 回代 ① 秒出 (3)；用 <span class="math">P(\mathbf{x}^*)=0</span> 和 <span class="math">P(\mathbf{x}^{(k)})\ge 0</span> 夹逼秒出 (4)！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>写出两条全局极小点定义不等式：</strong>
+          <div class="formula">f(\mathbf{x}^{(k)})+\sigma_k P(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k+1)})+\sigma_k P(\mathbf{x}^{(k+1)}), \qquad (\text{①})</div>
+          <div class="formula">f(\mathbf{x}^{(k+1)})+\sigma_{k+1} P(\mathbf{x}^{(k+1)})\le f(\mathbf{x}^{(k)})+\sigma_{k+1} P(\mathbf{x}^{(k)}). \qquad (\text{②})</div>
+        </li>
+        <li><strong>证 (1)：</strong>因 <span class="math">\sigma_k&lt;\sigma_{k+1}</span> 且 <span class="math">P(\mathbf{x}^{(k+1)})\ge 0</span>，把 (①) 右端放大：<span class="math">F(\mathbf{x}^{(k)},\sigma_k)\le f(\mathbf{x}^{(k+1)})+\sigma_k P(\mathbf{x}^{(k+1)})\le f(\mathbf{x}^{(k+1)})+\sigma_{k+1}P(\mathbf{x}^{(k+1)})=F(\mathbf{x}^{(k+1)},\sigma_{k+1})</span>。</li>
+        <li><strong>证 (2)：</strong>把 (①) 与 (②) 两边相加，消去公共项 <span class="math">f(\mathbf{x}^{(k)})+f(\mathbf{x}^{(k+1)})</span> 并移项合并得：
+          <div class="formula">(\sigma_{k+1}-\sigma_k)P(\mathbf{x}^{(k+1)})\le (\sigma_{k+1}-\sigma_k)P(\mathbf{x}^{(k)}).</div>
+          因 <span class="math">\sigma_{k+1}-\sigma_k&gt;0</span>，同除之即得 <span class="math">P(\mathbf{x}^{(k)})\ge P(\mathbf{x}^{(k+1)})</span>。
+        </li>
+        <li><strong>证 (3)：</strong>由 (①) 移项得 <span class="math">f(\mathbf{x}^{(k+1)})-f(\mathbf{x}^{(k)})\ge \sigma_k[P(\mathbf{x}^{(k)})-P(\mathbf{x}^{(k+1)})]\ge 0</span>（因 <span class="math">\sigma_k&gt;0</span> 且已证 (2)），故 <span class="math">f(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k+1)})</span>。</li>
+        <li><strong>证 (4)（引理 8.2）：</strong>因 <span class="math">\mathbf{x}^*\in S</span> 可行，有 <span class="math">P(\mathbf{x}^*)=0</span>；又 <span class="math">\mathbf{x}^{(k)}</span> 是 <span class="math">F(\cdot,\sigma_k)</span> 的无约束极小点，故
+          <div class="formula">f(\mathbf{x}^*)=f(\mathbf{x}^*)+\sigma_k P(\mathbf{x}^*)=F(\mathbf{x}^*,\sigma_k)\ge F(\mathbf{x}^{(k)},\sigma_k)=f(\mathbf{x}^{(k)})+\sigma_k P(\mathbf{x}^{(k)})\ge f(\mathbf{x}^{(k)}).</div>
+          四条结论全部证毕。
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P10 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+    <div class="card-head">
+      <h3>P10 · 外点罚函数法全局收敛定理（定理 8.3）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p10">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 8 项：重要结论证明</span>
+      <span class="badge src">第 09 章 PDF P26–27</span>
+    </div>
+    <p><strong>命题：</strong>设 (NLP) 的可行域 <span class="math">S</span> 非空，存在 <span class="math">\varepsilon&gt;0</span> 使放宽集 <span class="math">S_\varepsilon=\{\mathbf{x}\mid g_i(\mathbf{x})\ge -\varepsilon,\ |h_j(\mathbf{x})|\le\varepsilon\}</span> 为紧集（有界闭集）；<span class="math">0&lt;\sigma_k\uparrow +\infty</span>，且每个子问题有全局极小点 <span class="math">\mathbf{x}^{(k)}</span>。证明：<span class="math">\{\mathbf{x}^{(k)}\}</span> 存在收敛子列，且任一收敛子列的极限 <span class="math">\bar{\mathbf{x}}</span> 均为 (NLP) 的全局最优解。</p>
+    <div class="skeleton-box"><strong>证明骨架（三步曲）：</strong>① 单调有界收极限 → 相减得 <span class="math">\sigma_k P(\mathbf{x}^{(k)})</span> 有界 → 除以 <span class="math">\sigma_k\to+\infty</span> 得 <span class="math">P(\mathbf{x}^{(k)})\to 0</span>；② 从而点列终落入紧集 <span class="math">S_\varepsilon</span>，抽收敛子列 <span class="math">\mathbf{x}^{(k_j)}\to\bar{\mathbf{x}}</span>，由连续性得 <span class="math">P(\bar{\mathbf{x}})=0</span>（可行）；③ 可行性给 <span class="math">f(\bar{\mathbf{x}})\ge f(\mathbf{x}^*)</span>，引理 8.2 取极限给 <span class="math">f(\bar{\mathbf{x}})\le f(\mathbf{x}^*)</span>，夹逼得最优！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证违约度趋零 <span class="math">P(\mathbf{x}^{(k)})\to 0</span>：</strong>因 <span class="math">S\subseteq S_\varepsilon</span> 是非空闭子集故也紧，连续函数 <span class="math">f</span> 在 <span class="math">S</span> 上存在全局最优解 <span class="math">\mathbf{x}^*</span>。由引理 8.1 与引理 8.2，数列 <span class="math">\{F(\mathbf{x}^{(k)},\sigma_k)\}</span> 和 <span class="math">\{f(\mathbf{x}^{(k)})\}</span> 均单调不减且有上界 <span class="math">f(\mathbf{x}^*)</span>，故极限均存在，分别记为 <span class="math">F^*</span> 与 <span class="math">f^*</span>。两式相减：
+          <div class="formula">\lim_{k\to\infty}\sigma_k P(\mathbf{x}^{(k)})=\lim_{k\to\infty}\bigl[F(\mathbf{x}^{(k)},\sigma_k)-f(\mathbf{x}^{(k)})\bigr]=F^*-f^*&lt;+\infty.</div>
+          既然分子 <span class="math">\sigma_k P(\mathbf{x}^{(k)})</span> 收敛（有界）而分母 <span class="math">\sigma_k\to+\infty</span>，必有 <span class="math">\lim_{k\to\infty}P(\mathbf{x}^{(k)})=\lim_{k\to\infty}\dfrac{\sigma_k P(\mathbf{x}^{(k)})}{\sigma_k}=0</span>。
+        </li>
+        <li><strong>紧集抽收敛子列并证可行：</strong>由 <span class="math">P(\mathbf{x}^{(k)})\to 0</span> 及罚项构造，各违约量 <span class="math">\max\{0,-g_i(\mathbf{x}^{(k)})\}\to 0</span> 且 <span class="math">|h_j(\mathbf{x}^{(k)})|\to 0</span>，故当 <span class="math">k</span> 充分大时 <span class="math">\mathbf{x}^{(k)}\in S_\varepsilon</span>。因 <span class="math">S_\varepsilon</span> 是紧集，存在收敛子列 <span class="math">\mathbf{x}^{(k_j)}\to\bar{\mathbf{x}}\in S_\varepsilon</span>。由 <span class="math">P</span> 的连续性，<span class="math">P(\bar{\mathbf{x}})=\lim_{j\to\infty}P(\mathbf{x}^{(k_j)})=0</span>，故 <span class="math">\bar{\mathbf{x}}\in S</span> 为可行解。</li>
+        <li><strong>夹逼证全局最优：</strong>由 <span class="math">\bar{\mathbf{x}}\in S</span> 可行，必有 <span class="math">f(\bar{\mathbf{x}})\ge f(\mathbf{x}^*)</span>；另一方面，对每个 <span class="math">j</span> 由引理 8.2 有 <span class="math">f(\mathbf{x}^{(k_j)})\le f(\mathbf{x}^*)</span>，由 <span class="math">f</span> 连续性令 <span class="math">j\to\infty</span> 得 <span class="math">f(\bar{\mathbf{x}})\le f(\mathbf{x}^*)</span>。两头夹逼即得 <span class="math">f(\bar{\mathbf{x}})=f(\mathbf{x}^*)</span>，故 <span class="math">\bar{\mathbf{x}}</span> 是全局最优解。（证毕）</li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P11 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+    <div class="card-head">
+      <h3>P11 · 内点障碍函数法三条单调性（引理 8.4）与收敛主线（定理 8.5）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p11">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 8 项：与外点法完美对偶</span>
+      <span class="badge src">第 09 章 PDF P36–41</span>
+    </div>
+    <p><strong>命题：</strong>对不等式约束问题 (NLP2)，设障碍函数 <span class="math">G(\mathbf{x},r)=f(\mathbf{x})+rB(\mathbf{x})</span>（设 <span class="math">B(\mathbf{x})\ge 0</span>，如倒数障碍），障碍因子严格递减 <span class="math">r_k&gt;r_{k+1}&gt;0</span>，<span class="math">\mathbf{x}^{(k)},\mathbf{x}^{(k+1)}\in\operatorname{int} S</span> 为对应极小点。证明：(1) <span class="math">G(\mathbf{x}^{(k)},r_k)\ge G(\mathbf{x}^{(k+1)},r_{k+1})</span>；(2) <span class="math">B(\mathbf{x}^{(k)})\le B(\mathbf{x}^{(k+1)})</span>；(3) <span class="math">f(\mathbf{x}^{(k)})\ge f(\mathbf{x}^{(k+1)})</span>；并简述 <span class="math">r_k\to 0^+</span> 时 <span class="math">f(\mathbf{x}^{(k)})\to f(\mathbf{x}^*)</span> 的证明。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>把 P09 的“互代两式相加”原样镜像一遍——只需把 <span class="math">\sigma_k\uparrow</span> 换成 <span class="math">r_k\downarrow</span>，所有不等号方向恰好全部翻转：<span class="math">G\downarrow,\ B\uparrow,\ f\downarrow</span>！证收敛时，任取 <span class="math">\varepsilon&gt;0</span>，利用 <span class="math">\mathbf{x}^*</span> 是内点集合的聚点（边界贴近假设），挑严格内点 <span class="math">\tilde{\mathbf{x}}\in\operatorname{int} S</span> 使 <span class="math">f(\tilde{\mathbf{x}})&lt;f(\mathbf{x}^*)+\varepsilon</span>，再用 <span class="math">f(\mathbf{x}^*)\le f(\mathbf{x}^{(k)})\le G(\mathbf{x}^{(k)},r_k)\le f(\tilde{\mathbf{x}})+r_k B(\tilde{\mathbf{x}})</span> 令 <span class="math">r_k\to 0^+</span> 夹逼！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>两条极小点定义不等式：</strong>
+          <div class="formula">f(\mathbf{x}^{(k)})+r_k B(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k+1)})+r_k B(\mathbf{x}^{(k+1)}),\qquad (\text{①})</div>
+          <div class="formula">f(\mathbf{x}^{(k+1)})+r_{k+1} B(\mathbf{x}^{(k+1)})\le f(\mathbf{x}^{(k)})+r_{k+1} B(\mathbf{x}^{(k)}).\qquad (\text{②})</div>
+        </li>
+        <li><strong>证单调性 (1)(2)(3)：</strong>
+          <ul>
+            <li>由 (②) 与 <span class="math">r_{k+1}&lt;r_k,\ B(\mathbf{x}^{(k)})\ge 0</span>：<span class="math">G(\mathbf{x}^{(k+1)},r_{k+1})\le f(\mathbf{x}^{(k)})+r_{k+1}B(\mathbf{x}^{(k)})\le f(\mathbf{x}^{(k)})+r_k B(\mathbf{x}^{(k)})=G(\mathbf{x}^{(k)},r_k)</span>，得 (1)。</li>
+            <li>(①)+(②) 消去 <span class="math">f</span> 得 <span class="math">(r_k-r_{k+1})B(\mathbf{x}^{(k)})\le (r_k-r_{k+1})B(\mathbf{x}^{(k+1)})</span>；因 <span class="math">r_k-r_{k+1}&gt;0</span>，立得 <span class="math">B(\mathbf{x}^{(k)})\le B(\mathbf{x}^{(k+1)})</span>，即 (2)。</li>
+            <li>由 (②) 移项得 <span class="math">f(\mathbf{x}^{(k)})-f(\mathbf{x}^{(k+1)})\ge r_{k+1}[B(\mathbf{x}^{(k+1)})-B(\mathbf{x}^{(k)})]\ge 0</span>，立得 <span class="math">f(\mathbf{x}^{(k)})\ge f(\mathbf{x}^{(k+1)})</span>，即 (3)。</li>
+          </ul>
+        </li>
+        <li><strong>证目标值收敛（定理 8.5 核心）：</strong>设 <span class="math">\mathbf{x}^*\in\overline{\operatorname{int} S}</span>（可行域边界可由内部逼近）。任给 <span class="math">\varepsilon&gt;0</span>，由 <span class="math">f</span> 连续性，存在严格内点 <span class="math">\tilde{\mathbf{x}}\in\operatorname{int} S</span> 使 <span class="math">f(\tilde{\mathbf{x}})&lt;f(\mathbf{x}^*)+\varepsilon</span>。因 <span class="math">\mathbf{x}^{(k)}\in\operatorname{int} S\subset S</span> 且是 <span class="math">G(\cdot,r_k)</span> 极小点：
+          <div class="formula">f(\mathbf{x}^*)\le f(\mathbf{x}^{(k)})\le G(\mathbf{x}^{(k)},r_k)\le G(\tilde{\mathbf{x}},r_k)=f(\tilde{\mathbf{x}})+r_k B(\tilde{\mathbf{x}})&lt;f(\mathbf{x}^*)+\varepsilon+r_k B(\tilde{\mathbf{x}}).</div>
+          固定 <span class="math">\tilde{\mathbf{x}}</span> 令 <span class="math">k\to\infty</span>（则 <span class="math">r_k B(\tilde{\mathbf{x}})\to 0</span>），由 <span class="math">\varepsilon&gt;0</span> 的任意性即得 <span class="math">\lim_{k\to\infty}f(\mathbf{x}^{(k)})=\lim_{k\to\infty}G(\mathbf{x}^{(k)},r_k)=f(\mathbf{x}^*)</span>。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P12 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+    <div class="card-head">
+      <h3>P12 · 线性约束可行方向充要条件（定理 9.1）与 Zoutendijk 停止判据 <span class="math">\iff</span> K-T 点（定理 9.2）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p12">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 9 项：Zoutendijk 的证明</span>
+      <span class="badge src">第 10 章 PDF P5–8</span>
+    </div>
+    <p><strong>命题：</strong>对线性约束问题 <span class="math">\min f(\mathbf{x}),\ A\mathbf{x}\ge\mathbf{b},\ E\mathbf{x}=\mathbf{e}</span>，在可行点 <span class="math">\mathbf{x}</span> 拆出起作用块 <span class="math">A_1\mathbf{x}=\mathbf{b}_1</span> 与不起作用块 <span class="math">A_2\mathbf{x}&gt;\mathbf{b}_2</span>。(1) 证明 <span class="math">\mathbf{d}\ne\mathbf{0}</span> 为可行方向 <span class="math">\iff A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0}</span>；(2) 证明 Zoutendijk 方向子问题 (LP1)：<span class="math">\min\ \boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d},\ \text{s.t.}\ A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0},\ |d_j|\le 1</span> 的最优值 <span class="math">z^*=0 \iff \mathbf{x}</span> 为原问题的 K-T 点。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>(1) 必要性把 <span class="math">\mathbf{x}+\lambda\mathbf{d}</span> 代入起作用块与等式块消去 <span class="math">\mathbf{x}</span> 同除 <span class="math">\lambda&gt;0</span>；充分性按 <span class="math">\mathbf{b}_2-A_2\mathbf{x}&lt;\mathbf{0}</span> 显式构造出正步长上限 <span class="math">\delta&gt;0</span>。(2) 写出 LP1 最优值为 0 等价于“系统 <span class="math">A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0},\ \boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}&lt;0</span> 无解” → 直接调用 <strong>Farkas 引理</strong>（或 LP 强对偶定理）立得 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})=A_1^{\mathsf T}\boldsymbol{\lambda}_1+E^{\mathsf T}\boldsymbol{\mu},\ \boldsymbol{\lambda}_1\ge\mathbf{0}</span>，补上非积极乘子 <span class="math">\boldsymbol{\lambda}_2=\mathbf{0}</span> 正是 K-T 条件！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证定理 9.1（必要性 + 充分性）：</strong>
+          <ul>
+            <li><em>必要性：</em>若 <span class="math">\mathbf{d}</span> 可行，存在 <span class="math">\delta&gt;0</span> 使对 <span class="math">\lambda\in(0,\delta]</span> 有 <span class="math">A_1(\mathbf{x}+\lambda\mathbf{d})\ge\mathbf{b}_1</span> 与 <span class="math">E(\mathbf{x}+\lambda\mathbf{d})=\mathbf{e}</span>。减去 <span class="math">A_1\mathbf{x}=\mathbf{b}_1,\ E\mathbf{x}=\mathbf{e}</span> 再除以 <span class="math">\lambda&gt;0</span>，立得 <span class="math">A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0}</span>。</li>
+            <li><em>充分性：</em>设 <span class="math">A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0}</span>。对任意 <span class="math">\lambda\ge 0</span>，起作用块与等式块自动成立。对不起作用块，记每行 <span class="math">\mathbf{a}_i^{\mathsf T}\mathbf{x}-b_i&gt;0</span>：若 <span class="math">\mathbf{a}_i^{\mathsf T}\mathbf{d}\ge 0</span> 则对任意 <span class="math">\lambda\ge 0</span> 均保持成立；若存在行满足 <span class="math">\mathbf{a}_i^{\mathsf T}\mathbf{d}&lt;0</span>，取
+              <div class="formula">\delta=\min\left\{\frac{b_i-\mathbf{a}_i^{\mathsf T}\mathbf{x}}{\mathbf{a}_i^{\mathsf T}\mathbf{d}}\,\middle|\,\mathbf{a}_i^{\mathsf T}\mathbf{d}&lt;0\right\}&gt;0,</div>
+              则对一切 <span class="math">\lambda\in[0,\delta]</span> 均有 <span class="math">A_2(\mathbf{x}+\lambda\mathbf{d})\ge\mathbf{b}_2</span>，故 <span class="math">\mathbf{d}</span> 为可行方向。
+            </li>
+          </ul>
+        </li>
+        <li><strong>证定理 9.2（LP1 最优值 <span class="math">=0 \iff</span> K-T 点）：</strong>首先 <span class="math">\mathbf{d}=\mathbf{0}</span> 恒为 LP1 可行解且目标为 0，故 <span class="math">z^*\le 0</span>。因为不等式与等式关于 <span class="math">\mathbf{d}</span> 齐次，加界 <span class="math">|d_j|\le 1</span> 只限制放缩幅度不改变是否存在负目标可行方向，因此：
+          <div class="formula">z^*=0 \iff \text{不存在 }\mathbf{d}\text{ 满足 }A_1\mathbf{d}\ge\mathbf{0},\ E\mathbf{d}=\mathbf{0},\ \boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}&lt;0.</div>
+          将 <span class="math">E\mathbf{d}=\mathbf{0}</span> 改写为 <span class="math">E\mathbf{d}\ge\mathbf{0}</span> 与 <span class="math">-E\mathbf{d}\ge\mathbf{0}</span>。由 <strong>Farkas 引理</strong>，上述线性不等式系统无解的充要条件是存在非负向量 <span class="math">\boldsymbol{\lambda}_1\ge\mathbf{0},\ \boldsymbol{\mu}^+\ge\mathbf{0},\ \boldsymbol{\mu}^-\ge\mathbf{0}</span> 使得
+          <div class="formula">\boldsymbol{\nabla}f(\mathbf{x})=A_1^{\mathsf T}\boldsymbol{\lambda}_1+E^{\mathsf T}(\boldsymbol{\mu}^+-\boldsymbol{\mu}^-)=A_1^{\mathsf T}\boldsymbol{\lambda}_1+E^{\mathsf T}\boldsymbol{\mu}\qquad (\boldsymbol{\mu}=\boldsymbol{\mu}^+-\boldsymbol{\mu}^-\text{ 无符号限制}).</div>
+          对不起作用约束令 <span class="math">\boldsymbol{\lambda}_2=\mathbf{0}</span>，则 <span class="math">\boldsymbol{\lambda}=(\boldsymbol{\lambda}_1^{\mathsf T},\boldsymbol{\lambda}_2^{\mathsf T})^{\mathsf T}\ge\mathbf{0}</span> 满足互补松弛 <span class="math">\boldsymbol{\lambda}^{\mathsf T}(A\mathbf{x}-\mathbf{b})=0</span> 与梯度平衡 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})-A^{\mathsf T}\boldsymbol{\lambda}-E^{\mathsf T}\boldsymbol{\mu}=\mathbf{0}</span>，这恰好是原问题的 K-T 条件！（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P13 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="con">
+    <div class="card-head">
+      <h3>P13 · Frank–Wolfe 方法：终止即 K-T 点（定理 9.3）与可行下降性（定理 9.4）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p13">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 9 项：F-W 方向及 K-T 点</span>
+      <span class="badge src">第 10 章 PDF P32–34</span>
+    </div>
+    <p><strong>命题：</strong>对有界线性约束可行域 <span class="math">S=\{\mathbf{x}\mid A\mathbf{x}\ge\mathbf{b},\ E\mathbf{x}=\mathbf{e}\}</span>，在 <span class="math">\mathbf{x}^{(k)}\in S</span> 解线性规划 <span class="math">\mathbf{y}^{(k)}\in\arg\min_{\mathbf{y}\in S}\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{y}</span>，取方向 <span class="math">\mathbf{d}^{(k)}=\mathbf{y}^{(k)}-\mathbf{x}^{(k)}</span>。证明：(1) <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}=0 \iff \mathbf{x}^{(k)}</span> 为 K-T 点；(2) 若 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}&lt;0</span>，则 <span class="math">\mathbf{d}^{(k)}</span> 是可行下降方向，且 <span class="math">\lambda\in[0,1]</span> 均有 <span class="math">\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)}\in S</span>。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>(1) 写出 <span class="math">\mathbf{y}=\mathbf{x}^{(k)}</span> 是线性子问题的最优解，直接写该线性规划的 K-T 条件（目标梯度为常向量 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})</span>），它与原非线性规划在 <span class="math">\mathbf{x}^{(k)}</span> 处的 K-T 条件<strong>字面完全相同</strong>！(2) 由 <span class="math">S</span> 凸性，<span class="math">\mathbf{x}^{(k)}+\lambda(\mathbf{y}^{(k)}-\mathbf{x}^{(k)})=(1-\lambda)\mathbf{x}^{(k)}+\lambda\mathbf{y}^{(k)}\in S</span>（<span class="math">\forall\lambda\in[0,1]</span>），再配合 <span class="math">\boldsymbol{\nabla}f^{\mathsf T}\mathbf{d}^{(k)}&lt;0</span> 立得可行下降方向！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证定理 9.3（终止等价 K-T 点）：</strong>条件 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}(\mathbf{y}^{(k)}-\mathbf{x}^{(k)})=0</span> 意味着对一切 <span class="math">\mathbf{y}\in S</span> 有 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{y}\ge\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{y}^{(k)}=\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{x}^{(k)}</span>，即 <span class="math">\mathbf{x}^{(k)}</span> 本身就是线性规划 <span class="math">\min_{\mathbf{y}\in S}\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{y}</span> 的全局最优解。因为线性规划是凸规划且线性约束自动满足约束规范，其最优解的充要条件是满足该 LP 的 K-T 条件：存在 <span class="math">\boldsymbol{\lambda}\ge\mathbf{0}</span> 和 <span class="math">\boldsymbol{\mu}</span> 使得
+          <div class="formula">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})-A^{\mathsf T}\boldsymbol{\lambda}-E^{\mathsf T}\boldsymbol{\mu}=\mathbf{0},\qquad \boldsymbol{\lambda}^{\mathsf T}(A\mathbf{x}^{(k)}-\mathbf{b})=0.</div>
+          这与原问题 (NLP3) 在 <span class="math">\mathbf{x}^{(k)}</span> 处的 K-T 条件完全一致，故互为充要。
+        </li>
+        <li><strong>证定理 9.4（可行下降性）：</strong>因为 <span class="math">S</span> 是线性约束定义的多面体，必为凸集。又 <span class="math">\mathbf{x}^{(k)}\in S</span> 且 <span class="math">\mathbf{y}^{(k)}\in S</span>，对任意 <span class="math">\lambda\in[0,1]</span>，
+          <div class="formula">\mathbf{x}^{(k)}+\lambda\mathbf{d}^{(k)}=\mathbf{x}^{(k)}+\lambda(\mathbf{y}^{(k)}-\mathbf{x}^{(k)})=(1-\lambda)\mathbf{x}^{(k)}+\lambda\mathbf{y}^{(k)}\in S.</div>
+          故 <span class="math">\mathbf{d}^{(k)}</span> 是可行方向（且合法步长至少覆盖整个 <span class="math">[0,1]</span>）。又已知方向导数 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^{(k)})^{\mathsf T}\mathbf{d}^{(k)}&lt;0</span>，故 <span class="math">\mathbf{d}^{(k)}</span> 也是下降方向；沿该方向在 <span class="math">[0,1]</span> 上做精确一维搜索必得严格下降 <span class="math">f(\mathbf{x}^{(k+1)})&lt;f(\mathbf{x}^{(k)})</span>。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P14 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="cvx con">
+    <div class="card-head">
+      <h3>P14 · 凸规划下 K-T 点必为全局最优解（定理 7.5 / 7.9）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p14">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 7 项：K-T 点 + 凸规划 → 全局最优解</span>
+      <span class="badge src">第 08 章 PDF P37、48</span>
+    </div>
+    <p><strong>命题：</strong>考虑约束问题 <span class="math">\min f(\mathbf{x}),\ g_i(\mathbf{x})\ge 0\ (i=1,\dots,m),\ h_j(\mathbf{x})=0\ (j=1,\dots,\ell)</span>，其中 <span class="math">f</span> 可微凸，每个 <span class="math">g_i</span> 可微凹（即 <span class="math">-g_i</span> 凸），每个 <span class="math">h_j(\mathbf{x})=\mathbf{a}_j^{\mathsf T}\mathbf{x}-b_j</span> 为线性函数。证明：若 <span class="math">\mathbf{x}^*</span> 是该问题的 K-T 点，则 <span class="math">\mathbf{x}^*</span> 必为全局最优解。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>任取可行解 <span class="math">\mathbf{x}\in S</span> → 对 <span class="math">f</span> 用凸函数一阶下界 <span class="math">f(\mathbf{x})-f(\mathbf{x}^*)\ge\boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)</span> → 用 K-T 梯度平衡把 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)</span> 替换成 <span class="math">\sum\lambda_i\boldsymbol{\nabla}g_i+\sum\mu_j\boldsymbol{\nabla}h_j</span> → 对 <span class="math">g_i</span> 用凹函数一阶上界、对线性 <span class="math">h_j</span> 直接精确相等，再代入 <span class="math">\lambda_i\ge 0,\ g_i(\mathbf{x})\ge 0,\ \lambda_i g_i(\mathbf{x}^*)=0</span>，立刻得 <span class="math">\ge 0</span>！</div>
+    <details>
+      <summary>展开完整板书证明（5 行满分黄金模板）</summary>
+      <ol class="step-list">
+        <li>因 <span class="math">\mathbf{x}^*</span> 是 K-T 点，存在 <span class="math">\lambda_i\ge 0</span> 与 <span class="math">\mu_j\in\mathbb{R}</span> 满足 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\sum_{i=1}^{m}\lambda_i\boldsymbol{\nabla}g_i(\mathbf{x}^*)+\sum_{j=1}^{\ell}\mu_j\boldsymbol{\nabla}h_j(\mathbf{x}^*)</span> 且 <span class="math">\lambda_i g_i(\mathbf{x}^*)=0</span>。</li>
+        <li>任取可行点 <span class="math">\mathbf{x}\in S</span>（故 <span class="math">g_i(\mathbf{x})\ge 0,\ h_j(\mathbf{x})=0</span>）。依次用三类函数的一阶性质：
+          <ul>
+            <li><span class="math">f</span> 凸：<span class="math">f(\mathbf{x})-f(\mathbf{x}^*)\ge \boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)</span>；</li>
+            <li><span class="math">g_i</span> 凹（<span class="math">-g_i</span> 凸）：<span class="math">g_i(\mathbf{x})-g_i(\mathbf{x}^*)\le \boldsymbol{\nabla}g_i(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)</span>；</li>
+            <li><span class="math">h_j</span> 线性：<span class="math">\boldsymbol{\nabla}h_j(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)=h_j(\mathbf{x})-h_j(\mathbf{x}^*)=0-0=0</span>。</li>
+          </ul>
+        </li>
+        <li>将 K-T 梯度式代入第一行，并利用 <span class="math">\lambda_i\ge 0</span> 保持不等号方向：
+          <div class="formula">\begin{aligned}f(\mathbf{x})-f(\mathbf{x}^*)&\ge \sum_{i=1}^{m}\lambda_i\boldsymbol{\nabla}g_i(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)+\sum_{j=1}^{\ell}\mu_j\underbrace{\boldsymbol{\nabla}h_j(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)}_{0}\\ &\ge \sum_{i=1}^{m}\lambda_i\bigl(g_i(\mathbf{x})-g_i(\mathbf{x}^*)\bigr)=\sum_{i=1}^{m}\underbrace{\lambda_i g_i(\mathbf{x})}_{\ge 0}-\sum_{i=1}^{m}\underbrace{\lambda_i g_i(\mathbf{x}^*)}_{0}\ge 0.\end{aligned}</div>
+          故对一切 <span class="math">\mathbf{x}\in S</span> 有 <span class="math">f(\mathbf{x})\ge f(\mathbf{x}^*)</span>，<span class="math">\mathbf{x}^*</span> 必为全局最优解。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+</section>
+
+<section id="tier3">
+  <h2><small>第三档 · 线性规划对偶与基础工具高频证明（P15–P18）</small>随时可能考成 5–10 分证明小题的核心基础</h2>
+
+  <!-- P15 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="lp">
+    <div class="card-head">
+      <h3>P15 · 线性规划弱对偶定理、推论 1/2 与互补松弛定理</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p15">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 6 项：部分重要的理论证明</span>
+      <span class="badge src">第 07 章 PDF P180–189</span>
+    </div>
+    <p><strong>命题：</strong>考虑对称对偶对：原问题 (P) <span class="math">\min\ \mathbf{c}^{\mathsf T}\mathbf{x},\ A\mathbf{x}\ge\mathbf{b},\ \mathbf{x}\ge\mathbf{0}</span> 与对偶问题 (D) <span class="math">\max\ \mathbf{b}^{\mathsf T}\mathbf{y},\ A^{\mathsf T}\mathbf{y}\le\mathbf{c},\ \mathbf{y}\ge\mathbf{0}</span>。证明：(1) 弱对偶：<span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}\ge\mathbf{b}^{\mathsf T}\mathbf{y}</span>；(2) 若可行解满足 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^*=\mathbf{b}^{\mathsf T}\mathbf{y}^*</span>，则二者同为最优解；(3) 互补松弛：可行解 <span class="math">\mathbf{x}^*,\mathbf{y}^*</span> 同为最优解 <span class="math">\iff \mathbf{y}^{*\mathsf T}(A\mathbf{x}^*-\mathbf{b})=0</span> 且 <span class="math">(\mathbf{c}^{\mathsf T}-\mathbf{y}^{*\mathsf T}A)\mathbf{x}^*=0</span>。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>整个对偶理论全挂在一条双不等式链上：<span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}\ge \mathbf{y}^{\mathsf T}A\mathbf{x}\ge \mathbf{b}^{\mathsf T}\mathbf{y}</span>！两头相等即把中间夹成全等，拆开差值 <span class="math">(\mathbf{c}^{\mathsf T}\mathbf{x}-\mathbf{b}^{\mathsf T}\mathbf{y})=(\mathbf{c}^{\mathsf T}-\mathbf{y}^{\mathsf T}A)\mathbf{x}+\mathbf{y}^{\mathsf T}(A\mathbf{x}-\mathbf{b})</span>，两非负项之和为零 <span class="math">\iff</span> 各项皆零！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证弱对偶：</strong>由 (D) 可行 <span class="math">\mathbf{c}^{\mathsf T}\ge\mathbf{y}^{\mathsf T}A</span> 且 (P) 可行 <span class="math">\mathbf{x}\ge\mathbf{0}</span>，右乘非负向量 <span class="math">\mathbf{x}</span> 得 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}\ge \mathbf{y}^{\mathsf T}A\mathbf{x}</span>；由 (P) 可行 <span class="math">A\mathbf{x}\ge\mathbf{b}</span> 且 (D) 可行 <span class="math">\mathbf{y}\ge\mathbf{0}</span>，左乘非负向量 <span class="math">\mathbf{y}^{\mathsf T}</span> 得 <span class="math">\mathbf{y}^{\mathsf T}A\mathbf{x}\ge\mathbf{y}^{\mathsf T}\mathbf{b}=\mathbf{b}^{\mathsf T}\mathbf{y}</span>。串联立得 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}\ge\mathbf{b}^{\mathsf T}\mathbf{y}</span>。</li>
+        <li><strong>证推论 1（目标相等即双最优）与推论 2（一方无界另一方无可行解）：</strong>若可行解 <span class="math">\mathbf{x}^*,\mathbf{y}^*</span> 满足 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}^*=\mathbf{b}^{\mathsf T}\mathbf{y}^*</span>，则对一切原可行 <span class="math">\mathbf{x}</span> 有 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}\ge\mathbf{b}^{\mathsf T}\mathbf{y}^*=\mathbf{c}^{\mathsf T}\mathbf{x}^*</span>（故 <span class="math">\mathbf{x}^*</span> 原最优），对一切对偶可行 <span class="math">\mathbf{y}</span> 有 <span class="math">\mathbf{b}^{\mathsf T}\mathbf{y}\le\mathbf{c}^{\mathsf T}\mathbf{x}^*=\mathbf{b}^{\mathsf T}\mathbf{y}^*</span>（故 <span class="math">\mathbf{y}^*</span> 对偶最优）。同理，若 (P) 目标无下界而 (D) 存在可行解 <span class="math">\bar{\mathbf{y}}</span>，则 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}\ge\mathbf{b}^{\mathsf T}\bar{\mathbf{y}}</span> 给出了有限下界，矛盾！</li>
+        <li><strong>证互补松弛定理：</strong>写出恒等分解（同时插入并减去 <span class="math">\mathbf{y}^{*\mathsf T}A\mathbf{x}^*</span>）：
+          <div class="formula">\mathbf{c}^{\mathsf T}\mathbf{x}^*-\mathbf{b}^{\mathsf T}\mathbf{y}^*=\underbrace{(\mathbf{c}^{\mathsf T}-\mathbf{y}^{*\mathsf T}A)\mathbf{x}^*}_{\ge 0}+\underbrace{\mathbf{y}^{*\mathsf T}(A\mathbf{x}^*-\mathbf{b})}_{\ge 0}.</div>
+          由强对偶定理（可行解同最优 <span class="math">\iff \mathbf{c}^{\mathsf T}\mathbf{x}^*=\mathbf{b}^{\mathsf T}\mathbf{y}^*</span>），左端为 0 当且仅当右端两个非负项同时为 0，即互补松弛成立。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P16 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="cvx unc">
+    <div class="card-head">
+      <h3>P16 · 方向导数验证下降方向与无约束一阶必要 / 二阶充分条件</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p16">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 2 项：方向导数验证下降方向 &amp; 无约束最优性条件</span>
+      <span class="badge src">第 02 章 定理 2.5、2.7、2.8</span>
+    </div>
+    <p><strong>命题：</strong>(1) 设 <span class="math">f</span> 在 <span class="math">\mathbf{x}</span> 处可微，证明若 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}&lt;0</span>，则 <span class="math">\mathbf{d}</span> 是 <span class="math">f</span> 在 <span class="math">\mathbf{x}</span> 处的下降方向；(2) 设 <span class="math">f</span> 二阶连续可微，若 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span> 且 <span class="math">\nabla^2 f(\mathbf{x}^*)\succ 0</span>，证明 <span class="math">\mathbf{x}^*</span> 是严格局部极小点。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>全靠 <strong>Taylor 展开 + 局部保号性</strong>！(1) 一阶展开 <span class="math">f(\mathbf{x}+\alpha\mathbf{d})-f(\mathbf{x})=\alpha[\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}+o(\alpha)/\alpha]</span>，充分小 <span class="math">\alpha&gt;0</span> 时括号保持负号；(2) 二阶展开，用正定矩阵最小特征值 <span class="math">\lambda_{\min}&gt;0</span> 给二次型兜底 <span class="math">\tfrac{1}{2}\lambda_{\min}\|\mathbf{h}\|^2</span>，盖过 <span class="math">o(\|\mathbf{h}\|^2)</span>！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证下降方向：</strong>由可微定义，<span class="math">f(\mathbf{x}+\alpha\mathbf{d})-f(\mathbf{x})=\alpha\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}+o(\alpha)=\alpha\left[\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}+\dfrac{o(\alpha)}{\alpha}\right]</span>。因 <span class="math">\lim_{\alpha\to 0^+}\dfrac{o(\alpha)}{\alpha}=0</span> 且 <span class="math">\boldsymbol{\nabla}f(\mathbf{x})^{\mathsf T}\mathbf{d}&lt;0</span>，由极限保号性存在 <span class="math">\delta&gt;0</span> 使对所有 <span class="math">\alpha\in(0,\delta)</span> 括号内严格为负，故 <span class="math">f(\mathbf{x}+\alpha\mathbf{d})&lt;f(\mathbf{x})</span>，<span class="math">\mathbf{d}</span> 是下降方向。（由此推论：若 <span class="math">\mathbf{x}^*</span> 是局部极小点，则必有 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span>，否则取 <span class="math">\mathbf{d}=-\boldsymbol{\nabla}f(\mathbf{x}^*)</span> 便矛盾！）</li>
+        <li><strong>证二阶充分条件：</strong>记 <span class="math">\mathbf{h}=\mathbf{x}-\mathbf{x}^*\ne\mathbf{0}</span>，令 <span class="math">\lambda_{\min}&gt;0</span> 为对称正定阵 <span class="math">\nabla^2 f(\mathbf{x}^*)</span> 的最小特征值（由 Rayleigh 商，恒有 <span class="math">\mathbf{h}^{\mathsf T}\nabla^2 f(\mathbf{x}^*)\mathbf{h}\ge \lambda_{\min}\|\mathbf{h}\|_2^2</span>）。作二阶 Taylor 展开并代入 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}^*)=\mathbf{0}</span>：
+          <div class="formula">f(\mathbf{x}^*+\mathbf{h})-f(\mathbf{x}^*)=\frac{1}{2}\mathbf{h}^{\mathsf T}\nabla^2 f(\mathbf{x}^*)\mathbf{h}+o(\|\mathbf{h}\|_2^2)\ge \|\mathbf{h}\|_2^2\left(\frac{\lambda_{\min}}{2}+\frac{o(\|\mathbf{h}\|_2^2)}{\|\mathbf{h}\|_2^2}\right).</div>
+          取足够小的邻域半径 <span class="math">\delta&gt;0</span> 使当 <span class="math">0&lt;\|\mathbf{h}\|_2&lt;\delta</span> 时 <span class="math">\left|\dfrac{o(\|\mathbf{h}\|_2^2)}{\|\mathbf{h}\|_2^2}\right|&lt;\dfrac{\lambda_{\min}}{4}</span>，则右端 <span class="math">\ge\dfrac{\lambda_{\min}}{4}\|\mathbf{h}\|_2^2&gt;0</span>，故 <span class="math">\mathbf{x}^*</span> 为严格局部极小点。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P17 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="cvx unc">
+    <div class="card-head">
+      <h3>P17 · 凸规划局部极小即全局极小、最优解集为凸集与牛顿方向下降性</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p17">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 2、5 项：凸规划性质 + 牛顿方向下降性</span>
+      <span class="badge src">第 02 章 定理 2.14–2.15；第 04 章</span>
+    </div>
+    <p><strong>命题：</strong>(1) 设 <span class="math">S</span> 为非空凸集，<span class="math">f</span> 为 <span class="math">S</span> 上凸函数，证明 <span class="math">f</span> 在 <span class="math">S</span> 上的任一局部极小点 <span class="math">\mathbf{x}^*</span> 必是全局极小点，且全局最优解集 <span class="math">X^*</span> 为凸集；(2) 证明当 <span class="math">\nabla^2 f(\mathbf{x}_k)\succ 0</span> 且 <span class="math">\mathbf{g}_k\ne\mathbf{0}</span> 时，牛顿方向 <span class="math">\mathbf{d}_k=-[\nabla^2 f(\mathbf{x}_k)]^{-1}\mathbf{g}_k</span> 必为下降方向。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>(1) 局部极小证全局用<strong>反证法</strong>：若存在更优点 <span class="math">\bar{\mathbf{x}}\in S</span> 使 <span class="math">f(\bar{\mathbf{x}})&lt;f(\mathbf{x}^*)</span>，取凸组合点 <span class="math">\mathbf{x}_\lambda=(1-\lambda)\mathbf{x}^*+\lambda\bar{\mathbf{x}}</span>，只要 <span class="math">\lambda&gt;0</span> 足够小就落进局部邻域内，由凸性得 <span class="math">f(\mathbf{x}_\lambda)&lt;f(\mathbf{x}^*)</span> 矛盾！最优解集凸性直接对两个最优点取凸组合即证。(2) <span class="math">G\succ 0\Rightarrow G^{-1}\succ 0</span>，故 <span class="math">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=-\mathbf{g}_k^{\mathsf T}G_k^{-1}\mathbf{g}_k&lt;0</span>。</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证局部极小即全局极小：</strong>假设 <span class="math">\mathbf{x}^*\in S</span> 在邻域 <span class="math">N(\mathbf{x}^*,\delta)</span> 内局部极小，但不是全局极小，则存在 <span class="math">\bar{\mathbf{x}}\in S</span> 使 <span class="math">f(\bar{\mathbf{x}})&lt;f(\mathbf{x}^*)</span>。对任意 <span class="math">\lambda\in(0,1)</span>，由 <span class="math">S</span> 凸性，<span class="math">\mathbf{x}_\lambda=(1-\lambda)\mathbf{x}^*+\lambda\bar{\mathbf{x}}\in S</span>。选取 <span class="math">\lambda\in\left(0,\min\!\left\{1,\dfrac{\delta}{\|\bar{\mathbf{x}}-\mathbf{x}^*\|_2}\right\}\right)</span>，则 <span class="math">\|\mathbf{x}_\lambda-\mathbf{x}^*\|_2=\lambda\|\bar{\mathbf{x}}-\mathbf{x}^*\|_2&lt;\delta</span>，即 <span class="math">\mathbf{x}_\lambda\in S\cap N(\mathbf{x}^*,\delta)</span>。但由 <span class="math">f</span> 凸性：
+          <div class="formula">f(\mathbf{x}_\lambda)\le (1-\lambda)f(\mathbf{x}^*)+\lambda f(\bar{\mathbf{x}})&lt;(1-\lambda)f(\mathbf{x}^*)+\lambda f(\mathbf{x}^*)=f(\mathbf{x}^*),</div>
+          与 <span class="math">\mathbf{x}^*</span> 在 <span class="math">N(\mathbf{x}^*,\delta)</span> 内局部极小矛盾！故 <span class="math">\mathbf{x}^*</span> 必全局极小。
+        </li>
+        <li><strong>证全局最优解集 <span class="math">X^*</span> 为凸集：</strong>记最优值为 <span class="math">f^*</span>。任取 <span class="math">\mathbf{x}_1,\mathbf{x}_2\in X^*</span> 及 <span class="math">\lambda\in[0,1]</span>，则 <span class="math">\mathbf{x}_\lambda=(1-\lambda)\mathbf{x}_1+\lambda\mathbf{x}_2\in S</span>，且 <span class="math">f^*\le f(\mathbf{x}_\lambda)\le (1-\lambda)f(\mathbf{x}_1)+\lambda f(\mathbf{x}_2)=(1-\lambda)f^*+\lambda f^*=f^*</span>，故 <span class="math">f(\mathbf{x}_\lambda)=f^*</span>，即 <span class="math">\mathbf{x}_\lambda\in X^*</span>。</li>
+        <li><strong>证牛顿方向下降性：</strong>记 <span class="math">G_k=\nabla^2 f(\mathbf{x}_k)</span>。因 <span class="math">G_k</span> 对称正定，其逆矩阵 <span class="math">G_k^{-1}</span> 亦对称正定（对任意 <span class="math">\mathbf{z}\ne\mathbf{0}</span>，令 <span class="math">\mathbf{u}=G_k^{-1}\mathbf{z}\ne\mathbf{0}</span>，则 <span class="math">\mathbf{z}^{\mathsf T}G_k^{-1}\mathbf{z}=\mathbf{u}^{\mathsf T}G_k\mathbf{u}&gt;0</span>）。故当 <span class="math">\mathbf{g}_k\ne\mathbf{0}</span> 时，<span class="math">\mathbf{g}_k^{\mathsf T}\mathbf{d}_k=-\mathbf{g}_k^{\mathsf T}G_k^{-1}\mathbf{g}_k&lt;0</span>，由方向导数判据，<span class="math">\mathbf{d}_k</span> 必为下降方向。（证毕）</li>
+      </ol>
+    </details>
+  </article>
+
+  <!-- P18 -->
+  <article class="proof-card" data-filter-item="proofs" data-tags="unc lp">
+    <div class="card-head">
+      <h3>P18 · 精确一维搜索正交性（定理 19）与单纯形法最优判别定理（定理 4.1）</h3>
+      <label class="check-label"><input type="checkbox" data-mastery="p18">已能默写</label>
+    </div>
+    <div class="badge-row">
+      <span class="badge key">复习单第 4、6 项：精确搜索正交 + 单纯形最优性</span>
+      <span class="badge src">第 03 章 定理 19；第 06 章 定理 4.1</span>
+    </div>
+    <p><strong>命题：</strong>(1) 设 <span class="math">f</span> 连续可微，<span class="math">\mathbf{d}_k</span> 为 <span class="math">\mathbf{x}_k</span> 处下降方向，精确搜索得 <span class="math">\alpha_k&gt;0</span> 使 <span class="math">\varphi(\alpha)=f(\mathbf{x}_k+\alpha\mathbf{d}_k)</span> 极小，证明 <span class="math">\boldsymbol{\nabla}f(\mathbf{x}_{k+1})^{\mathsf T}\mathbf{d}_k=0</span>（特例：最速下降法相邻搜索方向正交）；(2) 标准型 LP <span class="math">\min\ \mathbf{c}^{\mathsf T}\mathbf{x},\ A\mathbf{x}=\mathbf{b},\ \mathbf{x}\ge\mathbf{0}</span>，对当前基本可行解 <span class="math">\mathbf{x}_0=(B^{-1}\mathbf{b},\mathbf{0})^{\mathsf T}</span>，证明若所有非基检验数 <span class="math">\sigma_j=c_j-\mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{p}_j\ge 0</span>，则 <span class="math">\mathbf{x}_0</span> 为最优解。</p>
+    <div class="skeleton-box"><strong>证明骨架：</strong>(1) 对一元函数 <span class="math">\varphi(\alpha)</span> 在内点极小 <span class="math">\alpha_k&gt;0</span> 用 Fermat 定理 <span class="math">\varphi'(\alpha_k)=0</span> + 多元链式法则立得；(2) 对任意可行解 <span class="math">\mathbf{x}=(\mathbf{x}_B,\mathbf{x}_N)</span> 由约束 <span class="math">B\mathbf{x}_B+N\mathbf{x}_N=\mathbf{b}</span> 解出 <span class="math">\mathbf{x}_B=B^{-1}\mathbf{b}-B^{-1}N\mathbf{x}_N</span>，代回目标函数把 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}</span> 写成 <span class="math">z_0+\sum_{j\in N}\sigma_j x_j</span>，由 <span class="math">\sigma_j\ge 0,\ x_j\ge 0</span> 秒出！</div>
+    <details>
+      <summary>展开完整板书证明</summary>
+      <ol class="step-list">
+        <li><strong>证精确一维搜索正交性：</strong>因为 <span class="math">\mathbf{d}_k</span> 是下降方向，精确极小步长满足 <span class="math">\alpha_k&gt;0</span>，属于开区间 <span class="math">(0,+\infty)</span> 的内点。由一元可微函数极值必要条件，必有 <span class="math">\varphi'(\alpha_k)=0</span>。按多元复合函数链式法则逐坐标展开：
+          <div class="formula">0=\varphi'(\alpha_k)=\left.\sum_{i=1}^{n}\frac{\partial f}{\partial x_i}(\mathbf{x}_k+\alpha\mathbf{d}_k)\cdot d_{k,i}\right|_{\alpha=\alpha_k}=\boldsymbol{\nabla}f(\mathbf{x}_{k+1})^{\mathsf T}\mathbf{d}_k.</div>
+          对最速下降法，<span class="math">\mathbf{d}_{k+1}=-\boldsymbol{\nabla}f(\mathbf{x}_{k+1})</span>，代入即得 <span class="math">\mathbf{d}_{k+1}^{\mathsf T}\mathbf{d}_k=0</span>（相邻方向垂直，正是锯齿现象的根源）。
+        </li>
+        <li><strong>证单纯形法最优判别定理：</strong>将约束矩阵与变量按基 <span class="math">B</span> 和非基 <span class="math">N</span> 分块为 <span class="math">B\mathbf{x}_B+N\mathbf{x}_N=\mathbf{b}</span>。任取可行解 <span class="math">\mathbf{x}=(\mathbf{x}_B^{\mathsf T},\mathbf{x}_N^{\mathsf T})^{\mathsf T}\ge\mathbf{0}</span>，两边左乘 <span class="math">B^{-1}</span> 得 <span class="math">\mathbf{x}_B=B^{-1}\mathbf{b}-B^{-1}N\mathbf{x}_N</span>。代入目标函数：
+          <div class="formula">\begin{aligned}\mathbf{c}^{\mathsf T}\mathbf{x}&=\mathbf{c}_B^{\mathsf T}\mathbf{x}_B+\mathbf{c}_N^{\mathsf T}\mathbf{x}_N=\mathbf{c}_B^{\mathsf T}(B^{-1}\mathbf{b}-B^{-1}N\mathbf{x}_N)+\mathbf{c}_N^{\mathsf T}\mathbf{x}_N\\ &=\mathbf{c}_B^{\mathsf T}B^{-1}\mathbf{b}+(\mathbf{c}_N^{\mathsf T}-\mathbf{c}_B^{\mathsf T}B^{-1}N)\mathbf{x}_N=\mathbf{c}^{\mathsf T}\mathbf{x}_0+\sum_{j\in N}\sigma_j x_j.\end{aligned}</div>
+          因可行解满足 <span class="math">x_j\ge 0</span>，若所有 <span class="math">\sigma_j\ge 0</span>，则 <span class="math">\sum_{j\in N}\sigma_j x_j\ge 0</span>，故 <span class="math">\mathbf{c}^{\mathsf T}\mathbf{x}\ge\mathbf{c}^{\mathsf T}\mathbf{x}_0</span> 对一切可行解成立，<span class="math">\mathbf{x}_0</span> 必为全局最优解。（证毕）
+        </li>
+      </ol>
+    </details>
+  </article>
+</section>
+
+<section id="playbook">
+  <h2><small>第四档 · 考场遇陌生证明题的破局指南</small>工程优化六大万能证明套路速查</h2>
+  <div class="table-wrap"><table class="rev-table">
+    <thead><tr><th>套路名称</th><th>何时一眼启用</th><th>标志性起手式</th><th>对应本专栏题号</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>① 精确二次展开 + 配方法/求导</strong></td>
+        <td>题干给出 <span class="math">f(\mathbf{x})=\tfrac{1}{2}\mathbf{x}^{\mathsf T}A\mathbf{x}+\mathbf{b}^{\mathsf T}\mathbf{x}+c</span> 且 <span class="math">A\succ 0</span></td>
+        <td>写出 <span class="math">\boldsymbol{\nabla}f=A\mathbf{x}+\mathbf{b},\ \nabla^2 f=A</span>；利用 <span class="math">\mathbf{y}_k=\alpha_k A\mathbf{d}_k</span> 或精确二阶展开无余项。</td>
+        <td>P01, P02, P03, P08</td>
+      </tr>
+      <tr>
+        <td><strong>② 全局极小点“互代相加消元”</strong></td>
+        <td>证明带参数极小点序列的单调性（罚函数 / 障碍函数）</td>
+        <td>把 <span class="math">\mathbf{x}^{(k+1)}</span> 代进第 <span class="math">k</span> 步辅助函数、把 <span class="math">\mathbf{x}^{(k)}</span> 代进第 <span class="math">k+1</span> 步辅助函数，两不等式相加消去 <span class="math">f</span>。</td>
+        <td>P09, P11</td>
+      </tr>
+      <tr>
+        <td><strong>③ 凸函数一阶切平面下界</strong></td>
+        <td>凡涉及“凸规划 / 驻点 / K-T 点 <span class="math">\Rightarrow</span> 全局最优”</td>
+        <td>直接起手 <span class="math">f(\mathbf{x})-f(\mathbf{x}^*)\ge \boldsymbol{\nabla}f(\mathbf{x}^*)^{\mathsf T}(\mathbf{x}-\mathbf{x}^*)</span>，再把梯度用条件替换掉。</td>
+        <td>P07, P14, P17</td>
+      </tr>
+      <tr>
+        <td><strong>④ Taylor 展开 + 局部保号性</strong></td>
+        <td>下降方向判定、无约束一阶必要 / 二阶充分条件</td>
+        <td>写一阶/二阶带皮亚诺余项 <span class="math">o(\cdot)</span> 展开式，取充分小步长让主项符号压倒余项。</td>
+        <td>P16, P18(1)</td>
+      </tr>
+      <tr>
+        <td><strong>⑤ 紧集抽子列 + 两头夹逼</strong></td>
+        <td>罚函数收敛、有界 LP 顶点最优性、对偶等价</td>
+        <td>找有界闭集抽收敛子列 <span class="math">\mathbf{x}^{(k_j)}\to\bar{\mathbf{x}}</span>，分别证 <span class="math">f(\bar{\mathbf{x}})\ge f(\mathbf{x}^*)</span> 与 <span class="math">f(\bar{\mathbf{x}})\le f(\mathbf{x}^*)</span>。</td>
+        <td>P06, P10, P15</td>
+      </tr>
+      <tr>
+        <td><strong>⑥ 矩阵右乘消元 + Cauchy–Schwarz</strong></td>
+        <td>拟牛顿方程验证、DFP/BFGS 正定性与下降性</td>
+        <td>右乘 <span class="math">\mathbf{y}_k</span> 约掉标量分母；保正定对 <span class="math">\mathbf{z}^{\mathsf T}H_{k+1}\mathbf{z}</span> 拆项用 <span class="math">H_k^{1/2}</span> 内积 Cauchy–Schwarz。</td>
+        <td>P04, P05</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <div class="bottom-nav">
+    <a href="review-01-summary.html">← 返回期末总复习主站</a>
+    <a href="../index.html">返回《工程优化方法》课程目录 →</a>
+  </div>
+</section>
+
+<footer>
+  <p>证明题专栏基于《工程优化方法》四套历年真题、老师复习范围及教材第 01—10 章整理。公式由本地 KaTeX 离线渲染。</p>
+</footer>
+</main>
+</div>
+<script defer src="../../../portal/ai-tutor.js"></script></body>
+</html>
